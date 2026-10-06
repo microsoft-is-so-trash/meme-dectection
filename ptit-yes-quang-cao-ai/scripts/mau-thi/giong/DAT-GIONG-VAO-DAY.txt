@@ -1,0 +1,2 @@
+Giọng tự thu: 1 file cho cả 5 câu (nghỉ khoảng 0,5 giây giữa các câu), HOẶC 5 file 1.m4a ... 5.m4a.
+Không có file giọng: script thử đọc bằng edge-tts (cần mạng, pip install edge-tts).

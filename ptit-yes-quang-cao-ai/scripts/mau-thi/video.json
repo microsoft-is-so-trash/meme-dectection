@@ -1,0 +1,13 @@
+{
+  "brand_color": "#1E5A8C",
+  "accent_color": "#FACC15",
+  "label": "#QuảngCáo · Có sử dụng AI",
+  "max_seconds": 20,
+  "scenes": [
+    {"image": 1, "title": "Trà nguội lúc 10h?", "caption": "Sinh viên ơi, trà sáng nguội ngắt lúc mười giờ?"},
+    {"image": 1, "fit": "cover", "title": "Mất hứng cả buổi", "caption": "Cả buổi học mất hứng luôn."},
+    {"image": 2, "title": "Ấm đến chiều", "caption": "Bình này giữ nóng mười hai giờ, chiều tan học vẫn ấm."},
+    {"image": 2, "title": "Inox 304 · 500ml", "caption": "Ghi rõ trên nhãn: thép không gỉ ba lẻ tư."},
+    {"type": "cta", "image": 1, "title": "Ấm cả ngày học", "cta": "Bình luận 'NÓNG' nhận link", "caption": "Bình luận NÓNG để nhận link!"}
+  ]
+}

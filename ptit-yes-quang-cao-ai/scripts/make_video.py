@@ -205,12 +205,12 @@ def build_base(img: Image.Image, mode: str, brand, is_cta: bool) -> Image.Image:
     base = small.resize((bw, bh), Image.BILINEAR).convert("RGBA")
     if is_cta:
         base.alpha_composite(Image.new("RGBA", base.size, (*brand, 215)))
-        paste_card(base, img, 760, 820, int(bh * 0.40), s)
+        paste_card(base, img, 700, 560, int(650 * s), s)
     elif mode == "cover":
         base = cover(img, bw, bh).convert("RGBA")
     else:
         base.alpha_composite(Image.new("RGBA", base.size, (0, 0, 0, 95)))
-        paste_card(base, img, 960, 1060, int(bh * 0.47), s)
+        paste_card(base, img, 880, 860, int(900 * s), s)   # vùng giữa tiêu đề và phụ đề
     if mode == "cover" and not is_cta:
         grad = Image.new("L", (1, bh))
         for yy in range(bh):
@@ -243,7 +243,7 @@ def build_overlay(scene: dict, spec: dict, brand, accent, is_cta: bool) -> Image
         cf = font("bold", 66)
         lines = wrap(cta, cf, W - SAFE_RIGHT - 170, 2)
         ccol = (20, 20, 20) if luminance(accent) > 140 else (255, 255, 255)
-        text_block(d, lines, cf, cx, 1200, ccol, box=(*accent, 255), pad=(44, 30), radius=60)
+        text_block(d, lines, cf, cx, 990, ccol, box=(*accent, 255), pad=(44, 30), radius=60)
 
     cap = nfc(scene.get("caption", ""))
     if cap:
