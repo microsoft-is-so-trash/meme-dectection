@@ -38,11 +38,13 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 | Thành phẩm | Chuẩn |
 |---|---|
 | **Video quảng cáo** | 9:16, 1080×1920, MP4, **15–20 giây (giới hạn cứng ≤20 giây)**, có âm thanh và phụ đề, **sản phẩm thật xuất hiện ở giây 0–3**, CTA vừa nói vừa hiện chữ ở cuối, có dòng "#QuảngCáo · Có sử dụng AI" |
-| **Tiểu phẩm** | Diễn trực tiếp, tổng ≤35 giây, chia 2 cảnh "nỗi đau" và "hành động", bọc quanh video |
+| **Tiểu phẩm "Mini School"** | Diễn trực tiếp theo kịch bản cố định ở mục 9.2, tổng khoảng 55 giây, chia 2 phần bọc quanh video |
 | **Thuyết trình** | Đúng 2:00, gồm tiểu phẩm, chiếu video và phần giải thích 4 tiêu chí |
 | **Dự phòng** | Poster/carousel 9:16 hoặc 4:5 trên Canva với cùng thông điệp |
 
-**Vì sao video chỉ cần ≤20 giây:** 2 phút trình bày phải chứa cả tiểu phẩm (khoảng 35 giây) và phần giải thích (khoảng 45–60 giây). TikTok cũng khuyến nghị đưa thông điệp sản phẩm vào 3 giây đầu và đặt hook trong 6 giây đầu, nên một video 15–20 giây đã đủ chỗ cho Hook → Vấn đề → Lợi ích → CTA.
+**Vì sao video chỉ cần ≤20 giây:** 2 phút trình bày phải chứa cả tiểu phẩm (khoảng 55 giây) và phần giải thích (khoảng 40 giây). TikTok cũng khuyến nghị đưa thông điệp sản phẩm vào 3 giây đầu và đặt hook trong 6 giây đầu, nên một video 15–20 giây đã đủ chỗ cho Hook → Vấn đề → Lợi ích → CTA.
+
+**Chia việc giữa video và tiểu phẩm để không nói lặp:** video là quảng cáo, lo phần **tính năng → lợi ích → bằng chứng trên nhãn → CTA**. Tiểu phẩm lo phần **con người**: khách hàng là ai, nỗi đau và cách làm cũ, sự nghi ngờ, trải nghiệm thử, lời khuyên trung thực "không dành cho tất cả" và hành động theo CTA.
 
 ### 1.2. Bốn tiêu chí chấm phải "nhìn thấy được"
 
