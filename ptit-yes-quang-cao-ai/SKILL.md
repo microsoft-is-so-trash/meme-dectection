@@ -13,7 +13,7 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 
 ### 0.1. Với đội thi
 
-1. **Trước ngày thi:** cài skill này vào Claude trên **đúng chiếc laptop thi**, theo một trong hai cách: tải lên làm Skill, hoặc dán toàn bộ file vào phần hướng dẫn (instructions) của một Project. Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
+1. **Trước ngày thi:** nạp file này vào chatbot trên **đúng chiếc laptop thi**. Gói Claude Free hiện cho tạo tối đa 5 Project, nên cách chắc nhất là tạo 1 Project "PTIT YES Vòng 2" rồi dán toàn bộ file này vào phần hướng dẫn (instructions). Nếu tài khoản có mục tải Skill thì tải lên làm Skill cũng được. Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, dán file vào phần hướng dẫn) và Gemini AI Pro (một Gem). Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
 2. **Trong phòng thi:** chỉ cần gõ 2 lệnh.
    - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
    - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc TTS, prompt ảnh/video, tiểu phẩm, bài nói 2 phút và bảng đối chiếu (Bước 2).
