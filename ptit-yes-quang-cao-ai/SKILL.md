@@ -228,7 +228,9 @@ thi/
 
 Gói Pro năm 2026 khoảng 220–290 nghìn đồng/tháng ở Việt Nam ($19.99/tháng theo giá quốc tế). Quy trình này **không cần Pro**. Phải xuất thử 1 video trước ngày thi trên đúng máy và tài khoản thi để chắc chắn không có watermark.
 
-### 4.4. Hướng dẫn dựng CapCut desktop (bản Free), từng bước
+### 4.4. Đường dự phòng thủ công: dựng CapCut desktop (bản Free), từng bước
+
+Chỉ dùng khi không chạy được script (BTC cấm, máy lỗi). Vẫn tập 1–2 lần để không lúng túng.
 
 Tên menu dưới đây theo giao diện tiếng Việt phổ biến. Bản cập nhật có thể đổi tên hoặc vị trí, nên **tập trên đúng phiên bản sẽ dùng khi thi**.
 
