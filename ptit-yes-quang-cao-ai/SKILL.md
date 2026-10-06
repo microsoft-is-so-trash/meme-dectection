@@ -150,18 +150,51 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 
 ## 4. Công cụ tạo video
 
+### 4.0. Cách mặc định: dựng hoàn toàn tự động bằng `scripts/make_video.py`
+
+Con người chỉ đưa **dữ liệu**: ảnh sản phẩm BTC đưa và giọng đọc tự thu. Chatbot viết kịch bản dưới dạng JSON (phần H của gói CHỐT). Script tự dựng video, không cần thao tác trên timeline.
+
+**Script tự làm những gì:**
+
+- Dựng khung 9:16, 1080×1920, 30 khung hình/giây, MP4 (H.264 + AAC).
+- Mỗi cảnh: nền là chính ảnh sản phẩm làm mờ, ảnh thật đặt giữa dạng thẻ bo góc có bóng đổ, phóng to chậm 8%. Hoặc ảnh tràn khung nếu JSON ghi `"fit": "cover"`.
+- Vẽ chữ bằng font tiếng Việt: tiêu đề ≤7 từ ở trên, phụ đề (chính là lời đọc) ở dưới, nhãn "#QuảngCáo · Có sử dụng AI" suốt video, end card có nút CTA. Mọi chữ nằm trong vùng an toàn của TikTok.
+- **Tự căn thời lượng theo giọng đọc:** nếu thu 1 file cho cả 5 câu, script tự tìm chỗ ngắt nghỉ giữa các câu để chia cảnh; nếu thu 5 file thì mỗi file là 1 cảnh. Script tự cắt khoảng lặng đầu/cuối.
+- **Tự giữ ≤20 giây:** lời đọc dài hơn thì tự tăng tốc giọng tối đa 1,35 lần; dài quá mức đó thì báo lỗi để rút lời.
+- Trộn nhạc nền (nếu có) ở âm lượng thấp, làm mờ cuối.
+- Xuất thêm `poster.png` (khung CTA, làm poster dự phòng) và `storyboard.png` (5 khung hình, in ra làm phao).
+- Chưa có giọng: thử đọc bằng giọng máy tiếng Việt (edge-tts, miễn phí, cần mạng). Không được thì vẫn ra video có nhạc và phụ đề, kèm cảnh báo.
+
+**Thư mục thi** (đặt trên Desktop, đã có mẫu ở `scripts/mau-thi/`):
+
+```
+thi/
+  video.json   <- dán phần H của gói CHỐT (dán cả khối ```json cũng được)
+  anh/         <- 1.jpg, 2.jpg, 3.jpg... đúng thứ tự đã gửi chatbot
+  giong/       <- 1 file giọng cho cả 5 câu (nghỉ ~0,5 giây giữa các câu) HOẶC 5 file 1.m4a ... 5.m4a
+  nhac/        <- (tùy chọn) 1 bài nhạc miễn phí bản quyền
+```
+
+**Chạy:** kéo thả thư mục `thi` vào `scripts/tao-video.bat` (Windows), hoặc `python make_video.py <thư mục thi>`. Video tự mở khi xong. Kết quả ở `thi/out/`.
+
+**Đã chạy thử trong quá trình viết skill:** cả 3 chế độ (1 file giọng, 5 file giọng, không giọng) đều ra MP4 1080×1920 trong khoảng 30 giây; lời đọc dài 24,8 giây tự được tăng tốc còn 19,9 giây. Chế độ giọng máy (edge-tts) chưa thử được vì môi trường thử chặn mạng, **phải thử trên laptop thi**.
+
+**Cài đặt 1 lần trên laptop thi:** Python 3.10+ (tick "Add to PATH"), rồi `pip install pillow imageio-ffmpeg edge-tts`. Tải font Be Vietnam Pro (Google Fonts) vào `scripts/fonts/`. Không có font này thì script dùng Segoe UI/Arial, vẫn đủ dấu tiếng Việt.
+
+**Hỏi BTC trước:** có được mang và chạy script, template soạn sẵn trên máy không. Nếu không được, dùng đường thủ công CapCut (mục 4.4).
+
 ### 4.1. Bộ công cụ theo tầng
 
 | Tầng | Công cụ | Vai trò | Ghi chú tháng 10/2026 |
 |---|---|---|---|
-| **A. Trục chính (bắt buộc)** | **CapCut desktop, bản Free** | Dựng video từ ảnh thật bằng tay trên timeline: khung 9:16, chữ, **chuyển văn bản thành giọng nói (TTS) tiếng Việt miễn phí**, nhạc, zoom chậm, xuất 1080p | **Chỉ dùng tài nguyên không có biểu tượng Pro** (vương miện/kim cương). Xem mục 4.3 và 4.4 |
-| **B. Chỉnh ảnh, xóa nền** | **Gemini AI Pro (Nano Banana Pro)** | Đổi nền, ánh sáng **trên ảnh thật**; tách sản phẩm ra nền trơn | Đội đã có gói AI Pro (khoảng 100 ảnh Pro/ngày) |
-| B. Chỉnh ảnh (dự phòng) | **ChatGPT Images 2.0** (ChatGPT Plus) | Như trên | Đội đã có Plus |
-| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast trong app Gemini** | 1 clip 8 giây làm b-roll, tạo từ ảnh thật | Gói AI Pro: **3 clip/ngày**. Một blog đo 1–3 phút/clip. **Khởi chạy trước 2:30, bỏ nếu quá 5:00** |
-| **Giọng đọc** | CapCut TTS → **thành viên tự thu** trong CapCut → Vbee / FPT.AI bản miễn phí | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend. Vbee free 3.000–5.000 ký tự/ngày |
-| **Dự phòng đầu ra** | **Canva Free** | Poster/carousel từ template miễn phí | **Không** dùng nút xóa nền của Canva (chỉ có ở Pro, bản Free chỉ vài lượt) và không dùng clip AI của Canva (5 credit trọn đời). Xóa nền bằng Gemini |
-| Viết chữ | Claude Free (Project), ChatGPT Plus, Gemini AI Pro | Fact sheet, kịch bản, prompt | Không phải nút thắt thời gian |
-| Nhạc, font | Thư viện nhạc miễn phí của CapCut (bài không gắn Pro), YouTube Audio Library; font Be Vietnam Pro / Roboto / Montserrat (Google Fonts) | Âm thanh, chữ | Đều miễn phí |
+| **A. Trục chính (tự động)** | **`make_video.py`** (Python + ffmpeg, miễn phí, chạy offline) | Dựng toàn bộ video từ JSON + ảnh + giọng (mục 4.0) | Ra video trong khoảng 30–60 giây, chạy lại bao nhiêu lần cũng được, không hạn mức, không watermark |
+| A. Dự phòng thủ công | **CapCut desktop, bản Free** | Dựng tay trên timeline khi không chạy được script | **Chỉ dùng tài nguyên không có biểu tượng Pro**. Xem mục 4.3 và 4.4 |
+| **B. Chỉnh ảnh (tùy chọn)** | **Gemini AI Pro (Nano Banana Pro)**, ChatGPT Images 2.0 | Đổi nền **trên ảnh thật** khi ảnh BTC quá xấu | Không nằm trên đường chính vì phải thao tác tay. Lưu ảnh mới vào `anh/` theo đúng số chatbot dùng |
+| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast trong app Gemini** | 1 clip 8 giây | Gói AI Pro: **3 clip/ngày**. Script hiện chỉ nhận ảnh, nên clip Veo chỉ dùng được ở đường CapCut thủ công |
+| **Giọng đọc** | **Thành viên tự thu** (máy ghi âm của laptop hoặc điện thoại) → giọng máy edge-tts → TTS của CapCut | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend |
+| **Dự phòng đầu ra** | `poster.png` do script xuất; **Canva Pro** | Poster/carousel | Canva Pro có xóa nền và template Pro, dựng sẵn template Mini School trước ngày thi |
+| Viết chữ | Claude Free (Project), ChatGPT Plus, Gemini AI Pro | Fact sheet, kịch bản, JSON | Không phải nút thắt thời gian |
+| Nhạc, font | YouTube Audio Library, thư viện nhạc miễn phí của CapCut; font Be Vietnam Pro (Google Fonts) | Âm thanh, chữ | Đều miễn phí |
 
 ### 4.2. Không dùng trong 10 phút
 
