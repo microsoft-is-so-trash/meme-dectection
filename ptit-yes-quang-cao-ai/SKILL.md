@@ -146,8 +146,54 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 | InVideo AI (free) | Render 20–30 phút |
 | Runway / Pika / Luma (free) | Hết credit hoặc chỉ có ở gói trả phí |
 | Avatar AI hoặc deepfake người thật | Ngược trend chân thực, bắt buộc gắn nhãn, dễ vi phạm luật |
+| Các công cụ AI tạo video trong CapCut (AI video, Script to video, tạo quảng cáo từ sản phẩm, avatar, nhân bản giọng) | Tính bằng credit. Bản Free có ít lượt và có watermark. Không cần cho quy trình này |
+| Template, hiệu ứng, giọng đọc, nhạc **có biểu tượng Pro** trong CapCut | Dùng vào thì bị đòi trả phí hoặc dính watermark khi xuất |
+| Nút xóa nền và clip AI của Canva | Chỉ có ở Canva Pro (bản Free chỉ vài lượt). Dùng Gemini thay thế |
+| Photoroom, PixVerse, ElevenLabs | Không cần nữa vì Gemini AI Pro và ChatGPT Plus đã làm được. Bớt tài khoản thì bớt rủi ro đăng nhập |
+| Mua CapCut Pro | Không cần. Quy trình ở mục 4.4 chỉ dùng tính năng miễn phí |
 
-### 4.3. Thang hạ cấp đầu ra
+### 4.3. CapCut có phải "edit bằng AI" không, và có mất phí không?
+
+**Dựng video trong CapCut chủ yếu là làm tay trên timeline**: kéo ảnh, cắt thời lượng, gõ chữ, thêm nhạc, thêm hiệu ứng zoom. Phần AI chỉ là vài công cụ đi kèm:
+
+| Tính năng AI trong CapCut | Miễn phí? | Có dùng trong quy trình này? |
+|---|---|---|
+| **Chuyển văn bản thành giọng nói (TTS)** | **Miễn phí**. Một số giọng có biểu tượng Pro thì phải trả phí | **Có**, chỉ chọn giọng tiếng Việt không có biểu tượng Pro |
+| Phụ đề tự động | Miễn phí nhưng **có giới hạn lượt dùng** (các nguồn 2026 nói khác nhau, một nguồn ghi tối đa 10 phút/video, CapCut không công bố rõ) | **Không bắt buộc**. Phụ đề làm bằng chính chữ đã gõ để tạo giọng (mục 4.4, bước 3) |
+| Template, hiệu ứng, chuyển cảnh | Nhiều cái miễn phí, cái có biểu tượng Pro thì trả phí | Chỉ dùng loại miễn phí, hoặc tự dựng bằng khung hình chính (keyframe) |
+| AI tạo video, Script to video, avatar, nhân bản giọng, tạo quảng cáo từ sản phẩm | Tính credit, bản Free ít lượt và có watermark | **Không dùng** |
+| Xuất video | Bản Free xuất được 1080p. Video tự dựng bằng tài nguyên miễn phí không bị watermark; dùng tài nguyên Pro thì bị đòi trả phí hoặc dính watermark. 4K chỉ có ở Pro | Xuất 1080p là đủ |
+
+Gói Pro năm 2026 khoảng 220–290 nghìn đồng/tháng ở Việt Nam ($19.99/tháng theo giá quốc tế). Quy trình này **không cần Pro**. Phải xuất thử 1 video trước ngày thi trên đúng máy và tài khoản thi để chắc chắn không có watermark.
+
+### 4.4. Hướng dẫn dựng CapCut desktop (bản Free), từng bước
+
+Tên menu dưới đây theo giao diện tiếng Việt phổ biến. Bản cập nhật có thể đổi tên hoặc vị trí, nên **tập trên đúng phiên bản sẽ dùng khi thi**.
+
+**A. Làm trước ngày thi: dự án mẫu "MAU_9x16"** (làm 1 lần, mỗi kịch bản PAS/BAB/3 lý do làm 1 bản)
+
+1. Tạo dự án mới, chỉnh **tỷ lệ khung 9:16** ở góc khung xem trước.
+2. Track ảnh: đặt 5 ảnh mẫu, thời lượng đúng theo mốc giây của kịch bản ở mục 7 (ví dụ 3s, 4s, 7s, 3s, 3s).
+3. Track chữ phụ đề: 5 khối chữ ở khoảng giữa phía dưới (trên vùng 380px cuối), font Be Vietnam Pro đậm, chữ trắng có nền đen mờ hoặc viền đen.
+4. Track chữ tiêu đề (≤7 từ) ở phía trên, tránh 120px trên cùng và 10% mép phải.
+5. Nhãn cố định "#QuảngCáo · Có sử dụng AI": chữ nhỏ, chạy suốt video.
+6. End card 3 giây cuối: khối màu tương phản cho CTA, chừa chỗ ảnh sản phẩm.
+7. Track nhạc: 1 bài miễn phí (không có biểu tượng Pro), âm lượng thấp (khoảng 15–20%) để không lấn giọng đọc.
+8. Hiệu ứng zoom chậm cho mỗi ảnh: đặt **khung hình chính** đầu clip ở tỷ lệ 100% và cuối clip ở 108–110%, hoặc dùng hoạt ảnh "phóng to" loại miễn phí.
+9. Thử xuất 1 lần, kiểm tra không có watermark. Lưu dự án, chép thư mục dự án sang USB.
+
+**B. Trong phòng thi (3:30–7:00), chỉ thay nội dung**
+
+1. **Nhân bản** dự án mẫu đúng khung đã chốt. Không sửa trực tiếp dự án gốc.
+2. **Thay ảnh:** nhập ảnh thật hoặc ảnh từ Gemini, bấm chuột phải vào từng ảnh mẫu, chọn **Thay thế**. Thời lượng và hiệu ứng zoom giữ nguyên.
+3. **Một lần gõ ra cả giọng lẫn phụ đề:** dán lời đọc của từng cảnh (mục B trong gói CHỐT) vào 5 khối chữ phụ đề. Chọn cả 5 khối, vào thẻ **Chuyển văn bản thành giọng nói** ở bảng bên phải, chọn giọng tiếng Việt miễn phí đã thử trước, bấm tạo. CapCut tạo 5 đoạn audio khớp với 5 khối chữ, nên **không cần phụ đề tự động**.
+4. **Sửa tiêu đề** ≤7 từ mỗi cảnh và chữ CTA ở end card.
+5. **Căn thời lượng:** kéo đầu/cuối mỗi ảnh khớp với audio. Nếu tổng vượt 20 giây thì tăng tốc audio TTS lên 1,1–1,2 lần hoặc bớt chữ. **Nhìn đồng hồ timeline: tổng ≤20 giây.**
+6. **Tự thu giọng (tùy chọn):** nếu đội muốn giọng thật, dùng nút thu âm của CapCut, đọc theo phụ đề và tắt tiếng track TTS.
+7. **Soát:** phát lại toàn bộ, dừng hình ở từng cảnh để so logo và nhãn với sản phẩm thật. Nếu CapCut báo đang dùng tài nguyên Pro thì xóa tài nguyên đó.
+8. **Xuất:** 1080p, 30 khung hình/giây, MP4. Lưu ra Desktop, chép sang USB và Drive.
+
+### 4.5. Thang hạ cấp đầu ra
 
 Quyết định ở mốc 5:00 và 7:30:
 
