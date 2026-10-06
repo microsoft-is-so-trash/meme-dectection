@@ -335,7 +335,7 @@ B. LỜI ĐỌC TTS: chia đúng 5 đoạn đánh số theo 5 cảnh (để dán
 
 C. PROMPT ẢNH (tiếng Anh): 2 prompt chỉnh ảnh thật (đổi nền theo bối cảnh khách hàng) + 1 prompt Veo image-to-video 8s. Theo mẫu mục 8.
 
-D. TIỂU PHẨM MINI SCHOOL (kịch bản cố định ở mục 9.2): chỉ điền các chỗ trống [S1]–[S9], mỗi chỗ ≤12 tiếng, nói được thành lời tự nhiên. [S8] phải trùng nguyên văn CTA của video. Ghi đạo cụ cần có (ưu tiên chính sản phẩm thật và vật dụng của "cách làm cũ").
+D. TIỂU PHẨM MINI SCHOOL (kịch bản cố định ở mục 9.2): chỉ điền các chỗ trống [S1]–[S8], mỗi chỗ ≤12 tiếng, nói được thành lời tự nhiên. [S8] phải trùng nguyên văn CTA của video. Ghi đạo cụ cần có (ưu tiên chính sản phẩm thật và vật dụng của "cách làm cũ").
 
 E. BÀI NÓI 40 GIÂY CỦA PRESENTER (theo mục 9.1, phần 1:20–2:00): điền sẵn câu.
 
@@ -667,12 +667,12 @@ Nói rõ đây là **benchmark** hoặc **số liệu khảo sát**, không hứ
 | Sự cố | Dấu hiệu | Xử lý ngay |
 |---|---|---|
 | Mạng chập chờn | Trang tải hơn 20 giây | Chuyển hotspot SIM khác nhà mạng (nếu BTC cho phép). Chuyển sang CapCut offline với ảnh có sẵn |
-| Claude hết quota hoặc chậm | Báo giới hạn, hoặc chạy quá 60 giây | Chuyển sang Haiku 4.5, tài khoản Claude thứ 2, rồi ChatGPT/Gemini với cùng prompt. Cuối cùng là kịch bản điền tay ở mục 7 |
-| Ảnh AI méo hoặc sai | Logo, chữ khác ảnh thật | Bỏ ảnh, dùng ảnh gốc với nền trơn hoặc xóa nền bằng Canva |
+| Claude hết quota hoặc chậm | Báo giới hạn, hoặc chạy quá 60 giây | Dán đúng prompt sang ChatGPT Plus (Project đã nạp skill), rồi Gemini (Gem). Cuối cùng là kịch bản điền tay ở mục 7 |
+| Ảnh AI méo hoặc sai | Logo, chữ khác ảnh thật | Bỏ ảnh, dùng ảnh gốc, hoặc nhờ Gemini tách sản phẩm ra nền trơn |
 | Veo vẫn trong hàng đợi | Quá mốc 5:00 | Bỏ clip, dùng hiệu ứng zoom chậm trên ảnh |
-| TTS của CapCut lỗi | Không tạo được giọng | Dùng Vbee/FPT.AI, hoặc thành viên tự thu giọng trong CapCut |
+| TTS của CapCut lỗi | Không tạo được giọng | Thành viên tự thu giọng bằng nút thu âm của CapCut (miễn phí, lại "thật" hơn). Dự phòng xa: Vbee/FPT.AI bản miễn phí |
 | CapCut treo hoặc xuất lỗi | Kẹt % | Nộp bản 720p an toàn đã xuất ở 7:30. Dựng lại bằng template video Canva |
-| Watermark | Logo CapCut hoặc Gemini trên video | Đã thử trước ngày thi. Nếu cần, mua CapCut Pro 1 tháng |
+| Watermark | Logo CapCut hoặc Gemini trên video | Đã xuất thử trước ngày thi. Nếu CapCut báo dùng tài nguyên Pro thì xóa tài nguyên đó rồi xuất lại. Không mua Pro |
 | Bị đăng xuất hoặc đòi OTP | Yêu cầu xác minh | Đăng nhập trước ngày thi, cầm sẵn điện thoại nhận OTP |
 | Máy chiếu không phát được | Không có tiếng hoặc hình | File MP4 có trên máy, USB và Drive. Diễn tiếp tiểu phẩm, Presenter nói: "Trong lúc chờ, đây là khung hình chính…" và giơ storyboard in sẵn |
 
@@ -693,8 +693,10 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 **Laptop thi:**
 
 - [ ] Cài skill này vào Claude và chạy thử `BẮT ĐẦU` và `CHỐT` một lần
-- [ ] Đăng nhập sẵn Claude (2 tài khoản), ChatGPT, Gemini, CapCut desktop, Canva, Vbee/FPT.AI
-- [ ] Kiểm tra gói Google thực tế của từng thành viên (AI Plus hay Pro qua ưu đãi sinh viên; các nguồn mâu thuẫn). Kiểm tra quota Veo và Nano Banana
+- [ ] Đăng nhập sẵn Claude Free, ChatGPT Plus, Gemini AI Pro, CapCut desktop, Canva Free
+- [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, tạo Gem trên Gemini, dán file skill này vào phần hướng dẫn của cả 3. Gõ thử `BẮT ĐẦU` với 1 sản phẩm
+- [ ] Dựng xong dự án CapCut mẫu "MAU_9x16" cho 3 khung (mục 4.4, phần A), chọn sẵn 1 giọng TTS tiếng Việt miễn phí, chép dự án sang USB
+- [ ] Đăng nhập Gemini bằng **đúng tài khoản có gói AI Pro** trên máy thi. Không dùng Veo trong ngày thi trước giờ thi (hạn mức 3 clip/ngày)
 - [ ] Thử xuất CapCut, xem có watermark không
 - [ ] Cài font Be Vietnam Pro, Roboto, Montserrat. Tắt cập nhật tự động của hệ điều hành
 
@@ -704,7 +706,7 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 - [ ] Template Canva cho poster 1080×1920 và 1080×1350
 - [ ] File `prompts.txt` chứa mục 6, mục 8, kho CTA và danh sách từ cấm
 - [ ] 3–5 bản nhạc miễn phí bản quyền, nhịp nhanh
-- [ ] Bản in: run-sheet, checklist 60 giây, dòng thời gian 2 phút, bảng Q&A, 3 mẫu tiểu phẩm
+- [ ] Bản in: run-sheet, checklist 60 giây, dòng thời gian 2 phút, bảng Q&A, kịch bản tiểu phẩm Mini School có ô trống [S1]–[S8] (mục 9.2)
 
 **Phần cứng:** 2 SIM data khác nhà mạng, sạc dự phòng, sạc laptop, chuột, tai nghe để nghe TTS.
 
@@ -715,10 +717,10 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 | Buổi | Mục tiêu | Cách làm |
 |---|---|---|
 | 1 | Làm quen công cụ | Mỗi người tự làm trọn 1 video ≤20 giây bằng stack chính, không giới hạn giờ. Ghi thời gian từng bước. **Bấm giờ để biết TTS đọc 55 tiếng mất bao lâu** |
-| 2 | Chốt vai, template, model | Chạy 2 vòng 15 phút. So sánh Sonnet 5.5 và Opus 5.5 ở effort low về tốc độ và độ chính xác khi đọc nhãn. **Chốt 1 model** |
+| 2 | Chốt vai, template, model | Chạy 2 vòng 15 phút. So sánh Claude Free và ChatGPT Plus về tốc độ và độ chính xác khi đọc nhãn. **Chốt 1 chatbot chính** |
 | 3 | Đạt 10 phút | 3 vòng 10 phút liên tiếp: 1 sản phẩm có vấn đề rõ (PAS), 1 sản phẩm có thay đổi thấy được (BAB), 1 sản phẩm nhiều thông số (3 lý do) |
 | 4 | Sự cố giả lập | Vòng 10 phút có "tắt mạng" ở phút 4 hoặc "Claude hết quota". Tập hạ cấp đầu ra |
-| 5 | Tiểu phẩm + thuyết trình | Mỗi vòng xong thì diễn trọn 2:00 và trả lời Q&A. Đội khác đóng vai giám khảo, chấm theo 4 tiêu chí. Dùng Opus 5.5 effort high để phân tích video và gợi ý sửa |
+| 5 | Tiểu phẩm + thuyết trình | Mỗi vòng xong thì diễn trọn 2:00 và trả lời Q&A. Đội khác đóng vai giám khảo, chấm theo 4 tiêu chí. Dùng ChatGPT Plus (suy nghĩ sâu) để phân tích video và gợi ý sửa. **Bấm giờ tiểu phẩm: 2 phần cộng lại ≤60 giây** |
 | 6 (hôm trước) | Tổng duyệt | 1 vòng trọn vẹn trên **đúng laptop và đúng mạng** sẽ dùng. Kiểm tra lại toàn bộ checklist |
 
 Sản phẩm luyện tập nên đa dạng ngành hàng: đồ gia dụng, đồ điện tử, mẹ và bé, thời trang, làm đẹp. **Tập kỹ mỹ phẩm và thực phẩm**, vì đây là hai nhóm bị luật siết tuyên bố công dụng chặt nhất. Ví dụ đồ có sẵn trong nhà: bình nước, kem đánh răng, sạc dự phòng, mì gói, ô.
@@ -734,6 +736,8 @@ Sản phẩm luyện tập nên đa dạng ngành hàng: đồ gia dụng, đồ
 | Số người | 4–5 | 3 | Bảng phân vai cho 3, 4 và 5 người |
 | Chốt ý tưởng | Phút 2:00 | Phút 2:30 | **Phút 2:30** (tính cả lượt Claude thứ 2) |
 | Số lượt gọi AI | 3–5 prompt riêng | 1 prompt copy | **2 lượt chính** (BẮT ĐẦU, CHỐT) để giảm số lần chờ |
+| Công cụ trả phí | Gợi ý mua CapCut Pro, dùng Photoroom, Canva xóa nền | — | **Chỉ dùng công cụ miễn phí**, cộng 2 gói đội đã có (ChatGPT Plus, Gemini AI Pro). Claude dùng bản Free |
+| Tiểu phẩm | — | — | **Kịch bản cố định của Mini School** (mục 9.2), chỉ điền 8 chỗ trống |
 | Thuyết trình | Khung 2 phút, không có tiểu phẩm | Cấu trúc 5 nhịp | **Dòng thời gian mới có tiểu phẩm bọc quanh video** |
 
 ---
@@ -766,5 +770,10 @@ Kiểm tra lại các nguồn này trong tuần thi.
 - CTA (HubSpot): https://blog.hubspot.com/marketing/personalized-calls-to-action-convert-better-data
 - Benchmark TikTok: https://www.webfx.com/blog/social-media/tiktok-benchmarks/
 - Người dùng mạng xã hội VN 2026: https://www.eliteasia.co/top-digital-and-social-media-trends-in-vietnam-in-2026/
+- CapCut Free và Pro 2026: https://bigvu.tv/blog/capcut-online-desktop-editor-review/ · https://vidpros.com/capcut-pro-vs-free/ · https://videowizardtools.com/export-capcut-without-pro/ · https://cellphones.com.vn/sforum/capcut-pro
+- CapCut TTS miễn phí: https://www.capcut.com/vi-vn/tools/text-to-speech
+- Canva xóa nền chỉ có ở Pro: https://www.cutout.pro/remove-background/background-remover-canva
+- Hạn mức Veo và Nano Banana Pro trong gói Google AI Pro: https://support.google.com/gemini/answer/16126339
+- Claude Free 2026 (model, Project, hạn mức): https://penchan.co/en/ai/claude/claude-free-guide/ · https://freeacademy.ai/blog/claude-free-vs-pro-vs-max-comparison-2026
 
 **Lưu ý:** PTIT YES không công bố rubric chi tiết. Phần "giám khảo đánh giá cao" là suy luận từ 4 tiêu chí của đề bài. Các con số trong mục 2 (≤45 giây, quy tắc 60 giây), mục 7 (≤55 tiếng) và bảng tỷ lệ thời gian ở mục 3 là khuyến nghị cần **kiểm chứng bằng bấm giờ khi luyện tập**.
