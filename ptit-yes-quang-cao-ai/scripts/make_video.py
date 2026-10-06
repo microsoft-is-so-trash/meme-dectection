@@ -309,19 +309,25 @@ def split_points(path: Path, total: float, weights: list[int]) -> list[float]:
 
 
 def tts_scenes(texts: list[str], folder: Path, voice: str) -> list[Path]:
+    """Giọng máy dự phòng. Lỗi (chưa cài, mất mạng) thì trả về [] để vẫn ra video có nhạc + phụ đề."""
     try:
         import asyncio
         import edge_tts  # type: ignore
     except ImportError:
-        die("Chưa có file giọng trong giong/ và chưa cài edge-tts (pip install edge-tts).")
-    out = []
+        print("  [CẢNH BÁO] Chưa cài edge-tts (pip install edge-tts) -> dựng video không có giọng.")
+        return []
+    out: list[Path] = []
 
     async def go():
         for i, t in enumerate(texts, 1):
             p = folder / f"tts_{i}.mp3"
             await edge_tts.Communicate(t, voice, rate="+8%").save(str(p))
             out.append(p)
-    asyncio.run(go())
+    try:
+        asyncio.run(go())
+    except Exception as e:  # mất mạng, dịch vụ đổi API...
+        print(f"  [CẢNH BÁO] edge-tts lỗi ({e.__class__.__name__}) -> dựng video không có giọng.")
+        return []
     return out
 
 
