@@ -101,6 +101,7 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 | **Claude Free** | Chỉ dòng **Sonnet** (và Haiku). Opus và Fable chỉ có ở gói trả phí, **đội không dùng được** | Khoảng 15–40 tin nhắn mỗi 5 giờ (cửa sổ trượt), giảm vào giờ cao điểm 5–11 giờ sáng theo giờ Mỹ (khoảng 19:00–01:00 giờ Việt Nam). Có Project (tối đa 5), tải ảnh và file |
 | **ChatGPT Plus** (đã trả phí) | Model chính của gói Plus, có chế độ suy nghĩ sâu, tạo ảnh ChatGPT Images 2.0 | Hạn mức rộng hơn Claude Free nhiều |
 | **Gemini AI Pro** (đã trả phí) | Gemini Pro, **Nano Banana Pro** (khoảng 100 ảnh/ngày), **Veo 3.1 Fast** (3 video 8 giây/ngày) | Veo tính theo ngày: **không dùng Veo trước giờ thi trong ngày thi** |
+| **Canva Pro** (đã trả phí) | Template Pro, Brand Kit, xóa nền, Bulk Create (điền hàng loạt từ bảng dữ liệu) | Dùng cho bộ nhận diện Mini School và poster dự phòng. API tự điền template (Autofill) chỉ mở cho Canva Enterprise, nên **không tự động hóa Canva từ chatbot được** |
 
 ### 2.2. Bảng chọn
 
