@@ -505,32 +505,82 @@ Template điền vào chỗ trống:
 
 | Thời gian | Phần | Ai | Nội dung |
 |---|---|---|---|
-| 0:00–0:20 | **Tiểu phẩm, cảnh 1: Nỗi đau** | Diễn viên 1 (persona) + Diễn viên 2 | Persona gặp PAIN trong tình huống WHEN. Kết cảnh: lướt điện thoại, "Ơ, cái gì đây?" |
-| 0:20–0:40 | **Chiếu video (≤20 giây)** | Operator bấm phát | Diễn viên đứng yên quay về màn hình. **Không ai nói đè** |
-| 0:40–0:55 | **Tiểu phẩm, cảnh 2: Hành động** | Diễn viên 1 | Làm đúng CTA ("Bình luận 'NÓNG' liền!"), cầm sản phẩm thật, nói 1 câu lợi ích. Vấn đề được giải quyết |
-| 0:55–1:05 | **Khách hàng + insight** | Presenter | "Khách hàng của [SP] là [WHO]. Khi [WHEN], họ muốn [WIN]. Đó chính là bạn [tên nhân vật] vừa rồi." |
-| 1:05–1:25 | **Vì sao hiệu quả** | Presenter | "Sản phẩm xuất hiện trong 3 giây đầu theo khuyến nghị của TikTok. Chỉ 1 lợi ích: [X], lấy từ thông số [Y] trên nhãn. CTA [Z] chỉ cần bình luận 1 từ, vừa nói vừa hiện chữ." |
-| 1:25–1:45 | **AI và kiểm chứng** | Presenter (giơ fact sheet) | "AI đọc nhãn, viết nháp, đổi nền ảnh. Con người chọn insight, đối chiếu từng câu với nhãn, gõ chữ Việt bằng tay. Video có nhãn #QuảngCáo và 'Có sử dụng AI' theo Luật Quảng cáo sửa đổi và Luật Trí tuệ nhân tạo." |
-| 1:45–1:55 | **Kênh + đo lường** | Presenter | "Đăng TikTok để tiếp cận, Facebook/Zalo để chốt đơn. Đo bằng tỷ lệ xem hết và số bình luận theo từ khóa CTA." |
-| 1:55–2:00 | **Câu chốt** | **Cả đội đồng thanh** | Hô CTA hoặc câu lợi ích chính |
+| 0:00–0:30 | **Tiểu phẩm, phần 1: Nỗi đau** | Chủ nhà, Bạn khách, Người tư vấn | Theo kịch bản mục 9.2. Kết bằng câu "Xem 20 giây này là hiểu" và chỉ tay lên màn chiếu |
+| 0:30–0:50 | **Chiếu video (≤20 giây)** | Operator bấm phát | 3 diễn viên đứng yên quay về màn chiếu. **Không ai nói đè** |
+| 0:50–1:20 | **Tiểu phẩm, phần 2: Thử, lời khuyên thật, CTA, câu kết Mini School** | 3 diễn viên, rồi cả đội | Theo kịch bản mục 9.2. Kết bằng cả đội đồng thanh slogan |
+| 1:20–1:30 | **Khách hàng + insight** | Presenter | "Chủ nhà là khách hàng của [SP]: [WHO], khi [WHEN], muốn [WIN]. Bạn khách là người đang lướt TikTok, còn nghi ngờ, chính là người video nhắm tới." |
+| 1:30–1:42 | **Vì sao quảng cáo hiệu quả** | Presenter | "Video đưa sản phẩm thật ra trong 3 giây đầu theo khuyến nghị của TikTok. Chỉ 1 lợi ích: [X], lấy từ thông số [Y] in trên nhãn. CTA [Z] vừa nói vừa hiện chữ, chỉ cần 1 thao tác." |
+| 1:42–1:55 | **AI và kiểm chứng** | Presenter (giơ fact sheet) | "AI đọc nhãn, viết nháp, đổi nền ảnh. Con người chọn insight và đối chiếu từng câu với nhãn. Như ECOllect cân dầu thật thay vì ước lượng, Mini School viết quảng cáo bằng thông tin thật. Video có nhãn #QuảngCáo và 'Có sử dụng AI'." |
+| 1:55–2:00 | **Cảm ơn** | Cả đội cúi chào | "Xin cảm ơn ban giám khảo." |
 
-Nếu bị cắt giờ, bỏ phần "Kênh + đo lường" trước. **Không bao giờ bỏ phần "AI và kiểm chứng"**, vì phần này ăn điểm tiêu chí 4.
+Kênh đăng và cách đo hiệu quả để dành cho phần Q&A (mục 9.3). Nếu bị cắt giờ, rút phần "Vì sao quảng cáo hiệu quả" trước. **Không bao giờ bỏ phần "AI và kiểm chứng"**, vì phần này ăn điểm tiêu chí 4.
 
-### 9.2. Ba mẫu tiểu phẩm, khớp với 3 khung kịch bản
+### 9.2. Tiểu phẩm chính thức của Mini School (rút gọn từ kịch bản gốc của đội)
 
-| Khung | Cảnh 1: Nỗi đau (≤20s) | Cảnh 2: Hành động (≤15s) |
+Kịch bản gốc của đội đã có đủ cấu trúc tốt: nỗi đau → cách làm cũ → nghi ngờ → trải nghiệm thử → lời khuyên trung thực "không dành cho tất cả" → CTA → câu kết nhận diện thương hiệu đội. Bản dưới đây giữ nguyên mạch đó, chỉ sửa 5 điểm để vừa 2 phút và đúng 4 tiêu chí:
+
+| Vấn đề ở bản gốc | Sửa thành |
+|---|---|
+| Đọc trọn bản gốc mất khoảng 90–110 giây (ước lượng theo số chữ và thao tác), cộng video 20 giây là hết 2 phút, không còn chỗ giải thích 4 tiêu chí | Cắt còn khoảng 55–60 giây, chia 2 phần bọc quanh video |
+| Người tư vấn giải thích tính năng dài, **trùng với nội dung video** | Video lo phần tính năng và bằng chứng; người tư vấn chỉ nói 1 câu nối và thao tác thật |
+| Có 2 lợi ích ("[LỢI ÍCH 1], đồng thời [LỢI ÍCH 2]") | **1 lợi ích chính** (luật 1-1-1-1-0); thông tin thứ hai, nếu có, là bằng chứng in trên nhãn |
+| CTA chung chung ("liên hệ/đăng ký/tìm hiểu") | CTA cụ thể, ít ma sát, **trùng nguyên văn với CTA của video** |
+| "Nó được thiết kế để giải quyết đúng [PAIN]" là tuyên bố về ý đồ thiết kế, khó chứng minh | "Có [tính năng in trên nhãn] nên [lợi ích]" |
+
+**Chỗ trống điền trong phòng thi** (Claude điền ở phần D của gói CHỐT; mỗi chỗ ≤12 tiếng):
+
+| Mã | Nội dung | Lấy từ |
 |---|---|---|
-| **PAS** | Persona than phiền về PAIN với bạn ("Lại nữa rồi…"), bạn trêu. Persona chán nản lướt điện thoại | Persona làm CTA, sau đó **giơ sản phẩm thật**: "Giờ thì [WIN] rồi nhé!". Bạn: "Cho mình link với!" |
-| **BAB** | Diễn "trước": bối cảnh lộn xộn, persona loay hoay | Diễn "sau": dùng sản phẩm, mọi thứ gọn gàng. Bạn ngạc nhiên hỏi, persona chỉ vào sản phẩm và nói CTA |
-| **3 lý do** | Persona và bạn tranh luận "có nên mua không?". Bạn nghi ngờ: "Có gì hay đâu?" | Persona đếm ngón tay "1, 2, 3", giơ nhãn sản phẩm: "Ghi rõ trên nhãn đây!" và nói CTA |
+| [S1] | Tên gọi ngắn của sản phẩm khi nói | Fact sheet F1 |
+| [S2] | Nỗi đau cụ thể | PAIN |
+| [S3] | Cách làm cũ | Bước 1 |
+| [S4] | Bất tiện/hậu quả của cách cũ | Bước 1 |
+| [S5] | Tính năng chính **in trên nhãn** | Fx |
+| [S6] | Lợi ích chính | WIN |
+| [S7] | Khách hàng + tình huống | WHO + WHEN |
+| [S8] | CTA, nguyên văn như video | CTA |
+
+**Phần 1 (0:00–0:30).** Chủ nhà đang mày mò sản phẩm thật, đạo cụ "cách làm cũ" để cạnh bên. Bạn khách bước vào.
+
+> **Bạn khách:** Ơ, nhà ông dùng [S1] à? Có cần thật không?
+> **Chủ nhà:** Tưởng không cần, đến lúc [S2] mới thấy cần.
+> **Bạn khách:** Thế trước giờ ông làm kiểu gì?
+> **Chủ nhà** *(chỉ vào đạo cụ cũ)*: Thì [S3], vừa mất thời gian vừa [S4].
+> **Người tư vấn** *(bước vào, nhìn sản phẩm)*: Thế ông dùng đúng cách chưa?
+> **Chủ nhà:** Dùng rồi, thấy tiện thì mua thôi.
+> **Người tư vấn** *(cầm sản phẩm lên)*: Tiện thôi thì chưa đủ. Xem 20 giây này là hiểu! *(chỉ tay lên màn chiếu)*
+
+**Video ≤20 giây.** Ba diễn viên quay về màn chiếu, đứng yên.
+
+**Phần 2 (0:50–1:20).**
+
+> **Người tư vấn** *(thao tác thật với sản phẩm)*: Đấy, có [S5] nên [S6].
+> **Bạn khách** *(cầm thử)*: Ơ, thế này thì khác hẳn cách tôi đang làm!
+> **Người tư vấn** *(quay xuống khán giả)*: Nhưng [S1] không dành cho tất cả. Nếu bạn là [S7], thì nên thử.
+> **Bạn khách:** Thế mua ở đâu?
+> **Người tư vấn** *(chỉ end card trên màn chiếu)*: [S8]!
+> **Chủ nhà:** Khoan, sao mọi người vào nhà tôi tư vấn như chuyên gia thế?
+> *(Cả nhóm nhìn nhau 2 giây. Operator và Presenter bước lên)*
+> **Một người** *(quay xuống khán giả)*: Vì chúng tôi là Mini School!
+> **Cả đội 5 người:** Mini School – [SLOGAN]!
+
+Câu "Tôi cũng từng nghĩ mua về cho có, đến lúc dùng đúng nhu cầu mới thấy đáng" trong bản gốc là **câu thêm**: chỉ giữ nếu khi tập cả 2 phần vẫn dưới 55 giây.
+
+**Slogan chốt trước ngày thi, không đổi trong phòng thi.** Ba phương án hợp với chủ đề "dùng đúng nhu cầu" của tiểu phẩm và tinh thần "bằng chứng thật" của ECOllect:
+
+1. **"Mini School – Hiểu đúng nhu cầu, nói đúng sự thật."** (đề xuất: nhắc đúng tiêu chí khách hàng mục tiêu và thông tin chính xác)
+2. "Mini School – Dùng đúng, mới thấy đáng."
+3. "Mini School – Nhỏ mà hiểu, thật mà thuyết phục."
 
 **Luật tiểu phẩm:**
 
-- Lời thoại cũng phải đúng fact sheet. **Không bịa** công dụng, giá hay lời khen của "khách hàng thật".
+- Lời thoại cũng phải đúng fact sheet. **Không bịa** công dụng, giá hay lời khen của "khách hàng thật". Không nói "đáng tiền" kèm con số giá nếu BTC không cho giá.
 - Không đóng giả người nổi tiếng hay bác sĩ, nhất là khi quảng cáo thực phẩm hoặc mỹ phẩm.
-- Đạo cụ lấy từ đồ có sẵn: chính sản phẩm, điện thoại, balo, sách vở.
-- Mỗi câu thoại ≤12 tiếng, nói to và hướng về giám khảo.
-- Tập nhẩm 2–3 lần trong pha sản xuất (3:30–7:00), không cần dùng máy.
+- Cách xưng hô ("ông", "bà", "cậu", "bạn") đổi cho hợp với người diễn và persona. Bối cảnh "nhà" có thể đổi thành "phòng trọ" hoặc "văn phòng" cho khớp persona.
+- "Quay về camera" trên sân khấu nghĩa là **nhìn thẳng xuống giám khảo**.
+- Đạo cụ: chính sản phẩm thật, đồ vật của "cách làm cũ", điện thoại.
+- Mỗi câu thoại ≤12 tiếng, nói to. Tập nhẩm 2–3 lần trong pha sản xuất (3:30–7:00), không cần dùng máy.
+- **Phương án video lỗi:** Người tư vấn nói thay video bằng 3 câu: hook, "[S5] nên [S6]", và bằng chứng trên nhãn, rồi diễn tiếp phần 2.
 
 ### 9.3. Q&A: trả lời 1 câu thẳng, sau đó đưa 1 bằng chứng
 
