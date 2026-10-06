@@ -18,7 +18,7 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
    - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
    - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc TTS, prompt ảnh/video, tiểu phẩm, bài nói 2 phút và bảng đối chiếu (Bước 2).
    - Lệnh phụ: `SỬA: ...` để sửa nhanh, `CỨU: ...` để hạ cấp đầu ra khi gặp sự cố.
-3. **Sau mỗi vòng tập:** gửi video và kịch bản cho Claude (dùng model mạnh, effort cao) để chấm theo checklist ở mục 11.4.
+3. **Sau mỗi vòng tập:** gửi video và kịch bản cho chatbot (Claude, hoặc ChatGPT Plus ở chế độ suy nghĩ sâu) để chấm theo checklist ở mục 11.4.
 
 ### 0.2. Quy tắc cho Claude khi skill này được kích hoạt
 
