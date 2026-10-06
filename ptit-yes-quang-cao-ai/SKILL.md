@@ -257,6 +257,8 @@ Quyết định ở mốc 5:00 và 7:30:
 | **Presenter** (nói phần giải thích) | C | D | E |
 | **Timekeeper** | B | B | C |
 
+**Đội Mini School có 5 người: dùng bảng phân vai theo tên ở mục 1.4.** Tiểu phẩm cần 3 diễn viên (Chủ nhà, Bạn khách, Người tư vấn); Operator và Presenter ra đồng thanh ở câu kết.
+
 Nguyên tắc: Operator vẫn có thể là diễn viên vì máy đã xong ở phút thứ 10. Presenter nên là người nói tự tin nhất. Diễn viên 1 nên **cùng độ tuổi hoặc vai trò với persona** để giám khảo nhận ra khách hàng mục tiêu ngay.
 
 ---
