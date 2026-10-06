@@ -125,24 +125,25 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 
 ## 3. Cân bằng thời gian giữa lên ý tưởng và tạo video
 
-### 3.1. Tỷ lệ 25 / 60 / 15
+### 3.1. Tỷ lệ khi dựng tự động: 22 / 28 / 15 / 35
 
 | Pha | Thời gian | Tỷ lệ | Việc |
 |---|---|---|---|
-| **Ý tưởng** | 0:00–2:30 | 25% | Đọc nhãn, chọn 1 persona, 1 lợi ích, 1 CTA và khung kịch bản. **Chốt cứng tại 2:30** |
-| **Sản xuất** | 2:30–8:30 | 60% | Ảnh, giọng đọc, dựng CapCut. Song song: tập tiểu phẩm và bài nói |
-| **Kiểm và xuất** | 8:30–10:00 | 15% | Soát theo checklist, xuất file, lưu 2 nơi, chừa đệm |
+| **Ý tưởng** | 0:00–2:15 | 22% | Đọc nhãn, chọn 1 persona, 1 lợi ích, 1 CTA và khung kịch bản. **Chốt cứng tại 2:15** |
+| **Sản xuất tự động** | 2:15–5:00 | 28% | Dán JSON, thu giọng, chạy `tao-video.bat`. Máy tự dựng trong khoảng 30–60 giây |
+| **Kiểm và lưu** | 5:00–6:30 | 15% | Xem video, soát checklist, sửa chữ trong JSON rồi chạy lại nếu cần, lưu 2 nơi |
+| **Tập diễn** | 6:30–10:00 | 35% | Cả đội tập trọn 2 phút: tiểu phẩm + chiếu video + bài nói |
 
-**Nguyên lý:** 10 phút chỉ đủ để **thực thi một quy trình đã tập thuộc**, không đủ để sáng tạo từ đầu. Phần sáng tạo (hook, khung, CTA, mẫu tiểu phẩm) đã được làm sẵn trước ngày thi. Trong phòng thi, đội chỉ **chọn** rồi **điền**.
+**Nguyên lý:** 10 phút chỉ đủ để **thực thi một quy trình đã tập thuộc**, không đủ để sáng tạo từ đầu. Phần sáng tạo (hook, khung, CTA, tiểu phẩm, bố cục video) đã được làm sẵn trước ngày thi. Trong phòng thi, con người chỉ **chọn** và **đưa dữ liệu** (ảnh, giọng); máy **dựng**. Thời gian tiết kiệm được dồn cho **tập tiểu phẩm**, phần ăn điểm trực tiếp trên sân khấu.
 
 ### 3.2. Bảy luật giữ nhịp
 
-1. **Claude chỉ chạy 2 lượt chính** (BẮT ĐẦU, CHỐT) và **tối đa 1 lượt SỬA**. Sau 2:30 không tạo lại kịch bản để "tìm ý hay hơn".
-2. **Con người quyết định, AI tăng tốc.** Persona, lợi ích và CTA do đội biểu quyết ở mốc 1:30–2:30, dựa trên đề xuất của Claude.
-3. **Ảnh AI:** tạo 1 lần, sửa tối đa 1 lần. Quá mốc 5:00 thì dùng ảnh gốc.
-4. **Video AI (Veo):** chỉ khởi chạy trước 2:30, ở tab chạy nền. Chưa xong ở mốc 5:00 thì bỏ.
-5. **Chữ trên video luôn gõ tay** trong CapCut hoặc Canva. Không để AI vẽ chữ tiếng Việt lên ảnh.
-6. **Nếu khó, xuất bản an toàn 720p ngay ở mốc 7:30**, rồi mới sửa tiếp.
+1. **Chatbot chỉ chạy 2 lượt chính** (BẮT ĐẦU, CHỐT) và **tối đa 1 lượt SỬA**. Sau 2:15 không tạo lại kịch bản để "tìm ý hay hơn".
+2. **Con người quyết định, AI tăng tốc.** Persona, lợi ích và CTA do đội biểu quyết ở mốc 1:30–2:15, dựa trên đề xuất của chatbot.
+3. **Có bản nháp an toàn sớm:** ngay khi có `video.json` (khoảng 2:45), chạy script 1 lần bằng giọng máy để có sẵn 1 file MP4. Sau đó mới thu giọng thật và chạy lại.
+4. **Sửa chữ thì sửa thẳng trong `video.json`** rồi chạy lại (30–60 giây). Không quay lại chatbot cho lỗi chính tả.
+5. **Chữ trên video do script vẽ bằng font tiếng Việt.** Không để AI tạo ảnh vẽ chữ tiếng Việt.
+6. **Ảnh AI (Gemini) và clip Veo là tùy chọn, không nằm trên đường chính.** Chỉ dùng khi ảnh BTC đưa quá xấu, và phải xong trước 4:00.
 7. **Người không ngồi máy không bao giờ ngồi chờ.** Họ làm fact sheet tay, tiểu phẩm và bài nói song song.
 
 ---
