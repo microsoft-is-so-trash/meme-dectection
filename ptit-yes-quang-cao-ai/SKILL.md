@@ -1,0 +1,639 @@
+---
+name: ptit-yes-quang-cao-ai-10-phut
+description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lệnh nhanh là "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA" và "CỨU".
+---
+
+# Quảng cáo AI trong 10 phút: video ≤20s + tiểu phẩm 2 phút
+
+> File này gộp 2 báo cáo nghiên cứu "Trend TikTok cho thi AI quảng bá" và "Cẩm nang thi Kỹ năng kinh doanh số". Khi hai báo cáo mâu thuẫn, file này đã chọn sẵn một phương án (xem mục 15). Mọi số liệu về hạn mức hay giá công cụ AI là số liệu tháng 10/2026 và **phải kiểm tra lại trong tuần thi**.
+
+---
+
+## 0. Cách dùng skill này
+
+### 0.1. Với đội thi
+
+1. **Trước ngày thi:** cài skill này vào Claude trên **đúng chiếc laptop thi**, theo một trong hai cách: tải lên làm Skill, hoặc dán toàn bộ file vào phần hướng dẫn (instructions) của một Project. Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
+2. **Trong phòng thi:** chỉ cần gõ 2 lệnh.
+   - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
+   - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc TTS, prompt ảnh/video, tiểu phẩm, bài nói 2 phút và bảng đối chiếu (Bước 2).
+   - Lệnh phụ: `SỬA: ...` để sửa nhanh, `CỨU: ...` để hạ cấp đầu ra khi gặp sự cố.
+3. **Sau mỗi vòng tập:** gửi video và kịch bản cho Claude (dùng model mạnh, effort cao) để chấm theo checklist ở mục 11.4.
+
+### 0.2. Quy tắc cho Claude khi skill này được kích hoạt
+
+- **Đang thi (có lệnh BẮT ĐẦU, CHỐT, SỬA hoặc CỨU):** trả lời **ngắn, đúng định dạng đầu ra đã quy định, không giải thích, không hỏi lại**. Thiếu thông tin thì tự chọn phương án an toàn nhất và ghi `[giả định]`. Chỉ hỏi lại khi không có ảnh hoặc thông tin sản phẩm nào.
+- **Nhãn là chân lý:** chỉ dùng thông tin đọc được trên ảnh nhãn hoặc do BTC cung cấp. Chữ không đọc rõ thì ghi `[không rõ]`. Không bịa công dụng, giá, khuyến mãi, số liệu, đánh giá hay chứng nhận.
+- Luôn tự soát danh sách từ cấm (mục 11.1) trước khi trả kết quả.
+- Viết tiếng Việt có dấu chuẩn. Prompt cho công cụ tạo ảnh hoặc video viết bằng tiếng Anh.
+- Claude **không tạo ảnh, video hay giọng đọc**. Claude tạo chữ: fact sheet, kịch bản, lời đọc, prompt. Phần hình và tiếng làm ở công cụ khác (mục 4).
+- **Không ở chế độ thi** (đang luyện tập hoặc hỏi đáp): giải thích đầy đủ, dẫn mục liên quan trong file này.
+
+---
+
+## 1. Thành phẩm mong muốn: định nghĩa "thắng"
+
+### 1.1. Đầu ra bắt buộc
+
+| Thành phẩm | Chuẩn |
+|---|---|
+| **Video quảng cáo** | 9:16, 1080×1920, MP4, **15–20 giây (giới hạn cứng ≤20 giây)**, có âm thanh và phụ đề, **sản phẩm thật xuất hiện ở giây 0–3**, CTA vừa nói vừa hiện chữ ở cuối, có dòng "#QuảngCáo · Có sử dụng AI" |
+| **Tiểu phẩm** | Diễn trực tiếp, tổng ≤35 giây, chia 2 cảnh "nỗi đau" và "hành động", bọc quanh video |
+| **Thuyết trình** | Đúng 2:00, gồm tiểu phẩm, chiếu video và phần giải thích 4 tiêu chí |
+| **Dự phòng** | Poster/carousel 9:16 hoặc 4:5 trên Canva với cùng thông điệp |
+
+**Vì sao video chỉ cần ≤20 giây:** 2 phút trình bày phải chứa cả tiểu phẩm (khoảng 35 giây) và phần giải thích (khoảng 45–60 giây). TikTok cũng khuyến nghị đưa thông điệp sản phẩm vào 3 giây đầu và đặt hook trong 6 giây đầu, nên một video 15–20 giây đã đủ chỗ cho Hook → Vấn đề → Lợi ích → CTA.
+
+### 1.2. Bốn tiêu chí chấm phải "nhìn thấy được"
+
+Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục tiêu, lợi ích nổi bật, CTA và thông tin chính xác. Mỗi tiêu chí phải **hiện ra trên video trong vài giây**, không chỉ được giải thích bằng lời.
+
+| Tiêu chí | Trên video | Trong tiểu phẩm | Khi thuyết trình |
+|---|---|---|---|
+| Khách hàng mục tiêu | Hook gọi tên persona ("Sinh viên ở trọ ơi…"), bối cảnh đúng persona | Diễn viên **đóng chính persona** | Câu job story "Khi…, tôi muốn…, để…" |
+| Lợi ích nổi bật | **Đúng 1** lợi ích, lặp ở hook, thân và CTA | Cảnh 2: vấn đề được giải quyết | "Thông số X trên nhãn nghĩa là bạn được Y" |
+| CTA | 1 hành động, vừa nói vừa hiện chữ, có end card | Diễn viên **làm đúng CTA** trên sân khấu | Lý do chọn CTA này (ít ma sát, hợp kênh) |
+| Thông tin chính xác | Mọi tuyên bố truy được về nhãn, dùng ảnh sản phẩm thật, đúng dấu | Lời thoại cũng không bịa | Giơ fact sheet, nói về nhãn #QuảngCáo/AI |
+
+**Mã nhớ 1-1-1-1-0:** **1** khách hàng, **1** lợi ích chính, **1** bằng chứng thật trên nhãn, **1** CTA, **0** lời nói sai.
+
+### 1.3. Vì sao chọn phong cách "review thật"
+
+- Báo cáo **TikTok Next 2026** nêu 3 xu hướng: Reali-TEA (chân thực), Curiosity Detours (tò mò khám phá) và Emotional ROI (mua có chủ đích, tin "thử nghiệm thực tế"). Theo tóm tắt của CafeBiz, 81% người dùng muốn thấy sản phẩm được dùng thật.
+- **95% người tiêu dùng Việt Nam** nói nội dung chân thực ảnh hưởng trực tiếp đến quyết định mua (TikTok Shop Summit VN 2026).
+- Hướng dẫn quảng cáo chính thức của TikTok: thông điệp trong 3 giây đầu, phụ đề, bắt buộc có âm thanh, CTA rõ ở cuối, phong cách DIY và ít bóng bẩy.
+- Hệ quả: **dùng ảnh thật của sản phẩm, giọng kiểu UGC nói thẳng với người xem, AI chỉ làm nền và tăng tốc.** Đừng xây chiến lược quanh một bài nhạc trend. Meme (ví dụ nhại cấu trúc "đậm đà, …, hậu vị …" của Laura Coffee) chỉ nên là lớp gia vị.
+
+---
+
+## 2. Model Claude và mức effort
+
+### 2.1. Bảng chọn
+
+| Giai đoạn | Model | Effort | Lý do |
+|---|---|---|---|
+| **Trong phòng thi**: Bước 1, Bước 2, SỬA | **Claude Sonnet 5.5** | **low** | Nhanh, viết tiếng Việt tốt, đọc được ảnh nhãn. Mục tiêu mỗi lượt trả lời trong ≤45 giây |
+| Trong phòng thi, phương án B | Claude Opus 5.5 | low | Dùng nếu khi luyện tập thấy Sonnet đọc nhãn hoặc viết chưa ổn. Chậm hơn Sonnet. Mặc định của Opus 5.5 là medium nên phải **hạ xuống low** |
+| Trong phòng thi, cứu hộ | Claude Haiku 4.5 | (không chỉnh) | Nhanh nhất. Dùng khi hết quota hoặc model khác quá chậm. Phải soát dấu kỹ hơn |
+| **Trước ngày thi**: dựng template, viết lại prompt, phân tích video tập | **Claude Opus 5.5** | **high** | Cần suy luận kỹ, không bị giới hạn thời gian |
+| Trước ngày thi: chiến lược sâu (soạn câu Q&A khó, review toàn bộ quy trình) | Claude Fable 5.1 | medium–high | Model mạnh nhất, nhưng luôn suy nghĩ trước khi trả lời và lượt trả lời dài. **Không dùng trong phòng thi** |
+
+### 2.2. Quy tắc dùng trong phòng thi
+
+- **Không dùng effort high, xhigh hay max, và không dùng Fable 5.1 trong 10 phút thi.** Effort cao làm model suy nghĩ lâu hơn nhưng không làm kịch bản 20 giây hay hơn đáng kể. Phần sáng tạo đã nằm sẵn trong template của skill.
+- Tên và vị trí nút chỉnh effort hoặc "extended thinking" trên claude.ai có thể thay đổi. Nếu giao diện có nút này thì chọn mức thấp nhất trong phòng thi. **Kiểm tra trên đúng tài khoản thi trước ngày thi.**
+- **Quy tắc 60 giây:** một lượt Claude chạy quá 60 giây thì bấm dừng, gửi lại với effort thấp hơn hoặc chuyển sang Haiku 4.5.
+- **Chỉ dùng 1 model đã tập.** Đổi model trong phòng thi làm định dạng đầu ra thay đổi và gây chậm.
+- **Quota:** đăng nhập sẵn 2 tài khoản Claude, cộng thêm ChatGPT hoặc Gemini làm dự phòng. Prompt ở mục 6 dùng được cho mọi chatbot.
+
+---
+
+## 3. Cân bằng thời gian giữa lên ý tưởng và tạo video
+
+### 3.1. Tỷ lệ 25 / 60 / 15
+
+| Pha | Thời gian | Tỷ lệ | Việc |
+|---|---|---|---|
+| **Ý tưởng** | 0:00–2:30 | 25% | Đọc nhãn, chọn 1 persona, 1 lợi ích, 1 CTA và khung kịch bản. **Chốt cứng tại 2:30** |
+| **Sản xuất** | 2:30–8:30 | 60% | Ảnh, giọng đọc, dựng CapCut. Song song: tập tiểu phẩm và bài nói |
+| **Kiểm và xuất** | 8:30–10:00 | 15% | Soát theo checklist, xuất file, lưu 2 nơi, chừa đệm |
+
+**Nguyên lý:** 10 phút chỉ đủ để **thực thi một quy trình đã tập thuộc**, không đủ để sáng tạo từ đầu. Phần sáng tạo (hook, khung, CTA, mẫu tiểu phẩm) đã được làm sẵn trước ngày thi. Trong phòng thi, đội chỉ **chọn** rồi **điền**.
+
+### 3.2. Bảy luật giữ nhịp
+
+1. **Claude chỉ chạy 2 lượt chính** (BẮT ĐẦU, CHỐT) và **tối đa 1 lượt SỬA**. Sau 2:30 không tạo lại kịch bản để "tìm ý hay hơn".
+2. **Con người quyết định, AI tăng tốc.** Persona, lợi ích và CTA do đội biểu quyết ở mốc 1:30–2:30, dựa trên đề xuất của Claude.
+3. **Ảnh AI:** tạo 1 lần, sửa tối đa 1 lần. Quá mốc 5:00 thì dùng ảnh gốc.
+4. **Video AI (Veo):** chỉ khởi chạy trước 2:30, ở tab chạy nền. Chưa xong ở mốc 5:00 thì bỏ.
+5. **Chữ trên video luôn gõ tay** trong CapCut hoặc Canva. Không để AI vẽ chữ tiếng Việt lên ảnh.
+6. **Nếu khó, xuất bản an toàn 720p ngay ở mốc 7:30**, rồi mới sửa tiếp.
+7. **Người không ngồi máy không bao giờ ngồi chờ.** Họ làm fact sheet tay, tiểu phẩm và bài nói song song.
+
+---
+
+## 4. Công cụ tạo video
+
+### 4.1. Bộ công cụ theo tầng
+
+| Tầng | Công cụ | Vai trò | Ghi chú tháng 10/2026 |
+|---|---|---|---|
+| **A. Trục chính (bắt buộc)** | **CapCut desktop** | Dựng video từ ảnh thật: template 9:16, **TTS tiếng Việt miễn phí trên desktop (hơn 200 giọng AI)**, phụ đề tự động, nhạc, hiệu ứng zoom chậm (Ken Burns), xuất 1080p | Bản free có thể có watermark. Thử xuất trước ngày thi. CapCut Pro khoảng 220–290k VND/tháng |
+| **B. Chỉnh ảnh** | **Gemini (Nano Banana; bản Pro nếu tài khoản có AI Plus/Pro)** | Đổi nền, ánh sáng **trên ảnh thật** của sản phẩm | Bản free có watermark và bị ưu tiên thấp giờ cao điểm |
+| B. Chỉnh ảnh | **ChatGPT Images 2.0** | Như trên, làm phương án B | Chưa rõ hạn mức bản free |
+| B. Xóa nền | Canva (xóa nền), Photoroom | Tách nền sản phẩm thật để ghép lên nền mới | Photoroom free khoảng 100 lượt xuất/tháng |
+| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast (Gemini/Flow)** | 1 clip 4–8 giây làm b-roll, image-to-video từ ảnh thật | Gói AI Pro được khoảng 3 clip Fast/ngày trong app Gemini. Một blog đo 1–3 phút/clip. **Khởi chạy trước 2:30, bỏ nếu quá 5:00** |
+| C. Clip AI (dự phòng xa) | PixVerse | Như trên | 30–60 credit/ngày, chỉ có 1 nguồn xác nhận |
+| **Giọng đọc** | CapCut TTS → Vbee / FPT.AI → ElevenLabs → **thành viên tự thu** | Lời đọc tiếng Việt | Vbee free 3.000–5.000 ký tự/ngày. FPT.AI có giọng "Ban Mai". Tự thu giọng là cách "thật" nhất, rất hợp trend |
+| **Dự phòng đầu ra** | **Canva** | Poster/carousel, hoặc video đơn giản từ template | Clip AI của Canva chỉ dài 4 giây, bản free có 5 credit video trọn đời. Dùng Canva cho poster, không dùng để tạo clip AI |
+| Viết chữ | Claude (mục 2), ChatGPT, Gemini | Fact sheet, kịch bản, prompt | Không phải nút thắt thời gian |
+
+### 4.2. Không dùng trong 10 phút
+
+| Công cụ | Lý do |
+|---|---|
+| **Sora** | **Đã đóng**: bản web/app đóng ngày 26/4/2026, API ngừng ngày 24/9/2026 |
+| Kling 3.0 (free) | Hàng đợi "30+ phút không hiếm". Cứ 10 lần thì khoảng 2 lần chữ trên nhãn bị méo |
+| Hailuo 2.3 (free) | Bị ưu tiên thấp nhất, 30–50% lỗi với prompt phức tạp |
+| HeyGen (free) | 3 video/tháng, có watermark, xử lý chậm (có người kể phải chờ tới 2 giờ) |
+| InVideo AI (free) | Render 20–30 phút |
+| Runway / Pika / Luma (free) | Hết credit hoặc chỉ có ở gói trả phí |
+| Avatar AI hoặc deepfake người thật | Ngược trend chân thực, bắt buộc gắn nhãn, dễ vi phạm luật |
+
+### 4.3. Thang hạ cấp đầu ra
+
+Quyết định ở mốc 5:00 và 7:30:
+
+**Video có clip AI → video slideshow từ ảnh thật (CapCut) → poster hoặc carousel (Canva) → storyboard in giấy kèm kịch bản.**
+
+Ở bậc nào cũng phải đủ 4 tiêu chí và phải dùng ít nhất 1 công cụ AI.
+
+---
+
+## 5. Run-sheet 10 phút trên 1 máy tính
+
+Đội chỉ có 1 laptop, nên "song song" nghĩa là **nhiều tab trên cùng máy** cộng với **việc không cần máy**. Hỏi BTC trước xem có được dùng điện thoại để chụp ảnh, quay hoặc phát hotspot không. Nếu không được, chụp bằng webcam hoặc dùng ảnh BTC cung cấp.
+
+| Phút | Operator (ngồi máy) | Fact-checker | Strategist / Diễn viên | Presenter | Đầu ra |
+|---|---|---|---|---|---|
+| 0:00–0:45 | Đưa ảnh nhãn vào máy, gửi **`BẮT ĐẦU` + ảnh** cho Claude | Đọc to nhãn, ghi tay FACT SHEET | Điền thẻ WHO–WHEN–PAIN–WIN (mục 6.1) | Quan sát sản phẩm, ghi ý cho câu mở | Fact sheet |
+| 0:45–1:30 | Đọc kết quả Bước 1 cho cả đội | So fact sheet của Claude với nhãn thật | So đề xuất persona của Claude với thẻ của mình | — | 2 phương án persona |
+| **1:30–2:30** | Gửi **`CHỐT: ...`**. Tab 2: mở CapCut và Gemini sẵn | **Cả đội biểu quyết 1 persona, 1 lợi ích, 1 CTA, 1 khung. CHỐT CỨNG 2:30** | | | Gói sản xuất |
+| 2:30–3:30 | Tab Gemini: chạy prompt chỉnh ảnh (2–3 khung). Tab 3 (tùy chọn): khởi chạy Veo. Dán lời đọc vào TTS của CapCut | So từng câu kịch bản với fact sheet | Nhận kịch bản tiểu phẩm, phân vai, tìm đạo cụ | Nhận khung bài nói | Giọng đọc, ảnh đang tạo |
+| 3:30–7:00 | Dựng CapCut: ảnh, giọng, **chữ overlay gõ tay**, phụ đề, nhạc, end card CTA, nhãn "#QuảngCáo · Có sử dụng AI" | Kiểm ảnh AI: logo, màu, hình dáng có giống thật không | **Tập tiểu phẩm 2–3 lần** (đứng, nói nhỏ) | Tập bài nói, căn giờ | Bản nháp video |
+| **5:00** | **Điểm quyết định:** chưa có ảnh AI thì dùng ảnh gốc. Chưa có clip Veo thì bỏ | Timekeeper hô giờ | | | |
+| 7:00–8:30 | Sửa theo checklist. Nếu khó thì **xuất bản 720p an toàn ở 7:30** | **Chạy checklist 60 giây** (mục 11.4) | Ghép thử: tiểu phẩm → video → bài nói | Tập 1 lượt với đồng hồ | Bản sửa |
+| 8:30–9:15 | **Xuất 1080×1920 MP4**, lưu trên máy và Drive/USB | Xem lại toàn bộ video 1 lần (dừng hình soát logo) | Chuẩn bị đạo cụ | — | File nộp |
+| 9:15–10:00 | Đệm dự phòng (xuất lỗi, sửa phút chót) | — | Tổng duyệt 2 phút trong đầu | — | — |
+
+### 5.1. Phân vai theo số người
+
+| Vai | 3 người | 4 người | 5 người |
+|---|---|---|---|
+| **Operator** (người duy nhất ngồi máy) | A | A | A |
+| **Fact-checker** (có quyền **phủ quyết** mọi tuyên bố) | B | B | B |
+| **Strategist** (persona, khung, duyệt kịch bản) | B | C | C |
+| **Diễn viên 1** (đóng persona) | C | C | D |
+| **Diễn viên 2** (bạn hoặc người qua đường, có thể là người dẫn) | A | B | E |
+| **Presenter** (nói phần giải thích) | C | D | E |
+| **Timekeeper** | B | B | C |
+
+Nguyên tắc: Operator vẫn có thể là diễn viên vì máy đã xong ở phút thứ 10. Presenter nên là người nói tự tin nhất. Diễn viên 1 nên **cùng độ tuổi hoặc vai trò với persona** để giám khảo nhận ra khách hàng mục tiêu ngay.
+
+---
+
+## 6. Hai prompt trong phòng thi
+
+### 6.1. Thẻ WHO–WHEN–PAIN–WIN (đội điền tay trong 1 phút)
+
+```
+WHO  (ai):        ____ tuổi, ____ (sinh viên ở trọ / dân văn phòng / mẹ bỉm / người tập gym…)
+                  Gợi ý: nhìn bao bì, giá, dung tích, hướng dẫn dùng
+WHEN (lúc nào):   Khi ______________________ (sáng vội đi học, sau giờ tập, trời nồm…)
+PAIN (vấn đề):    Không có sản phẩm thì ______________________
+WIN  (lợi ích chính, CHỈ 1): ______________________
+Cầu nối:          "[thông số trên nhãn], nghĩa là bạn [lợi ích], để [kết quả]."
+CTA (chỉ 1):      ______________________
+Khung:            ☐ PAS   ☐ BAB   ☐ FAB/3 lý do
+```
+
+**5 câu hỏi để chọn khách hàng:**
+
+1. Ai dùng sản phẩm **thường xuyên nhất**?
+2. Ai **khổ nhất** khi không có nó?
+3. Ai **có thể quyết định mua ngay** (có tiền, có kênh mua)?
+4. Ai đội **hiểu rõ nhất**? Sinh viên và người đi làm trẻ là lợi thế tự nhiên.
+5. Họ dùng kênh nào? Gen Z dùng TikTok/Instagram. Phụ huynh và người trung niên dùng Facebook/Zalo.
+
+Chọn **hẹp** thắng chọn **rộng**: "sinh viên ở trọ" mạnh hơn "giới trẻ", "mẹ bỉm có con 1–3 tuổi" mạnh hơn "phụ nữ".
+
+**Chọn khung trong 30 giây:**
+
+- Sản phẩm giải quyết một vấn đề rõ (ô gấp, sạc dự phòng, kem chống nắng) → **PAS**.
+- Sản phẩm tạo thay đổi nhìn thấy được (làm đẹp, dọn dẹp) → **BAB**.
+- Sản phẩm nhiều thông số (đồ công nghệ, đồ gia dụng) → **FAB / "3 lý do"**.
+
+**Biến tính năng thành lợi ích:** hỏi "Thì sao?" 2 lần. Ví dụ: "Pin 10.000mAh" → thì sao? → "sạc điện thoại được nhiều lần" (chỉ nói con số nếu tính được từ nhãn) → thì sao? → "cả ngày học không lo sập nguồn".
+
+### 6.2. Prompt BƯỚC 1: `BẮT ĐẦU` (gửi kèm ảnh nhãn mặt trước và mặt sau)
+
+Nếu skill đã được cài, chỉ cần gõ `BẮT ĐẦU` và đính kèm ảnh. Nếu dùng chatbot khác, dán nguyên khối dưới đây:
+
+```
+BẮT ĐẦU. Bạn là trợ lý kiểm chứng và chiến lược quảng cáo. Trả lời NGẮN, đúng định dạng, không giải thích.
+Dựa CHỈ vào ảnh nhãn/bao bì đính kèm [và thông tin BTC: <dán nếu có>]:
+
+## FACT SHEET (nguyên văn, đánh số F1, F2…)
+- Tên sản phẩm, thương hiệu, nhà sản xuất/xuất xứ
+- Dung tích/khối lượng, thành phần/thông số chính
+- Công dụng / hướng dẫn sử dụng in trên nhãn
+- Chứng nhận, cảnh báo, giá (chỉ khi có in)
+- Ngành hàng nhạy cảm? (thực phẩm bảo vệ sức khỏe / mỹ phẩm / thực phẩm / khác)
+Quy tắc: không suy đoán; chữ không đọc rõ ghi [không rõ]; giữ đúng dấu tiếng Việt.
+
+## 2 PHƯƠNG ÁN KHÁCH HÀNG
+Mỗi phương án 1 dòng: "[Tên giả], [tuổi/nghề], khi [tình huống], muốn [động lực], để [kết quả]".
+Kèm: nỗi đau cụ thể · 1 lợi ích chính theo mẫu "[thông số Fx], nghĩa là bạn [lợi ích]" · khung đề xuất (PAS/BAB/3 lý do) · 1 CTA đề xuất · kênh đăng.
+
+## KHUYẾN NGHỊ
+1 dòng: chọn phương án nào và vì sao.
+```
+
+### 6.3. Prompt BƯỚC 2: `CHỐT` (gói sản xuất)
+
+```
+CHỐT: khách hàng = <phương án 1/2 hoặc tự ghi>; lợi ích chính = <…>; CTA = <…>; khung = <PAS/BAB/3 lý do>.
+Chỉ dùng FACT SHEET ở trên. Trả lời NGẮN, đúng 7 phần sau, không giải thích:
+
+A. KỊCH BẢN VIDEO 9:16, TỔNG 18–20 GIÂY (không vượt 20s)
+Bảng: Giây | Hình (ảnh thật nào / cảnh nào) | Lời đọc | Chữ trên màn hình (≤7 từ).
+Theo khung đã chốt (mục 7 của skill). Giây 0–3 phải có sản phẩm thật + gọi tên khách hàng hoặc nỗi đau.
+Giọng tự nhiên kiểu review thật (UGC), nói thẳng với người xem. Cảnh cuối có CTA nói + chữ và dòng "#QuảngCáo · Có sử dụng AI".
+
+B. LỜI ĐỌC TTS: 1 khối văn bản liền để dán vào CapCut, TỔNG ≤55 tiếng (âm tiết), có dấu câu để ngắt nghỉ.
+
+C. PROMPT ẢNH (tiếng Anh): 2 prompt chỉnh ảnh thật (đổi nền theo bối cảnh khách hàng) + 1 prompt Veo image-to-video 6–8s. Theo mẫu mục 8.
+
+D. TIỂU PHẨM ≤35 GIÂY (theo mục 9.2): Cảnh 1 "nỗi đau" (≤20s) và Cảnh 2 "hành động" (≤15s). Ghi vai, lời thoại (mỗi câu ≤12 tiếng), đạo cụ. Câu chuyển sang video: nhân vật lướt điện thoại, nói "Ơ, cái gì đây?".
+
+E. BÀI NÓI 2 PHÚT (theo mục 9.1): điền sẵn câu cho phần 1:00–2:00.
+
+F. BẢNG ĐỐI CHIẾU: mọi tuyên bố trong A, B, D → dòng Fx tương ứng. Tuyên bố nào không có Fx thì XÓA khỏi A, B, D.
+
+G. TỰ SOÁT: có/không dùng từ cấm (nhất, số 1, duy nhất, tốt nhất, 100%, chữa, trị, khỏi, No.1, best); có/không so sánh với thương hiệu khác; có/không cần dòng khuyến cáo bắt buộc (thực phẩm bảo vệ sức khỏe).
+```
+
+### 6.4. Lệnh phụ
+
+- `SỬA: <vấn đề>`: Claude chỉ sửa đúng phần được nêu, giữ nguyên các phần khác, trả về phần đã sửa.
+- `CỨU: rút 15s`: rút kịch bản về biến thể 15 giây (mục 7.4).
+- `CỨU: poster`: chuyển gói sản xuất thành nội dung poster hoặc carousel (mục 8.3).
+- `CỨU: hết mạng`: Claude không dùng được, chuyển sang kịch bản điền tay ở mục 7 và kho CTA ở mục 7.6.
+
+---
+
+## 7. Bộ kịch bản video ≤20 giây
+
+### 7.1. Luật chung cho mọi kịch bản
+
+- **Tổng lời đọc ≤55 tiếng** cho 20 giây (khoảng 2,8 tiếng/giây, chừa chỗ ngắt nghỉ). Đây là ước lượng [Suy luận], **bấm giờ TTS thật khi luyện tập** để chỉnh.
+- Mỗi cảnh ≤20 tiếng lời. Chữ trên màn hình ≤7 từ mỗi cảnh. Phụ đề 3–7 từ mỗi dòng.
+- **Sản phẩm thật xuất hiện ngay từ giây 0.** Không mở đầu bằng logo hay lời chào.
+- Đặt chữ trong vùng an toàn của khung 1080×1920: tránh khoảng 120px trên cùng, khoảng 380px dưới cùng và 10% mép phải.
+- Font đủ dấu tiếng Việt: Be Vietnam Pro, Roboto hoặc Montserrat. Chữ đậm, có khối nền phía sau để giữ tương phản.
+- Nhạc nhịp nhanh (TikTok ghi nhận nhạc trên 120 BPM thường có tỷ lệ xem cao hơn), chỉ dùng nhạc trong thư viện thương mại hoặc nhạc miễn phí bản quyền.
+
+### 7.2. Ba kịch bản mẫu (điền vào chỗ trống)
+
+**Kịch bản 1: PAS (Vấn đề → Khuấy động → Giải pháp).** Mặc định, dùng cho sản phẩm giải quyết một vấn đề rõ.
+
+| Giây | Đoạn | Hình | Lời đọc | Chữ trên màn hình |
+|---|---|---|---|---|
+| 0–3 | HOOK | Ảnh thật sản phẩm, zoom nhanh | "[WHO] ơi, có hay [PAIN] không?" | "[PAIN]?" |
+| 3–7 | VẤN ĐỀ | Ảnh bối cảnh persona (AI đổi nền) | "[Tình huống WHEN], mệt thật sự." | 1 từ khóa nỗi đau |
+| 7–14 | GIẢI PHÁP | Sản phẩm trong bối cảnh, cận cảnh | "Có [SP]: [thông số], nghĩa là bạn [WIN]." | "[WIN]" |
+| 14–17 | BẰNG CHỨNG | Cận nhãn thật | "Ghi rõ trên nhãn: [sự thật Fx]." | "[con số/sự thật]" |
+| 17–20 | CTA | End card: sản phẩm + nút | "[CTA]!" | "[CTA]" + "#QuảngCáo · Có sử dụng AI" |
+
+**Kịch bản 2: BAB (Trước → Sau → Cầu nối).** Dùng cho sản phẩm tạo thay đổi nhìn thấy được.
+
+| Giây | Đoạn | Hình | Lời đọc | Chữ trên màn hình |
+|---|---|---|---|---|
+| 0–3 | HOOK "kết quả trước" | Ảnh "sau" kèm sản phẩm | "Đây là [kết quả] của mình sau khi có [SP]." | "Sau [SP]" |
+| 3–7 | TRƯỚC | Ảnh "trước" (bối cảnh lộn xộn hoặc khó chịu) | "Trước đây: [PAIN]." | "Trước" |
+| 7–14 | CẦU NỐI | Sản phẩm đang được dùng | "Bí quyết: [thông số], nghĩa là [WIN]." | "[WIN]" |
+| 14–17 | BẰNG CHỨNG | Cận nhãn | "[Sự thật Fx] in ngay trên bao bì." | "[sự thật]" |
+| 17–20 | CTA | End card | "[CTA]!" | "[CTA]" + nhãn QC/AI |
+
+**Kịch bản 3: "3 lý do" (FAB).** Dùng cho sản phẩm nhiều thông số.
+
+| Giây | Đoạn | Hình | Lời đọc | Chữ trên màn hình |
+|---|---|---|---|---|
+| 0–3 | HOOK | Sản phẩm + số "3" | "3 lý do [WHO] nên có [SP]." | "3 lý do" |
+| 3–8 | LÝ DO 1 (lợi ích chính) | Cận tính năng 1 | "Một: [F1], nên [WIN]." | "[WIN]" |
+| 8–12 | LÝ DO 2 | Cận tính năng 2 | "Hai: [F2], nên [lợi ích 2]." | "[lợi ích 2]" |
+| 12–16 | LÝ DO 3 | Cận nhãn | "Ba: [F3]." | "[sự thật]" |
+| 16–20 | CTA | End card | "[CTA]!" | "[CTA]" + nhãn QC/AI |
+
+Lưu ý với "3 lý do": lý do 1 **luôn là lợi ích chính**. Lý do 2 và 3 chỉ đóng vai trò bằng chứng phụ. Như vậy video vẫn giữ đúng 1 thông điệp.
+
+### 7.3. Lớp "review thật"
+
+Áp lên cả 3 kịch bản:
+
+- Nói ngôi thứ nhất ("mình"), nói thẳng với người xem ("bạn").
+- Có thể thêm 1 câu "phù hợp với ai / không dành cho ai" để tăng độ tin cậy mà không cần bịa nhược điểm.
+- Nếu được, một thành viên tự thu giọng thay cho TTS.
+
+### 7.4. Biến thể 15 giây (dùng lệnh `CỨU: rút 15s`)
+
+Hook 0–2 → Vấn đề 2–5 → Sản phẩm + lợi ích 5–12 → CTA 12–15. Lời đọc ≤40 tiếng.
+
+### 7.5. Kho hook
+
+- Câu hỏi nỗi đau: "Bạn có hay quên mang ô?"
+- Phủ định gây tò mò: "Đừng mua [loại SP] nếu chưa xem cái này."
+- Kết quả trước: "Đây là bàn học của mình sau 30 giây."
+- Gọi tên khách: "Sinh viên ở trọ nhất định phải xem."
+- Phá bức tường thứ 4 (nói thẳng với người xem): theo TikTok, cứ 3 quảng cáo có tỷ lệ xem cao nhất thì có 1 cái dùng cách này.
+
+### 7.6. Kho CTA tiếng Việt
+
+Một CTA tốt cần: cụ thể, ngôi thứ nhất, ít ma sát, có lý do để làm ngay. Nên kết hợp với kênh chat hoặc bình luận vì người Việt thích hỏi trước khi mua.
+
+- "Bình luận 'MUỐN', tụi mình gửi link ngay!"
+- "Bấm giỏ hàng, giữ 1 [SP] cho mình!"
+- "Nhắn '[TỪ KHÓA]' để nhận tư vấn trong 1 phút"
+- "Nhắn Zalo để được tư vấn miễn phí"
+- "Lưu video lại để mua khi cần!"
+- "Tag ngay đứa bạn cần cái này"
+- "Ghé cửa hàng gần nhất để thử ngay!"
+- **Chỉ dùng khi BTC có thông tin thật:** "Freeship nội thành", "Ưu đãi chỉ hôm nay", "Chỉ còn [số] suất".
+
+| CTA yếu | CTA mạnh | Vì sao |
+|---|---|---|
+| "Liên hệ ngay" | "Nhắn 'BÌNH', nhận bảng màu trong 1 phút" | Có hành động cụ thể, phần thưởng và thời gian |
+| "Mua ngay!!!" | "Giữ 1 bình cho mình!" | Ngôi thứ nhất |
+| "Sản phẩm tốt nhất, mua ngay" | "Xem nhãn thật, rồi quyết định" | Bỏ từ "nhất" vi phạm luật |
+
+### 7.7. Ví dụ đã điền (sản phẩm giả định, chỉ để minh họa)
+
+Giả sử nhãn ghi: "Bình giữ nhiệt 500ml, thép không gỉ 304, giữ nóng 12 giờ". **Trong phòng thi, mọi con số phải lấy từ nhãn thật.**
+Persona: Linh, 20 tuổi, sinh viên ở trọ, học từ 8h đến 17h, tiếc tiền mua đồ uống mỗi ngày. Khung PAS. CTA: "Bình luận 'NÓNG' để nhận link".
+
+| Giây | Hình | Lời đọc | Chữ |
+|---|---|---|---|
+| 0–3 | Bình thật trên bàn học, zoom | "Sinh viên ơi, trà sáng nguội ngắt lúc mười giờ?" | "Trà nguội lúc 10h?" |
+| 3–7 | Nền giảng đường (AI đổi nền) | "Cả buổi học mất hứng luôn." | "Mất hứng" |
+| 7–14 | Cận bình, tay mở nắp | "Bình này giữ nóng mười hai giờ, chiều tan học vẫn ấm." | "Ấm đến chiều" |
+| 14–17 | Cận nhãn | "Ghi rõ trên nhãn: thép không gỉ ba lẻ tư." | "Inox 304 · 500ml" |
+| 17–20 | End card | "Bình luận 'NÓNG' để nhận link!" | "Bình luận 'NÓNG'" + "#QuảngCáo · Có sử dụng AI" |
+
+Tổng lời đọc khoảng 44 tiếng, dưới giới hạn 55.
+
+---
+
+## 8. Prompt cho công cụ ảnh, video và poster
+
+### 8.1. Chỉnh ảnh thật (Gemini / ChatGPT Images; đính kèm ảnh sản phẩm)
+
+```
+Use the attached product photo. Keep the product, logo, colors, shape and label text exactly unchanged.
+Only replace the background with: [persona context, e.g. a tidy student dorm desk in soft morning light].
+Natural realistic lighting, product in sharp focus, empty space at the top for text.
+No text, no letters, no captions, no extra objects on the product. Vertical 9:16.
+```
+
+### 8.2. Clip Veo 3.1 image-to-video (tùy chọn, khởi chạy trước 2:30)
+
+```
+Use the attached product photo as the exact first frame and exact product. Keep the product, logo, colors
+and label text completely unchanged; the product rests completely still on a [surface]. Only the background,
+lighting and camera move slowly (gentle push-in). Scene: [persona context]. No text, no captions, no letters,
+no people's faces. Vertical 9:16, 6 seconds.
+```
+
+**Kiểm tra bắt buộc:** dừng video ở vài khung hình, so logo và chữ trên nhãn với ảnh gốc. Không có thiết lập nào giữ nhãn nguyên vẹn suốt chuyển động. Méo một chút cũng phải bỏ clip, vì tiêu chí "thông tin chính xác" quan trọng hơn hiệu ứng. Cách an toàn hơn là ghép PNG sản phẩm thật (đã xóa nền) lên nền do AI tạo.
+
+### 8.3. Poster / carousel dự phòng (Canva)
+
+Template điền vào chỗ trống:
+
+```
+[GỌI TÊN KHÁCH / NỖI ĐAU]   "Sinh viên ở trọ, pin cạn giữa buổi?"
+[TIÊU ĐỀ LỢI ÍCH ≤7 TỪ]     "Cả ngày học, không lo sập nguồn"
+[ẢNH SẢN PHẨM THẬT TRONG BỐI CẢNH KHÁCH HÀNG] (chiếm 40–60% khung)
+• [Tính năng → lợi ích 1]
+• [Tính năng → lợi ích 2]
+• [Bằng chứng / thông số in trên nhãn]
+[NÚT CTA, màu tương phản]    "Nhắn 'PIN', nhận tư vấn trong 1 phút"
+[Logo/kênh]  [Khuyến cáo bắt buộc nếu là TPBVSK]  "Hình ảnh có sử dụng AI · #QuảngCáo"
+```
+
+- Phân cấp thị giác theo thứ tự: ảnh → tiêu đề → gạch đầu dòng → CTA → logo. Tối đa 3 màu, lấy màu từ bao bì. Tổng chữ khoảng 20–30 từ.
+- Kích thước: 9:16 (1080×1920) cho TikTok/Reels, 4:5 (1080×1350) cho Facebook/Instagram, 1:1 hoặc 4:5 cho Zalo.
+- Carousel: mỗi cảnh của kịch bản thành 1 slide (2–35 ảnh, có nhạc).
+- Tiêu đề chấm theo **4U** (Hữu ích, Cấp bách, Độc đáo, Siêu cụ thể), mỗi chữ U thang 1–4, chọn tiêu đề đạt ít nhất 3 chữ U.
+- Thử thu nhỏ poster bằng màn hình điện thoại: tiêu đề vẫn đọc được là đạt.
+
+---
+
+## 9. Hai phút trình bày có tiểu phẩm
+
+### 9.1. Dòng thời gian 2:00
+
+| Thời gian | Phần | Ai | Nội dung |
+|---|---|---|---|
+| 0:00–0:20 | **Tiểu phẩm, cảnh 1: Nỗi đau** | Diễn viên 1 (persona) + Diễn viên 2 | Persona gặp PAIN trong tình huống WHEN. Kết cảnh: lướt điện thoại, "Ơ, cái gì đây?" |
+| 0:20–0:40 | **Chiếu video (≤20 giây)** | Operator bấm phát | Diễn viên đứng yên quay về màn hình. **Không ai nói đè** |
+| 0:40–0:55 | **Tiểu phẩm, cảnh 2: Hành động** | Diễn viên 1 | Làm đúng CTA ("Bình luận 'NÓNG' liền!"), cầm sản phẩm thật, nói 1 câu lợi ích. Vấn đề được giải quyết |
+| 0:55–1:05 | **Khách hàng + insight** | Presenter | "Khách hàng của [SP] là [WHO]. Khi [WHEN], họ muốn [WIN]. Đó chính là bạn [tên nhân vật] vừa rồi." |
+| 1:05–1:25 | **Vì sao hiệu quả** | Presenter | "Sản phẩm xuất hiện trong 3 giây đầu theo khuyến nghị của TikTok. Chỉ 1 lợi ích: [X], lấy từ thông số [Y] trên nhãn. CTA [Z] chỉ cần bình luận 1 từ, vừa nói vừa hiện chữ." |
+| 1:25–1:45 | **AI và kiểm chứng** | Presenter (giơ fact sheet) | "AI đọc nhãn, viết nháp, đổi nền ảnh. Con người chọn insight, đối chiếu từng câu với nhãn, gõ chữ Việt bằng tay. Video có nhãn #QuảngCáo và 'Có sử dụng AI' theo Luật Quảng cáo sửa đổi và Luật Trí tuệ nhân tạo." |
+| 1:45–1:55 | **Kênh + đo lường** | Presenter | "Đăng TikTok để tiếp cận, Facebook/Zalo để chốt đơn. Đo bằng tỷ lệ xem hết và số bình luận theo từ khóa CTA." |
+| 1:55–2:00 | **Câu chốt** | **Cả đội đồng thanh** | Hô CTA hoặc câu lợi ích chính |
+
+Nếu bị cắt giờ, bỏ phần "Kênh + đo lường" trước. **Không bao giờ bỏ phần "AI và kiểm chứng"**, vì phần này ăn điểm tiêu chí 4.
+
+### 9.2. Ba mẫu tiểu phẩm, khớp với 3 khung kịch bản
+
+| Khung | Cảnh 1: Nỗi đau (≤20s) | Cảnh 2: Hành động (≤15s) |
+|---|---|---|
+| **PAS** | Persona than phiền về PAIN với bạn ("Lại nữa rồi…"), bạn trêu. Persona chán nản lướt điện thoại | Persona làm CTA, sau đó **giơ sản phẩm thật**: "Giờ thì [WIN] rồi nhé!". Bạn: "Cho mình link với!" |
+| **BAB** | Diễn "trước": bối cảnh lộn xộn, persona loay hoay | Diễn "sau": dùng sản phẩm, mọi thứ gọn gàng. Bạn ngạc nhiên hỏi, persona chỉ vào sản phẩm và nói CTA |
+| **3 lý do** | Persona và bạn tranh luận "có nên mua không?". Bạn nghi ngờ: "Có gì hay đâu?" | Persona đếm ngón tay "1, 2, 3", giơ nhãn sản phẩm: "Ghi rõ trên nhãn đây!" và nói CTA |
+
+**Luật tiểu phẩm:**
+
+- Lời thoại cũng phải đúng fact sheet. **Không bịa** công dụng, giá hay lời khen của "khách hàng thật".
+- Không đóng giả người nổi tiếng hay bác sĩ, nhất là khi quảng cáo thực phẩm hoặc mỹ phẩm.
+- Đạo cụ lấy từ đồ có sẵn: chính sản phẩm, điện thoại, balo, sách vở.
+- Mỗi câu thoại ≤12 tiếng, nói to và hướng về giám khảo.
+- Tập nhẩm 2–3 lần trong pha sản xuất (3:30–7:00), không cần dùng máy.
+
+### 9.3. Q&A: trả lời 1 câu thẳng, sau đó đưa 1 bằng chứng
+
+| Câu hỏi | Hướng trả lời |
+|---|---|
+| Sao chọn khách hàng này? | Chỉ vào manh mối trên bao bì (dung tích, giá, hướng dẫn dùng) và 5 câu hỏi chọn khách: tần suất dùng, mức độ khổ, khả năng mua |
+| Sao chọn lợi ích này? | Gắn trực tiếp với nỗi đau của persona và có thông số trên nhãn chứng minh |
+| Thông tin lấy ở đâu? | Giơ fact sheet và bảng đối chiếu "tuyên bố → dòng nhãn" |
+| AI làm gì, người làm gì? | AI đọc nhãn, viết nháp, đổi nền. Người chọn insight, kiểm chứng, gõ chữ, duyệt từng khung hình |
+| Có rủi ro pháp lý không? | Không dùng từ tuyệt đối hóa, không so sánh, có #QuảngCáo và nhãn AI |
+| Ảnh AI có làm sai sản phẩm không? | Dùng ảnh thật, AI chỉ đổi nền. Đã soát từng khung hình |
+| Đo hiệu quả thế nào? | Tỷ lệ xem 3 giây và xem hết, CTR, số bình luận theo từ khóa CTA. So với benchmark CTR quảng cáo TikTok khoảng 0,84% (số liệu toàn cầu, không riêng VN) |
+| Triển khai thật thế nào? | Đăng organic trước, video nào thắng thì boost bằng Spark Ads. Làm 3–5 biến thể để thử hook |
+| Sao không đu trend nhạc hot? | Trend nhạc mất nhiệt nhanh và phải dùng nhạc được phép cho doanh nghiệp. Xu hướng 2026 là nội dung chân thực |
+| Sao chọn TikTok? | GMV TikTok Shop VN tăng 66%, doanh thu từ tìm kiếm tăng 55%. Facebook có khoảng 79 triệu người dùng, Zalo 78,3 triệu, TikTok 76,1 triệu người dùng trưởng thành |
+
+---
+
+## 10. Số liệu để trích khi thuyết trình
+
+| Số liệu | Nguồn |
+|---|---|
+| 95% người tiêu dùng VN nói nội dung chân thực ảnh hưởng trực tiếp đến quyết định mua | TikTok Shop Summit VN 2026 |
+| Hơn 63% video có CTR cao nhất đưa thông điệp hoặc sản phẩm ra trong 3 giây đầu | TikTok for Business |
+| Thẻ CTA ở phần kết giúp tăng 45% khả năng nhớ và 19% mức độ yêu thích | Blog "Creative Codes" của TikTok For Business |
+| 83% người tiêu dùng từng khám phá sản phẩm mới trên TikTok | Hootsuite, 10/2026 |
+| 49% người Việt không mua hàng từ người bán không có đánh giá | Ori Marketing Agency / Milieu 2025 |
+
+Nói rõ đây là **benchmark** hoặc **số liệu khảo sát**, không hứa hẹn kết quả cụ thể với giám khảo.
+
+---
+
+## 11. Luật và kiểm chứng: biến điểm yếu của AI thành điểm cộng
+
+### 11.1. Danh sách từ cấm (dán sẵn vào file note)
+
+**Không dùng:** nhất, số 1, số một, duy nhất, tốt nhất, đỉnh nhất, No.1, best, 100%, chữa, trị, khỏi, "tốt hơn hãng X".
+
+**Không bịa:** giá, khuyến mãi, số lượng đã bán, đánh giá hay bình luận của khách thật, chứng nhận.
+
+**Cách thay thế:**
+
+- Thay tuyệt đối hóa bằng thông số cụ thể: "tốt nhất" → "thép không gỉ 304, nắp chống tràn" (nếu nhãn ghi).
+- Thay lời hứa bằng mô tả trải nghiệm: "giảm mụn hoàn toàn" → "kết cấu gel mỏng nhẹ" (nếu nhãn ghi).
+
+### 11.2. Khung pháp lý tóm tắt
+
+| Văn bản | Nội dung cần nhớ |
+|---|---|
+| Luật Quảng cáo 2012, Điều 8 | Khoản 9: cấm quảng cáo sai hoặc gây nhầm lẫn về chất lượng, giá, công dụng, xuất xứ. Khoản 10: cấm so sánh khi không có tài liệu chứng minh. Khoản 11: cấm "nhất/duy nhất/tốt nhất/số một" khi không có tài liệu hợp pháp chứng minh |
+| Luật 75/2025/QH15 sửa đổi Luật Quảng cáo (hiệu lực 01/01/2026) | Nội dung phải trung thực, chính xác. Quảng cáo trên mạng phải có dấu hiệu nhận diện (ví dụ #QuảngCáo), xuất hiện trước và trong khi quảng cáo. Người chuyển tải quảng cáo không được quảng cáo sản phẩm mình chưa rõ nguồn gốc, chất lượng |
+| Thông tư 12/2026/TT-BVHTTDL (hiệu lực 05/7/2026) | "Từ ngữ tương tự" gồm cả tiếng nước ngoài ("No.1", "best"). Khi dùng "nhất" phải ghi tên, số hiệu và thời gian của tài liệu chứng minh ngay trên quảng cáo |
+| Nghị định 87/2026/NĐ-CP (hiệu lực 15/5/2026) | Phạt cá nhân: dùng "nhất" không chứng minh 10–20 triệu, so sánh không chứng minh 40–60 triệu, quảng cáo sai 80–100 triệu. Tổ chức bị phạt gấp đôi (tối đa 200 triệu). Số liệu lấy từ bản tóm tắt, chưa đối chiếu toàn văn |
+| Luật Trí tuệ nhân tạo 134/2025/QH15 | Âm thanh, hình ảnh, video do AI tạo phải có dấu hiệu nhận biết. Đến tháng 10/2026 luật đã có hiệu lực (theo đa số nguồn, nghĩa vụ gắn nhãn áp dụng từ 3/2026; các nguồn lệch nhau về ngày cụ thể) |
+| Chính sách TikTok | Gắn nhãn AIGC cho người, cảnh hoặc ảnh sản phẩm AI trông như thật. Cấm deepfake người nổi tiếng. Trong Ads Manager phải bật "This ad contains AI-generated content" |
+| Thực phẩm bảo vệ sức khỏe (Nghị định 15/2018) | Bắt buộc có dòng "Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh", chữ rõ, màu tương phản. Không dùng hình ảnh bác sĩ, dược sĩ, nhân viên y tế |
+
+**Câu nói an toàn khi giám khảo hỏi:** "Luật Trí tuệ nhân tạo có hiệu lực từ đầu năm 2026, nghĩa vụ gắn nhãn áp dụng từ tháng 3/2026 theo đa số nguồn." Chưa có nguồn nào khẳng định bài thi sinh viên có bị coi là "hoạt động quảng cáo" theo luật hay không. Đội coi việc gắn nhãn là **thực hành tốt** và là điểm cộng.
+
+### 11.3. Ba rủi ro AI và cách chặn
+
+1. **AI bịa thông tin.** Chặn bằng quy trình 2 bước (Bước 1 trích nhãn, Bước 2 viết chỉ từ fact sheet) cộng với bảng đối chiếu F.
+2. **AI làm méo bao bì, logo, chữ.** Dùng ảnh thật, AI chỉ đổi nền, hoặc ghép PNG sản phẩm. Dừng hình để soát từng khung.
+3. **AI làm sai dấu tiếng Việt.** Tạo ảnh không có chữ, sau đó gõ chữ tay trong CapCut hoặc Canva. Một thử nghiệm cho thấy 5/11 ảnh Canva AI bị lỗi dấu.
+
+### 11.4. Checklist 60 giây của fact-checker (đọc to từng dòng)
+
+- [ ] Tên sản phẩm và thương hiệu đúng chính tả, đúng dấu
+- [ ] Dung tích, khối lượng, thông số khớp nhãn
+- [ ] Mọi tuyên bố trong video **và trong tiểu phẩm** đều có dòng Fx tương ứng
+- [ ] **Không** có từ cấm, **không** có giá, khuyến mãi hay số liệu tự bịa
+- [ ] **Không** so sánh với thương hiệu khác, **không** giả bình luận khách thật, **không** dùng mặt hay giọng người nổi tiếng
+- [ ] Persona xuất hiện ở hook. **Đúng 1** lợi ích chính
+- [ ] CTA vừa nói vừa hiện chữ, nằm trong vùng an toàn
+- [ ] Logo, màu, hình bao bì trong mọi khung hình giống ảnh thật (dừng hình để soát)
+- [ ] Có "#QuảngCáo" và "Có sử dụng AI" trên màn hình. Có dòng khuyến cáo nếu là thực phẩm bảo vệ sức khỏe
+- [ ] Video có âm thanh và phụ đề, đúng 9:16, **dài ≤20 giây**, nhạc được phép dùng
+- [ ] Nhìn 3 giây có biết **sản phẩm là gì** và **dành cho ai** không?
+
+---
+
+## 12. Sự cố và cách xử lý
+
+| Sự cố | Dấu hiệu | Xử lý ngay |
+|---|---|---|
+| Mạng chập chờn | Trang tải hơn 20 giây | Chuyển hotspot SIM khác nhà mạng (nếu BTC cho phép). Chuyển sang CapCut offline với ảnh có sẵn |
+| Claude hết quota hoặc chậm | Báo giới hạn, hoặc chạy quá 60 giây | Chuyển sang Haiku 4.5, tài khoản Claude thứ 2, rồi ChatGPT/Gemini với cùng prompt. Cuối cùng là kịch bản điền tay ở mục 7 |
+| Ảnh AI méo hoặc sai | Logo, chữ khác ảnh thật | Bỏ ảnh, dùng ảnh gốc với nền trơn hoặc xóa nền bằng Canva |
+| Veo vẫn trong hàng đợi | Quá mốc 5:00 | Bỏ clip, dùng hiệu ứng zoom chậm trên ảnh |
+| TTS của CapCut lỗi | Không tạo được giọng | Dùng Vbee/FPT.AI, hoặc thành viên tự thu giọng trong CapCut |
+| CapCut treo hoặc xuất lỗi | Kẹt % | Nộp bản 720p an toàn đã xuất ở 7:30. Dựng lại bằng template video Canva |
+| Watermark | Logo CapCut hoặc Gemini trên video | Đã thử trước ngày thi. Nếu cần, mua CapCut Pro 1 tháng |
+| Bị đăng xuất hoặc đòi OTP | Yêu cầu xác minh | Đăng nhập trước ngày thi, cầm sẵn điện thoại nhận OTP |
+| Máy chiếu không phát được | Không có tiếng hoặc hình | File MP4 có trên máy, USB và Drive. Diễn tiếp tiểu phẩm, Presenter nói: "Trong lúc chờ, đây là khung hình chính…" và giơ storyboard in sẵn |
+
+Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu sinh"**: video lỗi thì diễn viên vẫn có thể diễn lại nội dung quảng cáo bằng lời trong 20 giây.
+
+---
+
+## 13. Chuẩn bị trước ngày thi
+
+**Hỏi BTC:**
+
+- Sản phẩm được phát dạng vật thật hay chỉ có ảnh/thông tin?
+- Có được dùng điện thoại (chụp ảnh, quay, hotspot) không?
+- Định dạng và cách nộp bài?
+- Có được mang template và prompt soạn sẵn không?
+- Máy chiếu có loa không? Tiểu phẩm có được dùng đạo cụ không?
+
+**Laptop thi:**
+
+- [ ] Cài skill này vào Claude và chạy thử `BẮT ĐẦU` và `CHỐT` một lần
+- [ ] Đăng nhập sẵn Claude (2 tài khoản), ChatGPT, Gemini, CapCut desktop, Canva, Vbee/FPT.AI
+- [ ] Kiểm tra gói Google thực tế của từng thành viên (AI Plus hay Pro qua ưu đãi sinh viên; các nguồn mâu thuẫn). Kiểm tra quota Veo và Nano Banana
+- [ ] Thử xuất CapCut, xem có watermark không
+- [ ] Cài font Be Vietnam Pro, Roboto, Montserrat. Tắt cập nhật tự động của hệ điều hành
+
+**Thư mục offline (trên desktop và USB):**
+
+- [ ] Template CapCut 9:16 (sẵn kiểu phụ đề, end card CTA, sticker "#QuảngCáo · Có sử dụng AI", khung vùng an toàn) cho **cả 3 kịch bản** ở mục 7
+- [ ] Template Canva cho poster 1080×1920 và 1080×1350
+- [ ] File `prompts.txt` chứa mục 6, mục 8, kho CTA và danh sách từ cấm
+- [ ] 3–5 bản nhạc miễn phí bản quyền, nhịp nhanh
+- [ ] Bản in: run-sheet, checklist 60 giây, dòng thời gian 2 phút, bảng Q&A, 3 mẫu tiểu phẩm
+
+**Phần cứng:** 2 SIM data khác nhà mạng, sạc dự phòng, sạc laptop, chuột, tai nghe để nghe TTS.
+
+---
+
+## 14. Kế hoạch luyện tập
+
+| Buổi | Mục tiêu | Cách làm |
+|---|---|---|
+| 1 | Làm quen công cụ | Mỗi người tự làm trọn 1 video ≤20 giây bằng stack chính, không giới hạn giờ. Ghi thời gian từng bước. **Bấm giờ để biết TTS đọc 55 tiếng mất bao lâu** |
+| 2 | Chốt vai, template, model | Chạy 2 vòng 15 phút. So sánh Sonnet 5.5 và Opus 5.5 ở effort low về tốc độ và độ chính xác khi đọc nhãn. **Chốt 1 model** |
+| 3 | Đạt 10 phút | 3 vòng 10 phút liên tiếp: 1 sản phẩm có vấn đề rõ (PAS), 1 sản phẩm có thay đổi thấy được (BAB), 1 sản phẩm nhiều thông số (3 lý do) |
+| 4 | Sự cố giả lập | Vòng 10 phút có "tắt mạng" ở phút 4 hoặc "Claude hết quota". Tập hạ cấp đầu ra |
+| 5 | Tiểu phẩm + thuyết trình | Mỗi vòng xong thì diễn trọn 2:00 và trả lời Q&A. Đội khác đóng vai giám khảo, chấm theo 4 tiêu chí. Dùng Opus 5.5 effort high để phân tích video và gợi ý sửa |
+| 6 (hôm trước) | Tổng duyệt | 1 vòng trọn vẹn trên **đúng laptop và đúng mạng** sẽ dùng. Kiểm tra lại toàn bộ checklist |
+
+Sản phẩm luyện tập nên đa dạng ngành hàng: đồ gia dụng, đồ điện tử, mẹ và bé, thời trang, làm đẹp. **Tập kỹ mỹ phẩm và thực phẩm**, vì đây là hai nhóm bị luật siết tuyên bố công dụng chặt nhất. Ví dụ đồ có sẵn trong nhà: bình nước, kem đánh răng, sạc dự phòng, mì gói, ô.
+
+---
+
+## 15. Các quyết định khi gộp 2 báo cáo
+
+| Điểm mâu thuẫn | Báo cáo "Trend TikTok" | Báo cáo "Cẩm nang" | Quyết định trong skill |
+|---|---|---|---|
+| Định dạng mặc định | Video 9:16, 15–20 giây | Poster 4:5 Canva (video chỉ làm khi đã luyện thạo) | **Video 9:16, ≤20 giây** (yêu cầu của đội). Poster/carousel làm dự phòng |
+| Độ dài video | 15–20 giây | 10–15 giây | **15–20 giây, giới hạn cứng 20 giây**. Có biến thể 15 giây |
+| Số người | 4–5 | 3 | Bảng phân vai cho 3, 4 và 5 người |
+| Chốt ý tưởng | Phút 2:00 | Phút 2:30 | **Phút 2:30** (tính cả lượt Claude thứ 2) |
+| Số lượt gọi AI | 3–5 prompt riêng | 1 prompt copy | **2 lượt chính** (BẮT ĐẦU, CHỐT) để giảm số lần chờ |
+| Thuyết trình | Khung 2 phút, không có tiểu phẩm | Cấu trúc 5 nhịp | **Dòng thời gian mới có tiểu phẩm bọc quanh video** |
+
+---
+
+## 16. Nguồn chính
+
+Kiểm tra lại các nguồn này trong tuần thi.
+
+- TikTok Next 2026: https://ads.tiktok.com/business/library/TikTok_Next_2026_Trend_Report.pdf
+- TikTok Creative Best Practices: https://ads.tiktok.com/help/article/creative-best-practices
+- 9 creative tips (TikTok for Business): https://ads.tiktok.com/business/en-US/blog/9-creative-tips-to-drive-auction-ad-performance
+- TikTok Shop Summit VN 2026: https://newsroom.tiktok.com/tiktok-shop-summit-vietnam-2026?lang=vi-VN
+- CafeBiz (22/9/2026): https://cafebiz.vn/bao-cao-moi-nhat-cua-tiktok-khang-dinh-ky-nguyen-chi-tieu-boc-dong-cua-gen-z-dang-khep-lai-trong-nam-2026-176260921164134856.chn
+- Google ABCD: https://www.thinkwithgoogle.com/_qs/documents/8472/ABCD_Complete_V7b_HR_1.pdf
+- CapCut, video quảng cáo từ ảnh sản phẩm: https://www.capcut.com/resource/create-ai-video-ads-from-product-images
+- CapCut, giọng AI tiếng Việt: https://www.capcut.com/vi-vn/resource/create-vietnamese-ai-voice-for-video-dubbing
+- Veo 3.1: https://www.usefastlane.ai/models/veo-3-1 · Giá: https://costgoat.com/pricing/google-veo
+- Sora đóng cửa: https://kaopiz.com/en/articles/sora-shutdown-guide/
+- Kling 3.0: https://www.atlascloud.ai/blog/tips/kling-3.0-review-features-pricing-ai-alternatives
+- Giữ nguyên sản phẩm trong video AI: https://www.sume.com/blog/keep-product-exact-in-ai-video · https://primores.org/wiki/marketing/ai-product-video-fidelity/
+- Nano Banana Pro và chữ Việt: https://vietnamnet.vn/nano-banana-pro-gay-soc-voi-kha-nang-tao-anh-voi-chu-tieng-viet-cuc-chuan-2465113.html
+- ChatGPT Images 2.0 và chữ Việt: https://vnexpress.net/chatgpt-cai-thien-tao-chu-viet-tieng-viet-trong-anh-5065463.html
+- Luật Quảng cáo hợp nhất: https://luatvietnam.vn/thuong-mai/van-ban-hop-nhat-88-vbhn-vpqh-nam-2025-do-van-phong-quoc-hoi-ban-hanh-hop-nhat-luat-quang-cao-409764-d5.html
+- Thông tư 12/2026: https://sovhttdl.thainguyen.gov.vn/tuyen-truyen-pho-bien-giao-duc-phap-luat-chuyen-nganh/tu-ngay-05-7-2026-quang-cao-co-su-dung-cac-tu-ngu-nhat-duy-nhat-tot-nhat-so-mot-phai-co-tai-lieu-hop-phap-chung-minh-274366
+- Nghị định 87/2026 (mức phạt): https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/ho-tro-phap-luat/chinh-sach-moi/109893/muc-phat-vi-pham-hanh-vi-cam-trong-hoat-dong-quang-cao-tu-15-05-2026
+- Luật 75/2025: https://huynhnamlawfirm.vn/luat-quang-cao-sua-doi-2025-5-diem-moi-doanh-nghiep-va-kols-nhat-dinh-phai-biet/
+- Luật Trí tuệ nhân tạo, gắn nhãn: https://media.chinhphu.vn/noi-dung-do-ai-tao-ra-phai-co-dau-hieu-nhan-biet-102260227152118678.htm
+- Chính sách AIGC của TikTok: https://www.cinerads.com/blog/tiktok-ai-content-policy
+- Kịch bản TikTok tiếng Việt: https://tcc-agency.com/cach-viet-kich-ban-tiktok/
+- CTA (HubSpot): https://blog.hubspot.com/marketing/personalized-calls-to-action-convert-better-data
+- Benchmark TikTok: https://www.webfx.com/blog/social-media/tiktok-benchmarks/
+- Người dùng mạng xã hội VN 2026: https://www.eliteasia.co/top-digital-and-social-media-trends-in-vietnam-in-2026/
+
+**Lưu ý:** PTIT YES không công bố rubric chi tiết. Phần "giám khảo đánh giá cao" là suy luận từ 4 tiêu chí của đề bài. Các con số trong mục 2 (≤45 giây, quy tắc 60 giây), mục 7 (≤55 tiếng) và bảng tỷ lệ thời gian ở mục 3 là khuyến nghị cần **kiểm chứng bằng bấm giờ khi luyện tập**.
