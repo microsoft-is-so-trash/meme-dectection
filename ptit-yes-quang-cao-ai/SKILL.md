@@ -66,25 +66,33 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 
 ---
 
-## 2. Model Claude và mức effort
+## 2. Chatbot, model và mức effort (đội dùng Claude Free + ChatGPT Plus + Gemini AI Pro)
 
-### 2.1. Bảng chọn
+### 2.1. Đội đang có gì
 
-| Giai đoạn | Model | Effort | Lý do |
+| Tài khoản | Model dùng được | Hạn mức đáng chú ý |
+|---|---|---|
+| **Claude Free** | Chỉ dòng **Sonnet** (và Haiku). Opus và Fable chỉ có ở gói trả phí, **đội không dùng được** | Khoảng 15–40 tin nhắn mỗi 5 giờ (cửa sổ trượt), giảm vào giờ cao điểm 5–11 giờ sáng theo giờ Mỹ (khoảng 19:00–01:00 giờ Việt Nam). Có Project (tối đa 5), tải ảnh và file |
+| **ChatGPT Plus** (đã trả phí) | Model chính của gói Plus, có chế độ suy nghĩ sâu, tạo ảnh ChatGPT Images 2.0 | Hạn mức rộng hơn Claude Free nhiều |
+| **Gemini AI Pro** (đã trả phí) | Gemini Pro, **Nano Banana Pro** (khoảng 100 ảnh/ngày), **Veo 3.1 Fast** (3 video 8 giây/ngày) | Veo tính theo ngày: **không dùng Veo trước giờ thi trong ngày thi** |
+
+### 2.2. Bảng chọn
+
+| Giai đoạn | Dùng gì | Mức suy nghĩ | Lý do |
 |---|---|---|---|
-| **Trong phòng thi**: Bước 1, Bước 2, SỬA | **Claude Sonnet 5.5** | **low** | Nhanh, viết tiếng Việt tốt, đọc được ảnh nhãn. Mục tiêu mỗi lượt trả lời trong ≤45 giây |
-| Trong phòng thi, phương án B | Claude Opus 5.5 | low | Dùng nếu khi luyện tập thấy Sonnet đọc nhãn hoặc viết chưa ổn. Chậm hơn Sonnet. Mặc định của Opus 5.5 là medium nên phải **hạ xuống low** |
-| Trong phòng thi, cứu hộ | Claude Haiku 4.5 | (không chỉnh) | Nhanh nhất. Dùng khi hết quota hoặc model khác quá chậm. Phải soát dấu kỹ hơn |
-| **Trước ngày thi**: dựng template, viết lại prompt, phân tích video tập | **Claude Opus 5.5** | **high** | Cần suy luận kỹ, không bị giới hạn thời gian |
-| Trước ngày thi: chiến lược sâu (soạn câu Q&A khó, review toàn bộ quy trình) | Claude Fable 5.1 | medium–high | Model mạnh nhất, nhưng luôn suy nghĩ trước khi trả lời và lượt trả lời dài. **Không dùng trong phòng thi** |
+| **Trong phòng thi**: BẮT ĐẦU, CHỐT, SỬA | **Claude Free, model Sonnet mới nhất trong danh sách, trong Project đã nạp skill** | **Tắt hoặc thấp nhất** (nếu có nút extended thinking/effort) | Skill viết cho Claude, đọc được ảnh nhãn, tiếng Việt tốt. Chỉ cần 3–4 tin nhắn nên hạn mức Free đủ dùng |
+| Trong phòng thi, dự phòng nóng | **ChatGPT Plus** (Project chứa cùng file), chế độ trả lời nhanh, không bật suy nghĩ sâu | Thấp | Không lo hết lượt. Mở sẵn ở tab 2 |
+| Trong phòng thi, dự phòng 2 | Gemini AI Pro (Gem chứa cùng file) | Thấp | Đã mở sẵn vì cần Gemini để chỉnh ảnh |
+| **Trước ngày thi**: dựng template, sửa prompt, chấm video tập | ChatGPT Plus (suy nghĩ sâu) hoặc Claude Free (bật extended thinking) | Cao | Không bị giới hạn thời gian. Dùng ChatGPT Plus để không tiêu lượt Claude |
 
-### 2.2. Quy tắc dùng trong phòng thi
+### 2.3. Quy tắc dùng trong phòng thi
 
-- **Không dùng effort high, xhigh hay max, và không dùng Fable 5.1 trong 10 phút thi.** Effort cao làm model suy nghĩ lâu hơn nhưng không làm kịch bản 20 giây hay hơn đáng kể. Phần sáng tạo đã nằm sẵn trong template của skill.
-- Tên và vị trí nút chỉnh effort hoặc "extended thinking" trên claude.ai có thể thay đổi. Nếu giao diện có nút này thì chọn mức thấp nhất trong phòng thi. **Kiểm tra trên đúng tài khoản thi trước ngày thi.**
-- **Quy tắc 60 giây:** một lượt Claude chạy quá 60 giây thì bấm dừng, gửi lại với effort thấp hơn hoặc chuyển sang Haiku 4.5.
-- **Chỉ dùng 1 model đã tập.** Đổi model trong phòng thi làm định dạng đầu ra thay đổi và gây chậm.
-- **Quota:** đăng nhập sẵn 2 tài khoản Claude, cộng thêm ChatGPT hoặc Gemini làm dự phòng. Prompt ở mục 6 dùng được cho mọi chatbot.
+- **Giữ lượt Claude:** không dùng Claude trong khoảng 5 giờ trước giờ thi để cửa sổ hạn mức còn đầy.
+- **Không bật suy nghĩ sâu trong 10 phút thi.** Suy nghĩ lâu hơn không làm kịch bản 20 giây hay hơn đáng kể. Phần sáng tạo đã nằm sẵn trong template của skill.
+- Tên nút chỉnh model và suy nghĩ trên claude.ai, ChatGPT, Gemini có thể đổi. **Kiểm tra trên đúng tài khoản thi trước ngày thi.**
+- **Quy tắc 60 giây:** một lượt chạy quá 60 giây thì bấm dừng và dán đúng prompt đó sang ChatGPT Plus.
+- **Chỉ dùng 1 chatbot chính đã tập.** Đổi chatbot giữa chừng làm định dạng đầu ra thay đổi và gây chậm.
+- Prompt ở mục 6 dùng được cho mọi chatbot.
 
 ---
 
