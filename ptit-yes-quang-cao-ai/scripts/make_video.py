@@ -258,10 +258,8 @@ def build_overlay(scene: dict, spec: dict, brand, accent, is_cta: bool) -> Image
 
 def frame_at(base: Image.Image, overlay: Image.Image, p: float) -> Image.Image:
     bw, bh = base.size
-    z = 1.0 + ZOOM * p
-    cw, ch = W * (bw / W) / (1.0 + ZOOM + 0.02) * (1.0 + ZOOM + 0.02 - ZOOM * p) / 1.0, 0
-    # cửa sổ cắt: từ (W*1.02, H*1.02) thu dần về (W*(1.02-ZOOM)...) -> hiệu ứng phóng to chậm
-    scale_now = (1.0 + ZOOM + 0.02) / z
+    # cửa sổ cắt thu nhỏ dần theo p (0 -> 1) => hiệu ứng phóng to chậm ZOOM%
+    scale_now = (1.0 + ZOOM + 0.02) / (1.0 + ZOOM * p)
     cw, ch = W * scale_now, H * scale_now
     x0, y0 = (bw - cw) / 2, (bh - ch) / 2
     fr = base.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
