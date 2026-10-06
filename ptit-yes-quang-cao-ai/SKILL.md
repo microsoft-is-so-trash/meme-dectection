@@ -331,13 +331,13 @@ Bảng: Giây | Hình (ảnh thật nào / cảnh nào) | Lời đọc | Chữ t
 Theo khung đã chốt (mục 7 của skill). Giây 0–3 phải có sản phẩm thật + gọi tên khách hàng hoặc nỗi đau.
 Giọng tự nhiên kiểu review thật (UGC), nói thẳng với người xem. Cảnh cuối có CTA nói + chữ và dòng "#QuảngCáo · Có sử dụng AI".
 
-B. LỜI ĐỌC TTS: 1 khối văn bản liền để dán vào CapCut, TỔNG ≤55 tiếng (âm tiết), có dấu câu để ngắt nghỉ.
+B. LỜI ĐỌC TTS: chia đúng 5 đoạn đánh số theo 5 cảnh (để dán vào 5 khối chữ phụ đề trong CapCut), TỔNG ≤55 tiếng (âm tiết), có dấu câu để ngắt nghỉ.
 
-C. PROMPT ẢNH (tiếng Anh): 2 prompt chỉnh ảnh thật (đổi nền theo bối cảnh khách hàng) + 1 prompt Veo image-to-video 6–8s. Theo mẫu mục 8.
+C. PROMPT ẢNH (tiếng Anh): 2 prompt chỉnh ảnh thật (đổi nền theo bối cảnh khách hàng) + 1 prompt Veo image-to-video 8s. Theo mẫu mục 8.
 
-D. TIỂU PHẨM ≤35 GIÂY (theo mục 9.2): Cảnh 1 "nỗi đau" (≤20s) và Cảnh 2 "hành động" (≤15s). Ghi vai, lời thoại (mỗi câu ≤12 tiếng), đạo cụ. Câu chuyển sang video: nhân vật lướt điện thoại, nói "Ơ, cái gì đây?".
+D. TIỂU PHẨM MINI SCHOOL (kịch bản cố định ở mục 9.2): chỉ điền các chỗ trống [S1]–[S9], mỗi chỗ ≤12 tiếng, nói được thành lời tự nhiên. [S8] phải trùng nguyên văn CTA của video. Ghi đạo cụ cần có (ưu tiên chính sản phẩm thật và vật dụng của "cách làm cũ").
 
-E. BÀI NÓI 2 PHÚT (theo mục 9.1): điền sẵn câu cho phần 1:00–2:00.
+E. BÀI NÓI 40 GIÂY CỦA PRESENTER (theo mục 9.1, phần 1:20–2:00): điền sẵn câu.
 
 F. BẢNG ĐỐI CHIẾU: mọi tuyên bố trong A, B, D → dòng Fx tương ứng. Tuyên bố nào không có Fx thì XÓA khỏi A, B, D.
 
