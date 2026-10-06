@@ -126,15 +126,14 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 
 | Tầng | Công cụ | Vai trò | Ghi chú tháng 10/2026 |
 |---|---|---|---|
-| **A. Trục chính (bắt buộc)** | **CapCut desktop** | Dựng video từ ảnh thật: template 9:16, **TTS tiếng Việt miễn phí trên desktop (hơn 200 giọng AI)**, phụ đề tự động, nhạc, hiệu ứng zoom chậm (Ken Burns), xuất 1080p | Bản free có thể có watermark. Thử xuất trước ngày thi. CapCut Pro khoảng 220–290k VND/tháng |
-| **B. Chỉnh ảnh** | **Gemini (Nano Banana; bản Pro nếu tài khoản có AI Plus/Pro)** | Đổi nền, ánh sáng **trên ảnh thật** của sản phẩm | Bản free có watermark và bị ưu tiên thấp giờ cao điểm |
-| B. Chỉnh ảnh | **ChatGPT Images 2.0** | Như trên, làm phương án B | Chưa rõ hạn mức bản free |
-| B. Xóa nền | Canva (xóa nền), Photoroom | Tách nền sản phẩm thật để ghép lên nền mới | Photoroom free khoảng 100 lượt xuất/tháng |
-| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast (Gemini/Flow)** | 1 clip 4–8 giây làm b-roll, image-to-video từ ảnh thật | Gói AI Pro được khoảng 3 clip Fast/ngày trong app Gemini. Một blog đo 1–3 phút/clip. **Khởi chạy trước 2:30, bỏ nếu quá 5:00** |
-| C. Clip AI (dự phòng xa) | PixVerse | Như trên | 30–60 credit/ngày, chỉ có 1 nguồn xác nhận |
-| **Giọng đọc** | CapCut TTS → Vbee / FPT.AI → ElevenLabs → **thành viên tự thu** | Lời đọc tiếng Việt | Vbee free 3.000–5.000 ký tự/ngày. FPT.AI có giọng "Ban Mai". Tự thu giọng là cách "thật" nhất, rất hợp trend |
-| **Dự phòng đầu ra** | **Canva** | Poster/carousel, hoặc video đơn giản từ template | Clip AI của Canva chỉ dài 4 giây, bản free có 5 credit video trọn đời. Dùng Canva cho poster, không dùng để tạo clip AI |
-| Viết chữ | Claude (mục 2), ChatGPT, Gemini | Fact sheet, kịch bản, prompt | Không phải nút thắt thời gian |
+| **A. Trục chính (bắt buộc)** | **CapCut desktop, bản Free** | Dựng video từ ảnh thật bằng tay trên timeline: khung 9:16, chữ, **chuyển văn bản thành giọng nói (TTS) tiếng Việt miễn phí**, nhạc, zoom chậm, xuất 1080p | **Chỉ dùng tài nguyên không có biểu tượng Pro** (vương miện/kim cương). Xem mục 4.3 và 4.4 |
+| **B. Chỉnh ảnh, xóa nền** | **Gemini AI Pro (Nano Banana Pro)** | Đổi nền, ánh sáng **trên ảnh thật**; tách sản phẩm ra nền trơn | Đội đã có gói AI Pro (khoảng 100 ảnh Pro/ngày) |
+| B. Chỉnh ảnh (dự phòng) | **ChatGPT Images 2.0** (ChatGPT Plus) | Như trên | Đội đã có Plus |
+| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast trong app Gemini** | 1 clip 8 giây làm b-roll, tạo từ ảnh thật | Gói AI Pro: **3 clip/ngày**. Một blog đo 1–3 phút/clip. **Khởi chạy trước 2:30, bỏ nếu quá 5:00** |
+| **Giọng đọc** | CapCut TTS → **thành viên tự thu** trong CapCut → Vbee / FPT.AI bản miễn phí | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend. Vbee free 3.000–5.000 ký tự/ngày |
+| **Dự phòng đầu ra** | **Canva Free** | Poster/carousel từ template miễn phí | **Không** dùng nút xóa nền của Canva (chỉ có ở Pro, bản Free chỉ vài lượt) và không dùng clip AI của Canva (5 credit trọn đời). Xóa nền bằng Gemini |
+| Viết chữ | Claude Free (Project), ChatGPT Plus, Gemini AI Pro | Fact sheet, kịch bản, prompt | Không phải nút thắt thời gian |
+| Nhạc, font | Thư viện nhạc miễn phí của CapCut (bài không gắn Pro), YouTube Audio Library; font Be Vietnam Pro / Roboto / Montserrat (Google Fonts) | Âm thanh, chữ | Đều miễn phí |
 
 ### 4.2. Không dùng trong 10 phút
 
