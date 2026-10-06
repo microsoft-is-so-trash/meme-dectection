@@ -66,6 +66,30 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 - Hướng dẫn quảng cáo chính thức của TikTok: thông điệp trong 3 giây đầu, phụ đề, bắt buộc có âm thanh, CTA rõ ở cuối, phong cách DIY và ít bóng bẩy.
 - Hệ quả: **dùng ảnh thật của sản phẩm, giọng kiểu UGC nói thẳng với người xem, AI chỉ làm nền và tăng tốc.** Đừng xây chiến lược quanh một bài nhạc trend. Meme (ví dụ nhại cấu trúc "đậm đà, …, hậu vị …" của Laura Coffee) chỉ nên là lớp gia vị.
 
+### 1.4. Bản sắc đội Mini School và cầu nối với dự án ECOllect
+
+Đội **Mini School** thi PTIT Young E-Business Star 2026 với dự án **ECOllect**: nền tảng B2B số hóa chuỗi thu gom dầu ăn đã qua sử dụng (UCO) từ quán ăn nhỏ, gồm Zalo Mini App cho quán và người thu gom, Dashboard cho doanh nghiệp thu mua và AI hỗ trợ kiểm tra chất lượng, dự báo, tối ưu tuyến. Vòng 2 dùng sản phẩm ngẫu nhiên, nhưng đội nên mang theo **3 nguyên tắc của ECOllect**, vì chúng trùng với cách chấm của vòng này:
+
+| Nguyên tắc trong ECOllect | Áp vào quảng cáo vòng 2 | Câu nói khi thuyết trình |
+|---|---|---|
+| "Dầu được ghi nhận theo **khối lượng cân thực tế**, không phải ước lượng bằng mắt" | **Nhãn là chân lý**: mọi tuyên bố truy được về nhãn, có bảng đối chiếu | "Như ECOllect cân dầu thật thay vì ước lượng, Mini School viết quảng cáo bằng thông tin thật trên nhãn." |
+| "AI **đề xuất**, con người **quyết định**" (AI-1 chỉ cảnh báo, nhân viên xác nhận hạng dầu) | AI viết nháp và đổi nền, người chọn insight và kiểm chứng | "AI của chúng tôi gợi ý, con người chịu trách nhiệm." |
+| "Mọi tính năng phụ thuộc thiết bị đều có **đường thủ công song song**" | Thang hạ cấp đầu ra (mục 4.5) và tiểu phẩm làm phao khi video lỗi | (không cần nói, chỉ cần làm) |
+
+**Câu cầu nối chỉ dùng 1 lần, tối đa 5 giây.** Giám khảo chấm quảng cáo cho sản phẩm được giao, không chấm lại ECOllect. Nói dài về dự án là lạc đề.
+
+**Phân vai theo thế mạnh chuyên ngành (gợi ý, đội tự chốt khi tập):**
+
+| Thành viên | Chuyên ngành | Vai đề xuất |
+|---|---|---|
+| Phạm Gia Khánh | Trí tuệ nhân tạo | **Operator** (ngồi máy: chatbot, Gemini, CapCut). Cuối tiểu phẩm ra đồng thanh |
+| Doãn Thanh Phương | Công nghệ thông tin | **Fact-checker + timekeeper** (giữ fact sheet, quyền phủ quyết, kiểm tra file xuất). Đóng **Chủ nhà** |
+| Trần Mai Trang | Marketing | **Strategist** (persona, khung, CTA). Đóng **Người tư vấn** |
+| Thái Thùy Trang | Thương mại điện tử | Đóng **Bạn khách**. Phụ trách kênh và CTA (TikTok, Zalo OA) trong bài nói |
+| Phạm Tài Thu | Công nghệ tài chính | **Presenter** (phần giải thích 40 giây và Q&A, dẫn số liệu) |
+
+Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc chủ quán thì dùng CTA kiểu **"Nhắn Zalo OA '[TỪ KHÓA]'"**; khách Gen Z/sinh viên thì dùng **"Bình luận '[TỪ KHÓA]'"** trên TikTok.
+
 ---
 
 ## 2. Chatbot, model và mức effort (đội dùng Claude Free + ChatGPT Plus + Gemini AI Pro)
