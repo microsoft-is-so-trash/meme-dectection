@@ -209,7 +209,8 @@ thi/
 | Avatar AI hoặc deepfake người thật | Ngược trend chân thực, bắt buộc gắn nhãn, dễ vi phạm luật |
 | Các công cụ AI tạo video trong CapCut (AI video, Script to video, tạo quảng cáo từ sản phẩm, avatar, nhân bản giọng) | Tính bằng credit. Bản Free có ít lượt và có watermark. Không cần cho quy trình này |
 | Template, hiệu ứng, giọng đọc, nhạc **có biểu tượng Pro** trong CapCut | Dùng vào thì bị đòi trả phí hoặc dính watermark khi xuất |
-| Nút xóa nền và clip AI của Canva | Chỉ có ở Canva Pro (bản Free chỉ vài lượt). Dùng Gemini thay thế |
+| Magic Video của Canva (tự dựng video từ ảnh) | Danh sách ngôn ngữ hỗ trợ không có tiếng Việt, không khớp giọng đọc theo cảnh, khó kiểm soát độ dài ≤20 giây |
+| Tự động hóa Canva qua chatbot (Autofill API) | Chỉ mở cho Canva Enterprise, gói Pro không dùng được |
 | Photoroom, PixVerse, ElevenLabs | Không cần nữa vì Gemini AI Pro và ChatGPT Plus đã làm được. Bớt tài khoản thì bớt rủi ro đăng nhập |
 | Mua CapCut Pro | Không cần. Quy trình ở mục 4.4 chỉ dùng tính năng miễn phí |
 
