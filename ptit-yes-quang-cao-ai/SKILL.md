@@ -314,7 +314,7 @@ Quy tắc: không suy đoán; chữ không đọc rõ ghi [không rõ]; giữ đ
 
 ## 2 PHƯƠNG ÁN KHÁCH HÀNG
 Mỗi phương án 1 dòng: "[Tên giả], [tuổi/nghề], khi [tình huống], muốn [động lực], để [kết quả]".
-Kèm: nỗi đau cụ thể · 1 lợi ích chính theo mẫu "[thông số Fx], nghĩa là bạn [lợi ích]" · khung đề xuất (PAS/BAB/3 lý do) · 1 CTA đề xuất · kênh đăng.
+Kèm: nỗi đau cụ thể · cách làm cũ của họ khi chưa có sản phẩm và hậu quả · 1 lợi ích chính theo mẫu "[thông số Fx], nghĩa là bạn [lợi ích]" · khung đề xuất (PAS/BAB/3 lý do) · 1 CTA đề xuất · kênh đăng.
 
 ## KHUYẾN NGHỊ
 1 dòng: chọn phương án nào và vì sao.
