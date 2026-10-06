@@ -162,7 +162,7 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 | Phụ đề tự động | Miễn phí nhưng **có giới hạn lượt dùng** (các nguồn 2026 nói khác nhau, một nguồn ghi tối đa 10 phút/video, CapCut không công bố rõ) | **Không bắt buộc**. Phụ đề làm bằng chính chữ đã gõ để tạo giọng (mục 4.4, bước 3) |
 | Template, hiệu ứng, chuyển cảnh | Nhiều cái miễn phí, cái có biểu tượng Pro thì trả phí | Chỉ dùng loại miễn phí, hoặc tự dựng bằng khung hình chính (keyframe) |
 | AI tạo video, Script to video, avatar, nhân bản giọng, tạo quảng cáo từ sản phẩm | Tính credit, bản Free ít lượt và có watermark | **Không dùng** |
-| Xuất video | Bản Free xuất được 1080p. Video tự dựng bằng tài nguyên miễn phí không bị watermark; dùng tài nguyên Pro thì bị đòi trả phí hoặc dính watermark. 4K chỉ có ở Pro | Xuất 1080p là đủ |
+| Xuất video | Bản Free xuất được 1080p. Phần lớn nguồn 2026 nói video tự dựng bằng tài nguyên miễn phí không bị watermark, nhưng một nguồn Việt Nam ghi bản Free có watermark mặc định. Dùng tài nguyên Pro thì chắc chắn bị đòi trả phí hoặc dính watermark. 4K chỉ có ở Pro | Xuất 1080p là đủ. **Phải xuất thử để biết chắc** |
 
 Gói Pro năm 2026 khoảng 220–290 nghìn đồng/tháng ở Việt Nam ($19.99/tháng theo giá quốc tế). Quy trình này **không cần Pro**. Phải xuất thử 1 video trước ngày thi trên đúng máy và tài khoản thi để chắc chắn không có watermark.
 
