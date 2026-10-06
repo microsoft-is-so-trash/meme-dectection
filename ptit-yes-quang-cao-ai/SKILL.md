@@ -1,6 +1,6 @@
 ---
 name: ptit-yes-quang-cao-ai-10-phut
-description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lệnh nhanh là "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA" và "CỨU".
+description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Video được dựng tự động bằng scripts/make_video.py từ video.json do chatbot viết, ảnh BTC đưa và giọng tự thu. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lệnh nhanh là "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA" và "CỨU".
 ---
 
 # Quảng cáo AI trong 10 phút: video ≤20s + tiểu phẩm 2 phút
@@ -16,8 +16,9 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 1. **Trước ngày thi:** nạp file này vào chatbot trên **đúng chiếc laptop thi**. Gói Claude Free hiện cho tạo tối đa 5 Project, nên cách chắc nhất là tạo 1 Project "PTIT YES Vòng 2" rồi dán toàn bộ file này vào phần hướng dẫn (instructions). Nếu tài khoản có mục tải Skill thì tải lên làm Skill cũng được. Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, dán file vào phần hướng dẫn) và Gemini AI Pro (một Gem). Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
 2. **Trong phòng thi:** chỉ cần gõ 2 lệnh.
    - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
-   - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc TTS, prompt ảnh/video, tiểu phẩm, bài nói 2 phút và bảng đối chiếu (Bước 2).
+   - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc, tiểu phẩm, bài nói, bảng đối chiếu và **file `video.json`** cho script dựng video tự động (Bước 2).
    - Lệnh phụ: `SỬA: ...` để sửa nhanh, `CỨU: ...` để hạ cấp đầu ra khi gặp sự cố.
+   - Con người chỉ đưa dữ liệu (ảnh BTC đưa, giọng tự thu). **Video do `scripts/make_video.py` dựng tự động** (mục 4.0).
 3. **Sau mỗi vòng tập:** gửi video và kịch bản cho chatbot (Claude, hoặc ChatGPT Plus ở chế độ suy nghĩ sâu) để chấm theo checklist ở mục 11.4.
 
 ### 0.2. Quy tắc cho Claude khi skill này được kích hoạt
@@ -26,7 +27,8 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 - **Nhãn là chân lý:** chỉ dùng thông tin đọc được trên ảnh nhãn hoặc do BTC cung cấp. Chữ không đọc rõ thì ghi `[không rõ]`. Không bịa công dụng, giá, khuyến mãi, số liệu, đánh giá hay chứng nhận.
 - Luôn tự soát danh sách từ cấm (mục 11.1) trước khi trả kết quả.
 - Viết tiếng Việt có dấu chuẩn. Prompt cho công cụ tạo ảnh hoặc video viết bằng tiếng Anh.
-- Claude **không tạo ảnh, video hay giọng đọc**. Claude tạo chữ: fact sheet, kịch bản, lời đọc, prompt. Phần hình và tiếng làm ở công cụ khác (mục 4).
+- Claude **không tạo ảnh, video hay giọng đọc**. Claude tạo chữ: fact sheet, kịch bản, lời đọc và **`video.json`** để script tự dựng video (mục 4.0). Lệnh CHỐT luôn phải có phần H; lệnh SỬA đụng tới chữ trên video thì trả lại cả khối JSON đã sửa.
+- Khi BẮT ĐẦU, đánh số ảnh theo đúng thứ tự người dùng gửi (Ảnh 1, Ảnh 2…) và ghi 1 dòng mỗi ảnh chụp gì, để `image` trong JSON khớp với tên file 1.jpg, 2.jpg… trong `thi/anh/`.
 - **Không ở chế độ thi** (đang luyện tập hoặc hỏi đáp): giải thích đầy đủ, dẫn mục liên quan trong file này.
 
 ---
@@ -287,15 +289,15 @@ Quyết định ở mốc 5:00 và 7:30:
 
 | Phút | Operator (ngồi máy) | Fact-checker | Strategist / Diễn viên | Presenter | Đầu ra |
 |---|---|---|---|---|---|
-| 0:00–0:45 | Đưa ảnh nhãn vào máy, gửi **`BẮT ĐẦU` + ảnh** cho Claude | Đọc to nhãn, ghi tay FACT SHEET | Điền thẻ WHO–WHEN–PAIN–WIN (mục 6.1) | Quan sát sản phẩm, ghi ý cho câu mở | Fact sheet |
-| 0:45–1:30 | Đọc kết quả Bước 1 cho cả đội | So fact sheet của Claude với nhãn thật | So đề xuất persona của Claude với thẻ của mình | — | 2 phương án persona |
-| **1:30–2:30** | Gửi **`CHỐT: ...`**. Tab 2: mở CapCut và Gemini sẵn | **Cả đội biểu quyết 1 persona, 1 lợi ích, 1 CTA, 1 khung. CHỐT CỨNG 2:30** | | | Gói sản xuất |
-| 2:30–3:30 | Tab Gemini: chạy prompt chỉnh ảnh (2–3 khung). Tab 3 (tùy chọn): khởi chạy Veo. Nhân bản dự án CapCut mẫu, dán lời đọc vào khối chữ phụ đề rồi tạo giọng TTS (mục 4.4, phần B) | So từng câu kịch bản với fact sheet | Nhận phần điền chỗ trống của tiểu phẩm Mini School (mục 9.2), chép tay lên thẻ thoại | Nhận khung bài nói | Giọng đọc, ảnh đang tạo |
-| 3:30–7:00 | Dựng CapCut theo mục 4.4: thay ảnh, căn thời lượng ≤20s, sửa tiêu đề và end card CTA | Kiểm ảnh AI: logo, màu, hình dáng có giống thật không | **Tập tiểu phẩm 2–3 lần** (đứng, nói nhỏ, cầm sản phẩm thật) | Tập bài nói, căn giờ | Bản nháp video |
-| **5:00** | **Điểm quyết định:** chưa có ảnh AI thì dùng ảnh gốc. Chưa có clip Veo thì bỏ | Timekeeper hô giờ | | | |
-| 7:00–8:30 | Sửa theo checklist. Nếu khó thì **xuất bản 720p an toàn ở 7:30** | **Chạy checklist 60 giây** (mục 11.4) | Ghép thử: tiểu phẩm → video → bài nói | Tập 1 lượt với đồng hồ | Bản sửa |
-| 8:30–9:15 | **Xuất 1080×1920 MP4**, lưu trên máy và Drive/USB | Xem lại toàn bộ video 1 lần (dừng hình soát logo) | Chuẩn bị đạo cụ | — | File nộp |
-| 9:15–10:00 | Đệm dự phòng (xuất lỗi, sửa phút chót) | — | Tổng duyệt 2 phút trong đầu | — | — |
+| 0:00–0:45 | Chép ảnh BTC vào `thi/anh/` (đặt tên 1.jpg, 2.jpg…), gửi **`BẮT ĐẦU` + ảnh theo đúng thứ tự** cho chatbot | Đọc to nhãn, ghi tay FACT SHEET | Điền thẻ WHO–WHEN–PAIN–WIN (mục 6.1) | Quan sát sản phẩm, ghi ý cho câu mở | Fact sheet |
+| 0:45–1:30 | Đọc kết quả Bước 1 cho cả đội | So fact sheet của chatbot với nhãn thật | So đề xuất persona với thẻ của mình | — | 2 phương án persona |
+| **1:30–2:15** | Gửi **`CHỐT: ...`** | **Cả đội biểu quyết 1 persona, 1 lợi ích, 1 CTA, 1 khung. CHỐT CỨNG 2:15** | | | Gói sản xuất (có JSON) |
+| 2:15–2:45 | Dán phần H vào `thi/video.json`, kéo thả `thi` vào `tao-video.bat` → **bản nháp an toàn** bằng giọng máy | So từng câu kịch bản và phụ đề với fact sheet | Nhận [S1]–[S8] của tiểu phẩm (mục 9.2), chép lên thẻ thoại | Nhận bài nói 40 giây | Bản nháp MP4 |
+| 2:45–4:00 | Người đọc giọng (đề xuất: Người tư vấn) thu **1 file đọc 5 câu**, nghỉ ~0,5 giây giữa các câu, lưu vào `thi/giong/` | Soát chữ trong `video.json` (dấu, tên sản phẩm, con số) | Tập tiểu phẩm (nói nhỏ) | Tập bài nói | File giọng |
+| 4:00–4:45 | Chạy lại `tao-video.bat` → video giọng thật tự mở | Chuẩn bị checklist | | | Video chính |
+| 4:45–6:00 | Nếu có lỗi chữ: sửa thẳng trong `video.json` rồi chạy lại (30–60 giây) | **Chạy checklist 60 giây** (mục 11.4), dừng hình soát logo | | | Bản cuối |
+| 6:00–6:30 | Chép `out/` sang USB + Drive, mở sẵn video ở chế độ toàn màn hình | — | | | File nộp |
+| **6:30–10:00** | **Cả đội tập trọn 2 phút 2–3 lần**: tiểu phẩm → chiếu video → bài nói. Timekeeper bấm giờ | | | | Màn diễn |
 
 ### 5.1. Phân vai theo số người
 
@@ -356,6 +358,8 @@ Nếu skill đã được cài, chỉ cần gõ `BẮT ĐẦU` và đính kèm �
 BẮT ĐẦU. Bạn là trợ lý kiểm chứng và chiến lược quảng cáo. Trả lời NGẮN, đúng định dạng, không giải thích.
 Dựa CHỈ vào ảnh nhãn/bao bì đính kèm [và thông tin BTC: <dán nếu có>]:
 
+## ẢNH (Ảnh 1, Ảnh 2… theo đúng thứ tự gửi, mỗi ảnh 1 dòng: chụp gì, có thấy rõ sản phẩm không)
+
 ## FACT SHEET (nguyên văn, đánh số F1, F2…)
 - Tên sản phẩm, thương hiệu, nhà sản xuất/xuất xứ
 - Dung tích/khối lượng, thành phần/thông số chính
@@ -376,7 +380,7 @@ Kèm: nỗi đau cụ thể · cách làm cũ của họ khi chưa có sản ph�
 
 ```
 CHỐT: khách hàng = <phương án 1/2 hoặc tự ghi>; lợi ích chính = <…>; CTA = <…>; khung = <PAS/BAB/3 lý do>.
-Chỉ dùng FACT SHEET ở trên. Trả lời NGẮN, đúng 7 phần sau, không giải thích:
+Chỉ dùng FACT SHEET ở trên. Trả lời NGẮN, đúng 8 phần sau, không giải thích:
 
 A. KỊCH BẢN VIDEO 9:16, TỔNG 18–20 GIÂY (không vượt 20s)
 Bảng: Giây | Hình (ảnh thật nào / cảnh nào) | Lời đọc | Chữ trên màn hình (≤7 từ).
@@ -385,7 +389,7 @@ Giọng tự nhiên kiểu review thật (UGC), nói thẳng với người xem.
 
 B. LỜI ĐỌC TTS: chia đúng 5 đoạn đánh số theo 5 cảnh (để dán vào 5 khối chữ phụ đề trong CapCut), TỔNG ≤55 tiếng (âm tiết), có dấu câu để ngắt nghỉ.
 
-C. PROMPT ẢNH (tiếng Anh): 2 prompt chỉnh ảnh thật (đổi nền theo bối cảnh khách hàng) + 1 prompt Veo image-to-video 8s. Theo mẫu mục 8.
+C. (TÙY CHỌN, chỉ khi ảnh BTC quá xấu) PROMPT ẢNH (tiếng Anh): 2 prompt chỉnh ảnh thật (đổi nền theo bối cảnh khách hàng) + 1 prompt Veo image-to-video 8s. Theo mẫu mục 8.
 
 D. TIỂU PHẨM MINI SCHOOL (kịch bản cố định ở mục 9.2): chỉ điền các chỗ trống [S1]–[S8], mỗi chỗ ≤12 tiếng, nói được thành lời tự nhiên. [S8] phải trùng nguyên văn CTA của video. Ghi đạo cụ cần có (ưu tiên chính sản phẩm thật và vật dụng của "cách làm cũ").
 
@@ -394,6 +398,17 @@ E. BÀI NÓI 40 GIÂY CỦA PRESENTER (theo mục 9.1, phần 1:20–2:00): đi�
 F. BẢNG ĐỐI CHIẾU: mọi tuyên bố trong A, B, D → dòng Fx tương ứng. Tuyên bố nào không có Fx thì XÓA khỏi A, B, D.
 
 G. TỰ SOÁT: có/không dùng từ cấm (nhất, số 1, duy nhất, tốt nhất, 100%, chữa, trị, khỏi, No.1, best); có/không so sánh với thương hiệu khác; có/không cần dòng khuyến cáo bắt buộc (thực phẩm bảo vệ sức khỏe).
+
+H. VIDEO.JSON cho script dựng tự động: 1 khối ```json duy nhất, đúng khóa sau, không thêm khóa khác:
+{"brand_color": "#RRGGBB lấy từ màu chủ đạo của bao bì", "accent_color": "#RRGGBB màu tương phản cho tiêu đề và nút CTA",
+ "label": "#QuảngCáo · Có sử dụng AI", "max_seconds": 20,
+ "scenes": [ đúng 5 cảnh theo kịch bản A:
+   {"image": <số thứ tự ảnh đã gửi, 1 = ảnh đầu tiên; cảnh 1 phải là ảnh thấy rõ sản phẩm>,
+    "fit": "card" (mặc định) hoặc "cover" (chỉ khi ảnh đã là bối cảnh đẹp, không cần thấy toàn bộ sản phẩm),
+    "title": "chữ trên màn hình ≤7 từ",
+    "caption": "lời đọc của cảnh, trùng nguyên văn đoạn tương ứng ở phần B"},
+   ...,
+   {"type": "cta", "image": <ảnh sản phẩm rõ nhất>, "title": "lợi ích chính ≤5 từ", "cta": "CTA ≤6 từ", "caption": "lời đọc CTA"} ]}
 ```
 
 ### 6.4. Lệnh phụ
@@ -718,12 +733,14 @@ Nói rõ đây là **benchmark** hoặc **số liệu khảo sát**, không hứ
 
 | Sự cố | Dấu hiệu | Xử lý ngay |
 |---|---|---|
-| Mạng chập chờn | Trang tải hơn 20 giây | Chuyển hotspot SIM khác nhà mạng (nếu BTC cho phép). Chuyển sang CapCut offline với ảnh có sẵn |
+| Mạng chập chờn | Trang tải hơn 20 giây | Chuyển hotspot SIM khác nhà mạng (nếu BTC cho phép). Script dựng video chạy offline, chỉ chatbot và giọng máy cần mạng |
+| Script báo `[LỖI]` | Dòng `[LỖI]` trong cửa sổ | Đọc dòng lỗi: thiếu `video.json`/ảnh, JSON sai, lời đọc quá dài. Lỗi JSON: dán lại phần H hoặc gõ `SỬA: trả lại JSON hợp lệ`. Vẫn không được: đường CapCut thủ công (mục 4.4) |
+| Script chia cảnh lệch so với giọng | Phụ đề đổi trước/sau lời nói | Thu lại thành 5 file 1.m4a…5.m4a (mỗi câu 1 file), chạy lại |
 | Claude hết quota hoặc chậm | Báo giới hạn, hoặc chạy quá 60 giây | Dán đúng prompt sang ChatGPT Plus (Project đã nạp skill), rồi Gemini (Gem). Cuối cùng là kịch bản điền tay ở mục 7 |
 | Ảnh AI méo hoặc sai | Logo, chữ khác ảnh thật | Bỏ ảnh, dùng ảnh gốc, hoặc nhờ Gemini tách sản phẩm ra nền trơn |
 | Veo vẫn trong hàng đợi | Quá mốc 5:00 | Bỏ clip, dùng hiệu ứng zoom chậm trên ảnh |
-| TTS của CapCut lỗi | Không tạo được giọng | Thành viên tự thu giọng bằng nút thu âm của CapCut (miễn phí, lại "thật" hơn). Dự phòng xa: Vbee/FPT.AI bản miễn phí |
-| CapCut treo hoặc xuất lỗi | Kẹt % | Nộp bản 720p an toàn đã xuất ở 7:30. Dựng lại bằng template video Canva |
+| Không thu được giọng | Mic lỗi, phòng ồn | Xóa file trong `giong/`, chạy lại: script dùng giọng máy edge-tts. Mất mạng nữa thì video vẫn ra với nhạc và phụ đề |
+| Không xuất được video bằng bất cứ cách nào | — | Nộp bản nháp an toàn đã dựng lúc 2:45, hoặc `poster.png` |
 | Watermark | Logo CapCut hoặc Gemini trên video | Đã xuất thử trước ngày thi. Nếu CapCut báo dùng tài nguyên Pro thì xóa tài nguyên đó rồi xuất lại. Không mua Pro |
 | Bị đăng xuất hoặc đòi OTP | Yêu cầu xác minh | Đăng nhập trước ngày thi, cầm sẵn điện thoại nhận OTP |
 | Máy chiếu không phát được | Không có tiếng hoặc hình | File MP4 có trên máy, USB và Drive. Diễn tiếp tiểu phẩm, Presenter nói: "Trong lúc chờ, đây là khung hình chính…" và giơ storyboard in sẵn |
@@ -737,6 +754,7 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 **Hỏi BTC:**
 
 - Sản phẩm được phát dạng vật thật hay chỉ có ảnh/thông tin?
+- Có được mang và chạy script, template soạn sẵn trên laptop không? (quyết định dùng đường tự động mục 4.0 hay đường CapCut thủ công mục 4.4)
 - Có được dùng điện thoại (chụp ảnh, quay, hotspot) không?
 - Định dạng và cách nộp bài?
 - Có được mang template và prompt soạn sẵn không?
@@ -744,18 +762,18 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 
 **Laptop thi:**
 
-- [ ] Cài skill này vào Claude và chạy thử `BẮT ĐẦU` và `CHỐT` một lần
-- [ ] Đăng nhập sẵn Claude Free, ChatGPT Plus, Gemini AI Pro, CapCut desktop, Canva Free
+- [ ] Cài Python 3.10+ (tick "Add to PATH"), chạy `pip install pillow imageio-ffmpeg edge-tts`, chép thư mục `scripts/` ra Desktop, chạy thử `tao-video.bat` với `mau-thi/`
+- [ ] Tạo sẵn thư mục `thi/` rỗng (anh/, giong/, nhac/) trên Desktop, bỏ 1 bài nhạc vào `nhac/`. Thử đường thu âm: ghi âm trên laptop rồi lưu vào `giong/`
+- [ ] Đăng nhập sẵn Claude Free, ChatGPT Plus, Gemini AI Pro, Canva Pro, CapCut desktop (dự phòng)
 - [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, tạo Gem trên Gemini, dán file skill này vào phần hướng dẫn của cả 3. Gõ thử `BẮT ĐẦU` với 1 sản phẩm
-- [ ] Dựng xong dự án CapCut mẫu "MAU_9x16" cho 3 khung (mục 4.4, phần A), chọn sẵn 1 giọng TTS tiếng Việt miễn phí, chép dự án sang USB
+- [ ] (Dự phòng) Dựng dự án CapCut mẫu "MAU_9x16" (mục 4.4, phần A), chọn sẵn 1 giọng TTS tiếng Việt miễn phí
 - [ ] Đăng nhập Gemini bằng **đúng tài khoản có gói AI Pro** trên máy thi. Không dùng Veo trong ngày thi trước giờ thi (hạn mức 3 clip/ngày)
-- [ ] Thử xuất CapCut, xem có watermark không
-- [ ] Cài font Be Vietnam Pro, Roboto, Montserrat. Tắt cập nhật tự động của hệ điều hành
+- [ ] Tải font Be Vietnam Pro vào `scripts/fonts/`. Tắt cập nhật tự động của hệ điều hành
 
 **Thư mục offline (trên desktop và USB):**
 
-- [ ] Template CapCut 9:16 (sẵn kiểu phụ đề, end card CTA, sticker "#QuảngCáo · Có sử dụng AI", khung vùng an toàn) cho **cả 3 kịch bản** ở mục 7
-- [ ] Template Canva cho poster 1080×1920 và 1080×1350
+- [ ] Thư mục `scripts/` (make_video.py, tao-video.bat, fonts/, mau-thi/)
+- [ ] Template Canva Pro cho poster 1080×1920 và 1080×1350 theo màu Mini School
 - [ ] File `prompts.txt` chứa mục 6, mục 8, kho CTA và danh sách từ cấm
 - [ ] 3–5 bản nhạc miễn phí bản quyền, nhịp nhanh
 - [ ] Bản in: run-sheet, checklist 60 giây, dòng thời gian 2 phút, bảng Q&A, kịch bản tiểu phẩm Mini School có ô trống [S1]–[S8] (mục 9.2)
@@ -768,10 +786,10 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 
 | Buổi | Mục tiêu | Cách làm |
 |---|---|---|
-| 1 | Làm quen công cụ | Mỗi người tự làm trọn 1 video ≤20 giây bằng stack chính, không giới hạn giờ. Ghi thời gian từng bước. **Bấm giờ để biết TTS đọc 55 tiếng mất bao lâu** |
+| 1 | Làm quen công cụ | Mỗi người tự chạy trọn 1 vòng: BẮT ĐẦU → CHỐT → dán JSON → thu giọng → `tao-video.bat`. Ghi thời gian từng bước. **Bấm giờ để biết đọc 55 tiếng mất bao lâu** |
 | 2 | Chốt vai, template, model | Chạy 2 vòng 15 phút. So sánh Claude Free và ChatGPT Plus về tốc độ và độ chính xác khi đọc nhãn. **Chốt 1 chatbot chính** |
 | 3 | Đạt 10 phút | 3 vòng 10 phút liên tiếp: 1 sản phẩm có vấn đề rõ (PAS), 1 sản phẩm có thay đổi thấy được (BAB), 1 sản phẩm nhiều thông số (3 lý do) |
-| 4 | Sự cố giả lập | Vòng 10 phút có "tắt mạng" ở phút 4 hoặc "Claude hết quota". Tập hạ cấp đầu ra |
+| 4 | Sự cố giả lập | Vòng 10 phút có "tắt mạng" ở phút 4, "Claude hết quota" hoặc "script lỗi" (tập đường CapCut thủ công). Tập hạ cấp đầu ra |
 | 5 | Tiểu phẩm + thuyết trình | Mỗi vòng xong thì diễn trọn 2:00 và trả lời Q&A. Đội khác đóng vai giám khảo, chấm theo 4 tiêu chí. Dùng ChatGPT Plus (suy nghĩ sâu) để phân tích video và gợi ý sửa. **Bấm giờ tiểu phẩm: 2 phần cộng lại ≤60 giây** |
 | 6 (hôm trước) | Tổng duyệt | 1 vòng trọn vẹn trên **đúng laptop và đúng mạng** sẽ dùng. Kiểm tra lại toàn bộ checklist |
 
@@ -791,6 +809,7 @@ Sản phẩm luyện tập nên đa dạng ngành hàng: đồ gia dụng, đồ
 | Công cụ trả phí | Gợi ý mua CapCut Pro, dùng Photoroom, Canva xóa nền | — | **Chỉ dùng công cụ miễn phí**, cộng 2 gói đội đã có (ChatGPT Plus, Gemini AI Pro). Claude dùng bản Free |
 | Tiểu phẩm | — | — | **Kịch bản cố định của Mini School** (mục 9.2), chỉ điền 8 chỗ trống |
 | Thuyết trình | Khung 2 phút, không có tiểu phẩm | Cấu trúc 5 nhịp | **Dòng thời gian mới có tiểu phẩm bọc quanh video** |
+| Cách dựng video | CapCut làm tay | Canva hoặc CapCut làm tay | **Script dựng tự động** từ JSON + ảnh + giọng; CapCut chỉ là dự phòng. Dồn thời gian tiết kiệm được cho tập diễn |
 
 ---
 
