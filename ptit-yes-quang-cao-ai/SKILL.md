@@ -261,9 +261,23 @@ Tên menu dưới đây theo giao diện tiếng Việt phổ biến. Bản cậ
 
 Quyết định ở mốc 5:00 và 7:30:
 
-**Video có clip AI → video slideshow từ ảnh thật (CapCut) → poster hoặc carousel (Canva) → storyboard in giấy kèm kịch bản.**
+**Video tự động (script, giọng thật) → video tự động (giọng máy hoặc chỉ nhạc) → video CapCut thủ công → `poster.png` hoặc poster Canva Pro → `storyboard.png` in giấy kèm kịch bản.**
 
 Ở bậc nào cũng phải đủ 4 tiêu chí và phải dùng ít nhất 1 công cụ AI.
+
+### 4.6. Claude Design có dùng được cho dự án này không?
+
+**Claude Design** là không gian thiết kế của Anthropic Labs (ra mắt 17/4/2026, đang ở dạng research preview): mô tả bằng lời để tạo slide, prototype, one-pager, poster; xuất sang Canva, PDF, PPTX, HTML.
+
+| Tiêu chí | Đánh giá |
+|---|---|
+| Gói tài khoản | Chỉ có ở Claude **Pro, Max, Team, Enterprise**. Đội đang dùng **Claude Free nên chưa dùng được**. Muốn dùng phải nâng ít nhất 1 tài khoản lên Pro |
+| Làm ra video quảng cáo MP4 | **Chưa chắc chắn.** Có nguồn nói Claude Design xuất được MP4 cho hoạt ảnh, có nguồn nói phải dùng công cụ bên thứ ba. Không tìm thấy nguồn nào nói nó ghép được giọng đọc tự thu theo cảnh và giữ ≤20 giây |
+| Tốc độ trong 10 phút | Không phù hợp: tạo thiết kế chạy model lớn, mỗi lượt có thể mất vài phút và tốn nhiều hạn mức. Mỗi lần sửa lại phải chờ tiếp |
+| Kiểm soát độ chính xác | Thấp hơn script: bố cục và chữ do model sinh lại mỗi lần, khó bảo đảm đúng từng chữ trên nhãn |
+| Dùng **trước ngày thi** | **Khả thi nếu nâng Pro:** thiết kế bộ nhận diện Mini School (màu, end card, poster mẫu, slide), rồi đẩy sang Canva Pro để chỉnh. Màu đã chọn đưa vào `brand_color`/`accent_color` của JSON |
+
+**Kết luận:** **không dùng Claude Design trong phòng thi.** Nó chưa có ở gói Free, chậm hơn và kém kiểm soát hơn script tự động. Chỉ nên cân nhắc trước ngày thi, nếu đội muốn bỏ tiền nâng Pro để làm bộ nhận diện, và việc này không bắt buộc.
 
 ---
 
