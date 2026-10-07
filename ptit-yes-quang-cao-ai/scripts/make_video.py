@@ -364,7 +364,8 @@ def tts_scenes(texts: list[str], folder: Path, voice: str) -> list[Path]:
 
 def prepare_audio(root: Path, scenes: list[dict], spec: dict, tmp: Path, max_sec: float):
     files = list_files(root / "giong", AUDIO_EXT)
-    texts = [nfc(s.get("caption", "")) for s in scenes]
+    # "say" = câu đọc (vd "ba lẻ tư"), "caption" = chữ hiện trên màn hình (vd "304")
+    texts = [nfc(s.get("say") or s.get("caption", "")) for s in scenes]
     n = len(scenes)
     if not files and spec.get("tts", True):
         print("  Chưa có file giọng -> thử đọc tự động bằng edge-tts (cần mạng)...")
