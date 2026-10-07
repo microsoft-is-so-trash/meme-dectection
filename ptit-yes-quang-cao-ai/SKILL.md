@@ -204,6 +204,8 @@ Chạy 2 đề thử bằng model **Sonnet** (tác tử đọc nguyên `SKILL.md
 
 **Giới hạn của bài thử:** tác tử thử chạy model Sonnet hiện hành ở mức effort mặc định, không chỉnh được xuống "thấp", và phải tự đọc file skill (chậm hơn so với Project đã nạp sẵn). Trên claude.ai với effort thấp, mỗi lượt nhiều khả năng nhanh hơn hoặc bằng con số trên. Định dạng đầu ra không phụ thuộc effort vì skill đã quy định sẵn từng mục. **Đội vẫn phải bấm giờ trên tài khoản của mình** (mục 14, buổi 2).
 
+**Kiểm thử lại sau khi chuyển sang Flow (7/10/2026, Sonnet, đề bình giữ nhiệt):** `CHỐT` mất ~31 giây, trả đủ A–H; phần C đúng C0–C2, Bước 1 tự ghi "BỎ QUA" vì ảnh ổn, 3 prompt lặp nguyên văn cùng câu bối cảnh, mỗi đoạn 1 hành động, không chữ, không mặt người; phần H có `background`, script tự soát OK. `BẮT ĐẦU` mất ~81 giây vì tác tử thử phải tự đọc 2 file dài: trên Project đã nạp sẵn sẽ nhanh hơn, **vẫn phải bấm giờ trên tài khoản đội**.
+
 **Ghi chú cho đội khi dùng Sonnet effort thấp:** luôn gõ đúng 2 lệnh `BẮT ĐẦU` và `CHỐT: ...` như mẫu; ghi yêu cầu BTC nguyên văn ngay sau `BẮT ĐẦU`; nếu JSON thiếu khóa thì gõ `SỬA: trả lại JSON đầy đủ theo phần H`. Lỗi chính tả hay từ cấm trong JSON đã có bước tự soát của script bắt lại.
 
 ---
@@ -1001,7 +1003,7 @@ Sản phẩm luyện tập nên đa dạng ngành hàng: đồ gia dụng, đồ
 | Định dạng mặc định | Video 9:16, 15–20 giây | Poster 4:5 Canva (video chỉ làm khi đã luyện thạo) | **Video 9:16, ≤20 giây** (yêu cầu của đội). Poster/carousel làm dự phòng |
 | Độ dài video | 15–20 giây | 10–15 giây | **15–20 giây, giới hạn cứng 20 giây**. Có biến thể 15 giây |
 | Số người | 4–5 | 3 | Bảng phân vai cho 3, 4 và 5 người |
-| Chốt ý tưởng | Phút 2:00 | Phút 2:30 | **Phút 2:30** (tính cả lượt Claude thứ 2) |
+| Chốt ý tưởng | Phút 2:00 | Phút 2:30 | **Phút 2:15** (tính cả lượt Claude thứ 2), để Flow bắt đầu sớm |
 | Số lượt gọi AI | 3–5 prompt riêng | 1 prompt copy | **2 lượt chính** (BẮT ĐẦU, CHỐT) để giảm số lần chờ |
 | Công cụ trả phí | Gợi ý mua CapCut Pro, dùng Photoroom, Canva xóa nền | — | **Chỉ dùng công cụ miễn phí**, cộng các gói đội đã có (Claude Pro, ChatGPT Plus, Google AI Pro cho Flow, Canva Pro) |
 | Tiểu phẩm | — | — | **Kịch bản cố định của Mini School** (mục 9.2), chỉ điền 8 chỗ trống |

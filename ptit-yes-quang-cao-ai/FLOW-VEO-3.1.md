@@ -101,7 +101,7 @@ Ambient sound fades softly. No speech, no text, no faces, no new objects.
 **Bước 7 – soát clip (Fact-checker, 30 giây):** dừng hình ở giây **0, 7, 14, 21**, so hình dáng, màu, logo, **chữ trên nhãn** với sản phẩm thật. Sai ở đâu:
 - Đoạn gốc sai → `FLOW BỎ`, dùng video từ ảnh.
 - Extend 2 sai → tải cảnh chỉ gồm gốc + Extend 1 (~15 giây) hoặc xóa clip cuối trong Scenebuilder rồi tải lại; script tự giữ khung cuối cho đủ lời đọc.
-- Extend 1 sai → xóa clip đó, `FLOW SỬA: đoạn 2 …` nếu chưa quá mốc 5:30, không thì chỉ dùng đoạn gốc 8 giây.
+- Extend 1 sai → xóa clip đó, `FLOW SỬA: đoạn 2 …` nếu còn trước 5:00, không thì chỉ dùng đoạn gốc 8 giây.
 
 **Luật viết prompt (Claude phải tuân theo):**
 - Lặp lại **nguyên văn cùng một câu bối cảnh + ánh sáng** ở cả 3 prompt (neo liên tục giữa các lần Extend).
