@@ -1,6 +1,6 @@
 ---
 name: ptit-yes-quang-cao-ai
-description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Chatbot lên ý tưởng, kịch bản và hướng dẫn bấm kèm prompt cho Flow (Veo 3.1, đoạn gốc 8 giây + 2 lần Extend); scripts/make_video.py tự ghép giọng tự thu, chữ, nhãn và CTA lên clip Flow. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ, model hoặc mức effort cho bài thi này. Lần đầu dùng (hoặc khi người dùng gõ "THIẾT LẬP"), hỏi người dùng 1 lần duy nhất mọi thông tin cần thiết rồi đưa danh sách cài đặt (mục 0.3). Lệnh thi gồm "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT" (luôn kèm gói Flow theo file FLOW-VEO-3.1.md), "FLOW SỬA", "FLOW BỎ", "SỬA", "CỨU".
+description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Chatbot lên ý tưởng, kịch bản và hướng dẫn bấm kèm prompt cho Flow (Veo 3.1, đoạn gốc 8 giây + 2 lần Extend); scripts/make_video.py tự ghép giọng tự thu, chữ, nhãn và CTA lên clip Flow. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ, model hoặc mức effort cho bài thi này. Khi thi chỉ hỏi 1 lần đúng 3 câu (vật dụng BTC đưa, yêu cầu đầu ra, lưu ý content) rồi trả GÓI THI gồm cả gói Flow (file FLOW-VEO-3.1.md) và tiểu phẩm Mini School nguyên văn đã điền chỗ trống. Lệnh phụ gồm "ĐỔI", "CHỐT", "FLOW SỬA", "FLOW BỎ", "SỬA", "CỨU".
 ---
 
 # Quảng cáo AI trong 10 phút: video ≤20s + tiểu phẩm 2 phút
@@ -13,84 +13,51 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 
 ### 0.1. Với đội thi
 
-1. **Trước ngày thi:** nạp file này vào Claude Pro trên **đúng chiếc laptop thi**: tải cả thư mục `ptit-yes-quang-cao-ai/` (nén zip) lên làm Skill, hoặc tạo 1 Project "PTIT YES Vòng 2", dán toàn bộ file này vào phần hướng dẫn (instructions) và tải **`FLOW-VEO-3.1.md`** lên phần Kiến thức. Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, cùng 2 file). **Không dùng app Gemini thông thường**: mọi việc tạo hình làm trong **Flow**. Gửi 1 tin bất kỳ (ví dụ `THIẾT LẬP`): Claude hỏi **1 lần duy nhất** mọi thông tin cần thiết, rồi trả về `HỒ SƠ ĐỘI` và danh sách việc cần làm (mục 0.3). Dán `HỒ SƠ ĐỘI` vào cuối phần hướng dẫn của Project. Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
-2. **Trong phòng thi:** chỉ cần gõ 2 lệnh.
-   - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
-   - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc, **hướng dẫn bấm Flow kèm 3 prompt dán sẵn** (gốc 8 giây + Extend 1 + Extend 2), tiểu phẩm, bài nói, bảng đối chiếu và **file `video.json`** cho bước hoàn thiện tự động (Bước 2).
-   - Lệnh phụ: `SỬA: ...` để sửa nhanh, `FLOW SỬA: ...` khi 1 đoạn Flow lỗi, `FLOW BỎ` để quay về video từ ảnh, `CỨU: ...` để hạ cấp đầu ra khi gặp sự cố.
+1. **Trước ngày thi:** nạp file này vào Claude Pro trên **đúng chiếc laptop thi**: tải cả thư mục `ptit-yes-quang-cao-ai/` (nén zip) lên làm Skill, hoặc tạo 1 Project "PTIT YES Vòng 2", dán toàn bộ file này vào phần hướng dẫn (instructions) và tải **`FLOW-VEO-3.1.md`** lên phần Kiến thức. Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, cùng 2 file). **Không dùng app Gemini thông thường**: mọi việc tạo hình làm trong **Flow**. Thông tin đội (thành viên, vai, slogan, kênh) đã cố định ở mục 1.4, **không cần khai báo**. Việc cài đặt máy xem mục 13 (gõ `CHUẨN BỊ` để Claude in danh sách). Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
+2. **Trong phòng thi: Claude chỉ hỏi 3 thứ, 1 lần duy nhất** (mục 0.3):
+   - Hình ảnh/vật dụng BTC đưa là gì (gửi ảnh, hoặc mô tả nếu không có ảnh).
+   - Yêu cầu về đầu ra sản phẩm (nếu có).
+   - Lưu ý về content (nếu có).
+   Gửi cả 3 trong 1 tin nhắn (gửi ảnh ngay từ đầu cũng được, Claude không hỏi lại). Claude trả về **GÓI THI** trong 1 lượt: BRIEF, fact sheet, khách hàng đã chọn, kịch bản video, lời đọc, **hướng dẫn bấm Flow kèm 3 prompt dán sẵn** (gốc 8 giây + Extend 1 + Extend 2), **tiểu phẩm Mini School nguyên văn đã điền đủ chỗ trống**, lời Presenter, bảng đối chiếu và **file `video.json`** (mục 6.3).
+   - Lệnh phụ: `ĐỔI` (dùng khách hàng dự phòng), `CHỐT: ...` (tự chọn khách hàng/lợi ích/CTA), `SỬA: ...`, `FLOW SỬA: ...` khi 1 đoạn Flow lỗi, `FLOW BỎ` để quay về video từ ảnh, `CỨU: ...` để hạ cấp đầu ra (mục 6.4).
    - **Flow làm video:** Operator đọc phần C từ trên xuống, dán từng prompt vào Flow (đoạn gốc từ ảnh thật → Extend → Extend), tải clip ~22 giây về `thi/anh/`. Chi tiết ở **`FLOW-VEO-3.1.md`**.
    - Con người chỉ đưa dữ liệu (ảnh BTC đưa, giọng tự thu) và bấm theo hướng dẫn. **Chữ, nhãn, CTA và giọng do `scripts/make_video.py` tự ghép lên clip Flow** (mục 4.0).
 3. **Sau mỗi vòng tập:** gửi video và kịch bản cho chatbot (Claude, hoặc ChatGPT Plus ở chế độ suy nghĩ sâu) để chấm theo checklist ở mục 11.4.
 
 ### 0.2. Quy tắc cho Claude khi skill này được kích hoạt
 
-- **Đang thi (có lệnh BẮT ĐẦU, CHỐT, SỬA hoặc CỨU):** trả lời **ngắn, đúng định dạng đầu ra đã quy định, không giải thích, không hỏi lại**. Thiếu thông tin thì tự chọn phương án an toàn nhất và ghi `[giả định]`. Chỉ hỏi lại khi không có ảnh hoặc thông tin sản phẩm nào.
-- **Lệnh `CHỐT`, `FLOW`, `FLOW SỬA`, `FLOW BỎ`** (và lệnh cũ `CHỐT VEO`, `VEO…`): đọc và làm đúng file `FLOW-VEO-3.1.md` (cùng thư mục với file này, hoặc trong phần Kiến thức) để viết phần C (GÓI FLOW) và phần H có `background`. Không thấy file đó thì nói rõ, phần C dùng mẫu rút gọn ở mục 8.2, phần H vẫn thêm `background`. `CHỐT ẢNH` hoặc BRIEF không có `video` thì không dùng Flow.
-- **Luôn chuẩn hóa đề bài trước** (mục 6.0): câu trả lời cho BẮT ĐẦU mở đầu bằng bảng BRIEF CHUẨN HÓA. Mọi thứ phía sau (khung, JSON, tiểu phẩm) lấy giá trị từ bảng này.
+- **Chỉ hỏi đúng 3 câu ở mục 0.3, tối đa 1 lần.** Không hỏi thông tin đội, tài khoản, máy hay bất cứ điều gì khác: dùng giá trị cố định ở mục 1.4 và mặc định của skill. Nhận được câu trả lời (hoặc tin nhắn đầu đã có ảnh/mô tả đồ vật) thì **trả ngay GÓI THI** (mục 6.3), không hỏi thêm. Câu 2, 3 bỏ trống nghĩa là "không có".
+- **Đang thi:** trả lời **ngắn, đúng định dạng đầu ra đã quy định, không giải thích**. Thiếu thông tin thì tự chọn phương án an toàn nhất và ghi `[giả định]`.
+- **GÓI THI và các lệnh `CHỐT`, `ĐỔI`, `FLOW`, `FLOW SỬA`, `FLOW BỎ`** (và lệnh cũ `CHỐT VEO`, `VEO…`): đọc và làm đúng file `FLOW-VEO-3.1.md` (cùng thư mục với file này, hoặc trong phần Kiến thức) để viết phần C (GÓI FLOW) và phần H có `background`. Không thấy file đó thì nói rõ, phần C dùng mẫu rút gọn ở mục 8.2, phần H vẫn thêm `background`. `CHỐT ẢNH` hoặc BRIEF không có `video` thì không dùng Flow.
+- **Luôn chuẩn hóa đề bài trước** (mục 6.0): GÓI THI mở đầu bằng bảng BRIEF CHUẨN HÓA, lấy từ câu trả lời 2 và 3. Mọi thứ phía sau (khung, JSON, tiểu phẩm) lấy giá trị từ bảng này.
+- **Tiểu phẩm (phần D):** giữ **nguyên văn** kịch bản của đội ở mục 9.2, chỉ điền 13 chỗ trống theo luật điền ở mục 9.2, đúng với **thực tế sản phẩm** (fact sheet) và **thực tế dự án** (đội Mini School, ECOllect, mục 1.4).
 - **Nhãn là chân lý:** chỉ dùng thông tin đọc được trên ảnh nhãn hoặc do BTC cung cấp. Chữ không đọc rõ thì ghi `[không rõ]`. Không bịa công dụng, giá, khuyến mãi, số liệu, đánh giá hay chứng nhận.
 - Luôn tự soát danh sách từ cấm (mục 11.1) trước khi trả kết quả.
 - Viết tiếng Việt có dấu chuẩn. Prompt cho công cụ tạo ảnh hoặc video viết bằng tiếng Anh.
-- Claude **không tạo ảnh, video hay giọng đọc**. Claude tạo chữ: fact sheet, kịch bản, lời đọc, **hướng dẫn bấm Flow + prompt** và **`video.json`** để script tự hoàn thiện (mục 4.0). Lệnh CHỐT luôn phải có phần C và phần H; lệnh SỬA đụng tới chữ trên video thì trả lại cả khối JSON đã sửa.
-- Khi BẮT ĐẦU, đánh số ảnh theo đúng thứ tự người dùng gửi (Ảnh 1, Ảnh 2…) và ghi 1 dòng mỗi ảnh chụp gì, để `image` trong JSON khớp với tên file 1.jpg, 2.jpg… trong `thi/anh/`.
-- **Không ở chế độ thi** (đang luyện tập hoặc hỏi đáp): giải thích đầy đủ, dẫn mục liên quan trong file này.
+- Claude **không tạo ảnh, video hay giọng đọc**. Claude tạo chữ: fact sheet, kịch bản, lời đọc, **hướng dẫn bấm Flow + prompt** và **`video.json`** để script tự hoàn thiện (mục 4.0). GÓI THI luôn phải có phần C và phần H; lệnh SỬA đụng tới chữ trên video thì trả lại cả khối JSON đã sửa.
+- Đánh số ảnh theo đúng thứ tự người dùng gửi (Ảnh 1, Ảnh 2…) và ghi 1 dòng mỗi ảnh chụp gì, để `image` trong JSON khớp với tên file 1.jpg, 2.jpg… trong `thi/anh/`.
+- **Không ở chế độ thi** (đang luyện tập hoặc hỏi đáp): giải thích đầy đủ, dẫn mục liên quan trong file này. Gõ `CHUẨN BỊ` thì in checklist mục 13, không hỏi gì.
 
-### 0.3. Lần đầu dán skill: hỏi 1 lần duy nhất, rồi đưa danh sách cài đặt
+### 0.3. Ba câu hỏi duy nhất
 
-**Khi nào chạy bước này:** tin nhắn đầu tiên sau khi skill được dán hoặc tải lên **không phải** lệnh thi (BẮT ĐẦU, CHỐT, SỬA, CỨU), và trong cuộc trò chuyện (cùng phần hướng dẫn của Project) **chưa có khối `HỒ SƠ ĐỘI`**. Người dùng gõ `THIẾT LẬP` thì luôn chạy lại bước này.
+**Khi nào hỏi:** tin nhắn của người dùng **chưa có** ảnh hay mô tả đồ vật BTC đưa (ví dụ chỉ gõ `BẮT ĐẦU`, "bắt đầu thi", "chào"). Tin nhắn đã có ảnh hoặc mô tả đồ vật thì **không hỏi**, trả GÓI THI luôn (câu 2, 3 không nói = "không có").
 
-**Không chạy bước này khi:** tin nhắn đầu tiên đã là `BẮT ĐẦU` (đang thi thì không hỏi gì, dùng mặc định của skill), hoặc đã có `HỒ SƠ ĐỘI`.
-
-**Cách làm (Claude):**
-
-1. Gửi **đúng 1 tin nhắn** gồm toàn bộ câu hỏi dưới đây, đánh số, mỗi câu có sẵn **giá trị mặc định trong ngoặc**. Gửi nguyên khối câu hỏi, không thêm lời mở đầu lặp lại dòng hướng dẫn của khối. Không hỏi thêm lượt thứ hai, kể cả khi người dùng bỏ trống: câu bỏ trống dùng mặc định.
-2. Khi người dùng trả lời, gửi lại **1 tin nhắn** gồm 3 phần:
-   - **`HỒ SƠ ĐỘI`**: khối tóm tắt mọi câu trả lời (đã điền mặc định cho câu bỏ trống), kèm dòng: "Dán khối này vào cuối phần hướng dẫn của Project (hoặc gửi lại ở đầu mỗi cuộc trò chuyện mới) để không phải hỏi lại."
-   - **`VIỆC CẦN LÀM TRƯỚC NGÀY THI`**: checklist **chỉ gồm việc phù hợp với câu trả lời**, theo thứ tự làm, mỗi việc 1 dòng có thời gian ước tính. Lấy từ mục 13 và các ghi chú cài đặt ở mục 4.0, 4.6, 4.7; ví dụ: máy macOS thì bỏ bước `tao-video.bat` và dùng `tao-video.sh`; BTC không cho chạy script thì thay bằng tập Google Vids/Clipchamp; chưa có Claude Pro thì bỏ Claude Design; không có Google AI Pro hoặc còn dưới 200 credit Flow thì đi đường video từ ảnh (`CHỐT ẢNH`).
-   - **`CÂU CẦN HỎI BTC`**: các câu người dùng trả lời "chưa biết".
-3. Từ đó về sau, mọi câu trả lời (kể cả trong phòng thi) dùng giá trị trong `HỒ SƠ ĐỘI` thay cho mặc định của skill: tên đội, slogan, màu thương hiệu (vào `brand_color`/`accent_color` của JSON), phân vai, kênh, giọng đọc, công cụ được phép dùng.
-
-**Bộ câu hỏi (gửi nguyên trong 1 tin nhắn):**
+**Claude gửi nguyên khối sau, không thêm lời nào:**
 
 ```
-THIẾT LẬP LẦN ĐẦU – trả lời 1 lần trong 1 tin nhắn, theo số thứ tự. Câu nào giữ mặc định thì ghi "mặc định" hoặc bỏ qua.
-
-A. ĐỘI
-1. Tên đội và dự án? (mặc định: Mini School – ECOllect)
-2. Số người và tên từng người, ai làm gì? (mặc định: 5 người, phân vai theo mục 1.4)
-3. Slogan chốt cho câu kết tiểu phẩm? (mặc định: "Hiểu đúng nhu cầu, nói đúng sự thật")
-4. 2 màu thương hiệu (mã #RRGGBB)? (mặc định: lấy theo màu bao bì sản phẩm mỗi lần thi)
-
-B. TÀI KHOẢN VÀ MÁY
-5. Đang có những gói nào: Claude (Free/Pro, có Claude Design?), ChatGPT (Free/Plus), Google AI Pro (để dùng Flow, còn bao nhiêu credit?), Canva (Free/Pro)? (mặc định: Claude Pro có Claude Design, ChatGPT Plus, Google AI Pro ~1.000 credit Flow, Canva Pro)
-6. Laptop thi chạy Windows hay macOS? Đã cài Python chưa? (mặc định: Windows, chưa cài)
-7. Muốn dùng model nào trong phòng thi? (mặc định: Sonnet, effort thấp nhất)
-
-C. QUY ĐỊNH CỦA BTC (chưa biết thì ghi "chưa biết")
-8. Ngày giờ thi?
-9. Sản phẩm phát dạng vật thật hay chỉ có ảnh/thông tin?
-10. Có được dùng điện thoại (chụp, thu âm, phát mạng) không?
-11. Có được mang và chạy script/template soạn sẵn trên laptop không?
-12. Định dạng nộp bài và tỉ lệ khung BTC yêu cầu? (mặc định: video 9:16 ≤20 giây + poster)
-13. Thời gian thuyết trình, có diễn tiểu phẩm không, máy chiếu có loa không? (mặc định: 2 phút, có tiểu phẩm, chưa biết loa)
-14. Phòng thi có mạng không, hay đội tự phát 4G?
-
-D. VIDEO
-15. Ai đọc giọng? Thu 1 file cho cả 5 câu hay mỗi câu 1 file? (mặc định: Người tư vấn trong tiểu phẩm, 1 file)
-16. Giọng máy dự phòng? (mặc định: edge-tts; Gemini TTS nếu đặt GEMINI_API_KEY)
-17. Kênh và kiểu CTA ưu tiên? (mặc định: TikTok + "Bình luận '[TỪ KHÓA]'" cho khách trẻ; Facebook/Zalo + "Nhắn Zalo '[TỪ KHÓA]'" cho khách trung niên)
-18. Có muốn dùng Claude Design làm poster trong phòng thi không? (mặc định: chỉ dùng trước ngày thi để làm template)
+Gửi mình 3 thứ trong 1 tin nhắn:
+1. Hình ảnh/vật dụng BTC đưa: ảnh chụp mặt trước, mặt sau, nhãn (chụp rõ chữ). Không có ảnh thì mô tả đồ vật.
+2. Yêu cầu về đầu ra (nếu có): loại ấn phẩm (video/poster/carousel), tỉ lệ khung, độ dài, kênh, cách nộp. Không có thì ghi "không".
+3. Lưu ý về content (nếu có): khách hàng bắt buộc, câu/slogan/CTA bắt buộc, điều cấm, ngôn ngữ, thông tin BTC nói thêm về sản phẩm. Không có thì ghi "không".
 ```
 
-**Mẫu khối `HỒ SƠ ĐỘI`** (Claude điền rồi trả về):
+**Câu trả lời đi vào đâu:**
 
-```
-HỒ SƠ ĐỘI
-- Đội/dự án: … | Thành viên và vai: … | Slogan: …
-- Màu: brand_color …, accent_color … | Tài khoản: … | Model trong phòng thi: …
-- Laptop: … | Python: … | Script được phép: có/không/chưa biết
-- Thi lúc: … | Sản phẩm: … | Điện thoại: … | Nộp: … | Thuyết trình: … | Mạng: …
-- Giọng: …, … file | Giọng dự phòng: … | Kênh/CTA: … | Claude Design trong phòng thi: có/không | Flow: có/không, … credit
-```
+| Câu | Đi vào | Ghi chú |
+|---|---|---|
+| 1. Hình ảnh/vật dụng | ẢNH, FACT SHEET, loại đồ vật A–E (mục 6.0 bước 1) | Thông tin BTC nói miệng về sản phẩm cũng ghi vào FACT SHEET, đánh dấu "(BTC nói)" |
+| 2. Yêu cầu đầu ra | BRIEF: `outputs`, `ratio`, `max_seconds`, số cảnh, kênh (mục 6.0 bước 2) | Không có → mặc định: video 9:16 ≤20 giây + poster, TikTok |
+| 3. Lưu ý content | BRIEF: khách hàng bắt buộc, thông điệp/CTA bắt buộc, ngôn ngữ, điều cấm thêm; tự soát phần G | Câu bắt buộc đặt nguyên văn ở cảnh CTA của video và ở lời [CALL TO ACTION] hoặc lời Presenter |
 
 ---
 
@@ -105,7 +72,7 @@ HỒ SƠ ĐỘI
 | **Thuyết trình** | Đúng 2:00, gồm tiểu phẩm, chiếu video và phần giải thích 4 tiêu chí |
 | **Dự phòng** | Poster/carousel 9:16 hoặc 4:5 trên Canva với cùng thông điệp |
 
-**Vì sao video chỉ cần ≤20 giây:** 2 phút trình bày phải chứa cả tiểu phẩm (khoảng 55 giây) và phần giải thích (khoảng 40 giây). TikTok cũng khuyến nghị đưa thông điệp sản phẩm vào 3 giây đầu và đặt hook trong 6 giây đầu, nên một video 15–20 giây đã đủ chỗ cho Hook → Vấn đề → Lợi ích → CTA.
+**Vì sao video chỉ cần ≤20 giây:** 2 phút trình bày phải chứa cả tiểu phẩm nguyên văn của đội (khoảng 75–85 giây) và lời mở, lời nối của Presenter (khoảng 15 giây). TikTok cũng khuyến nghị đưa thông điệp sản phẩm vào 3 giây đầu và đặt hook trong 6 giây đầu, nên một video 15–20 giây đã đủ chỗ cho Hook → Vấn đề → Lợi ích → CTA.
 
 **Chia việc giữa video và tiểu phẩm để không nói lặp:** video là quảng cáo, lo phần **tính năng → lợi ích → bằng chứng trên nhãn → CTA**. Tiểu phẩm lo phần **con người**: khách hàng là ai, nỗi đau và cách làm cũ, sự nghi ngờ, trải nghiệm thử, lời khuyên trung thực "không dành cho tất cả" và hành động theo CTA.
 
@@ -141,15 +108,17 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 
 **Câu cầu nối chỉ dùng 1 lần, tối đa 5 giây.** Giám khảo chấm quảng cáo cho sản phẩm được giao, không chấm lại ECOllect. Nói dài về dự án là lạc đề.
 
-**Phân vai theo thế mạnh chuyên ngành (gợi ý, đội tự chốt khi tập):**
+**Phân vai cố định (Claude dùng luôn, không hỏi lại):**
 
 | Thành viên | Chuyên ngành | Vai đề xuất |
 |---|---|---|
-| Phạm Gia Khánh | Trí tuệ nhân tạo | **Operator** (ngồi máy: Claude, Flow, script). Cuối tiểu phẩm ra đồng thanh |
+| Phạm Gia Khánh | Trí tuệ nhân tạo | **Operator** (ngồi máy: Claude, Flow, script, bấm phát video). Cuối tiểu phẩm ra đồng thanh |
 | Doãn Thanh Phương | Công nghệ thông tin | **Fact-checker + timekeeper** (giữ fact sheet, quyền phủ quyết, kiểm tra file xuất). Đóng **Chủ nhà** |
 | Trần Mai Trang | Marketing | **Strategist** (persona, khung, CTA). Đóng **Người tư vấn** |
-| Thái Thùy Trang | Thương mại điện tử | Đóng **Bạn khách**. Phụ trách kênh và CTA (TikTok, Zalo OA) trong bài nói |
-| Phạm Tài Thu | Công nghệ tài chính | **Presenter** (phần giải thích 40 giây và Q&A, dẫn số liệu) |
+| Thái Thùy Trang | Thương mại điện tử | Đóng **Bạn khách**. Phụ trách kênh và CTA (TikTok, Zalo OA) khi trả lời Q&A |
+| Phạm Tài Thu | Công nghệ tài chính | **Presenter** (lời mở và lời nối 15 giây, Q&A). Trong tiểu phẩm là **người quay ra giám khảo nói "Vì chúng tôi là Mini School!"** |
+
+**Slogan cố định:** "Mini School – Hiểu đúng nhu cầu, nói đúng sự thật." **Màu:** lấy theo bao bì sản phẩm mỗi lần thi. **Máy thi:** Windows, chạy `tao-video.bat`. **Model:** Sonnet, effort thấp nhất.
 
 Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc chủ quán thì dùng CTA kiểu **"Nhắn Zalo OA '[TỪ KHÓA]'"**; khách Gen Z/sinh viên thì dùng **"Bình luận '[TỪ KHÓA]'"** trên TikTok.
 
@@ -170,10 +139,10 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 
 | Giai đoạn | Dùng gì | Mức suy nghĩ (effort) | Lý do |
 |---|---|---|---|
-| **Trong phòng thi**: BẮT ĐẦU, CHỐT, SỬA | **Claude Sonnet 5.5**, trong Project (hoặc Skill) đã nạp file này | **Thấp nhất** / tắt extended thinking | Nhanh, đọc ảnh nhãn tốt, tiếng Việt tốt. Mục tiêu mỗi lượt ≤45 giây |
+| **Trong phòng thi**: GÓI THI, ĐỔI/CHỐT, SỬA | **Claude Sonnet 5.5**, trong Project (hoặc Skill) đã nạp file này | **Thấp nhất** / tắt extended thinking | Nhanh, đọc ảnh nhãn tốt, tiếng Việt tốt. Mục tiêu mỗi lượt ≤45 giây |
 | Trong phòng thi, phương án B | Claude Opus 5.5 | **low** (mặc định của Opus 5.5 là medium, phải hạ xuống) | Dùng nếu khi tập thấy Sonnet đọc nhãn chưa chuẩn. Chậm hơn Sonnet |
 | Trong phòng thi, dự phòng nóng | ChatGPT Plus (Project chứa cùng file), trả lời nhanh | Thấp | Khi Claude chậm/hết lượt |
-| **Trong phòng thi: tạo video** | **Flow + Veo 3.1 Fast**, làm theo phần C của gói CHỐT | — | Đoạn gốc từ ảnh thật + 2 lần Extend ≈ 22 giây. Xem `FLOW-VEO-3.1.md` |
+| **Trong phòng thi: tạo video** | **Flow + Veo 3.1 Fast**, làm theo phần C của GÓI THI | — | Đoạn gốc từ ảnh thật + 2 lần Extend ≈ 22 giây. Xem `FLOW-VEO-3.1.md` |
 | Trong phòng thi, ấn phẩm tĩnh đẹp (tùy chọn) | **Claude Design** ở tab riêng, chạy song song với script | — | Chỉ khi BTC yêu cầu poster/ấn phẩm tĩnh, hoặc muốn thêm poster đẹp hơn `poster.png`. Xem mục 4.6 |
 | **Trước ngày thi**: chiến lược, sửa skill, chấm video tập | **Claude Opus 5.5, effort high** (Fable 5.1 nếu có, cho phần review sâu) | Cao | Không bị giới hạn thời gian |
 | **Trước ngày thi**: bộ nhận diện, template poster | **Claude Design** → xuất sang Canva Pro | — | Làm 1 lần, dùng lại trong phòng thi |
@@ -196,7 +165,7 @@ Chạy 2 đề thử bằng model **Sonnet** (tác tử đọc nguyên `SKILL.md
 | BẮT ĐẦU | ~34 giây (kể cả đọc file skill + 3 ảnh) | ~39 giây |
 | BRIEF chuẩn hóa | Đúng mặc định: video + poster, 9:16, ≤20s | **Đúng**: `["carousel"]`, 4:5, Facebook, giữ đúng khách hàng và câu bắt buộc |
 | CHỐT | ~39 giây | ~39 giây |
-| JSON phần H | Hợp lệ (có kèm khối ```json, script vẫn đọc được); dùng đúng `blur` cho cảnh nỗi đau, `say` cho "ba lẻ tư" | Hợp lệ; câu bắt buộc đặt ở slide CTA và [S8] tiểu phẩm |
+| JSON phần H | Hợp lệ (có kèm khối ```json, script vẫn đọc được); dùng đúng `blur` cho cảnh nỗi đau, `say` cho "ba lẻ tư" | Hợp lệ; câu bắt buộc đặt ở slide CTA và CTA tiểu phẩm |
 | Tự soát của script | OK, không cảnh báo | OK, không cảnh báo |
 | Dựng | Video 16,2 giây trong 30 giây | 5 slide carousel trong 2 giây |
 
@@ -206,18 +175,18 @@ Chạy 2 đề thử bằng model **Sonnet** (tác tử đọc nguyên `SKILL.md
 
 **Kiểm thử lại sau khi chuyển sang Flow (7/10/2026, Sonnet, đề bình giữ nhiệt):** `CHỐT` mất ~31 giây, trả đủ A–H; phần C đúng C0–C2, Bước 1 tự ghi "BỎ QUA" vì ảnh ổn, 3 prompt lặp nguyên văn cùng câu bối cảnh, mỗi đoạn 1 hành động, không chữ, không mặt người; phần H có `background`, script tự soát OK. `BẮT ĐẦU` mất ~81 giây vì tác tử thử phải tự đọc 2 file dài: trên Project đã nạp sẵn sẽ nhanh hơn, **vẫn phải bấm giờ trên tài khoản đội**.
 
-**Ghi chú cho đội khi dùng Sonnet effort thấp:** luôn gõ đúng 2 lệnh `BẮT ĐẦU` và `CHỐT: ...` như mẫu; ghi yêu cầu BTC nguyên văn ngay sau `BẮT ĐẦU`; nếu JSON thiếu khóa thì gõ `SỬA: trả lại JSON đầy đủ theo phần H`. Lỗi chính tả hay từ cấm trong JSON đã có bước tự soát của script bắt lại.
+**Ghi chú cho đội khi dùng Sonnet effort thấp:** trả lời đủ 3 câu trong 1 tin nhắn, chép **nguyên văn** yêu cầu và lưu ý của BTC; nếu JSON thiếu khóa thì gõ `SỬA: trả lại JSON đầy đủ theo phần H`. Lỗi chính tả hay từ cấm trong JSON đã có bước tự soát của script bắt lại.
 
 ---
 
 ## 3. Cân bằng thời gian giữa lên ý tưởng và tạo video
 
-### 3.1. Tỷ lệ khi dùng Flow: 22 / 45 / 8 / 25
+### 3.1. Tỷ lệ khi dùng Flow: 20 / 47 / 8 / 25
 
 | Pha | Thời gian | Tỷ lệ | Việc |
 |---|---|---|---|
-| **Ý tưởng (Claude)** | 0:00–2:15 | 22% | Đọc nhãn, chọn 1 persona, 1 lợi ích, 1 CTA và khung kịch bản. **Chốt cứng tại 2:15**. Gói CHỐT đã có sẵn hướng dẫn bấm Flow + 3 prompt |
-| **Sản xuất (Flow)** | 2:15–6:45 | 45% | Đoạn gốc từ ảnh → Extend 1 → Extend 2 → tải clip → `tao-video.bat`. Operator chủ yếu **chờ**; trong lúc chờ: dựng bản nháp từ ảnh, thu giọng. Mốc bỏ **4:30**, mốc chốt **6:15** |
+| **Ý tưởng (Claude)** | 0:00–2:00 | 20% | Gửi 3 thông tin → Claude trả GÓI THI (BRIEF, fact sheet, khách hàng, kịch bản, hướng dẫn Flow + 3 prompt, tiểu phẩm đã điền, JSON). Đội soát, cần thì `ĐỔI` 1 lần. **Chốt cứng tại 2:00** |
+| **Sản xuất (Flow)** | 2:00–6:45 | 47% | Đoạn gốc từ ảnh → Extend 1 → Extend 2 → tải clip → `tao-video.bat`. Operator chủ yếu **chờ**; trong lúc chờ: dựng bản nháp từ ảnh, thu giọng. Mốc bỏ **4:30**, mốc chốt **6:15** |
 | **Kiểm và lưu** | 6:45–7:30 | 8% | Soát clip ở giây 0/7/14/21, checklist 60 giây, lưu 2 nơi |
 | **Tập diễn** | 7:30–10:00 | 25% | Cả đội tập trọn 2 phút 2 lần. **Người không ngồi máy đã tập tiểu phẩm từ 2:30** trong lúc Flow chạy |
 
@@ -227,13 +196,13 @@ Nếu bỏ Flow (`FLOW BỎ` hoặc `CHỐT ẢNH`), quay về tỷ lệ cũ 22 
 
 ### 3.2. Bảy luật giữ nhịp
 
-1. **Chatbot chỉ chạy 2 lượt chính** (BẮT ĐẦU, CHỐT) và **tối đa 1 lượt SỬA**. Sau 2:15 không tạo lại kịch bản để "tìm ý hay hơn".
-2. **Con người quyết định, AI tăng tốc.** Persona, lợi ích và CTA do đội biểu quyết ở mốc 1:30–2:15, dựa trên đề xuất của chatbot.
+1. **Chatbot chỉ chạy 1 lượt chính** (GÓI THI, sau 3 câu trả lời), **tối đa 1 lượt `ĐỔI`/`CHỐT`** và **1 lượt SỬA**. Sau 2:00 không tạo lại kịch bản để "tìm ý hay hơn".
+2. **Con người quyết định, AI tăng tốc.** Claude đề xuất sẵn khách hàng, lợi ích, CTA trong GÓI THI; đội đồng ý hoặc gõ `ĐỔI`/`CHỐT` trước 2:00.
 3. **Có bản nháp an toàn sớm:** bấm Tạo đoạn gốc trong Flow xong (khoảng 2:30) thì chạy `tao-video.bat` ngay: chưa có clip nên script tự dựng từ ảnh, có sẵn 1 file MP4 để nộp nếu Flow hỏng.
 4. **Sửa chữ thì sửa thẳng trong `video.json`** rồi chạy lại (30–60 giây). Không quay lại chatbot cho lỗi chính tả.
 5. **Chữ trên video do script vẽ bằng font tiếng Việt.** Không để AI tạo ảnh vẽ chữ tiếng Việt.
 6. **Flow có mốc bỏ cứng:** 4:30 chưa có đoạn gốc dùng được thì `FLOW BỎ`; 6:15 chưa xong Extend 2 thì tải phần đã có. Không chờ thêm, không tạo lại lần thứ hai. Sửa ảnh bằng Nano Banana (trong Flow) chỉ khi ảnh BTC quá xấu.
-7. **Người không ngồi máy không bao giờ ngồi chờ.** Họ làm fact sheet tay, tiểu phẩm và bài nói song song.
+7. **Người không ngồi máy không bao giờ ngồi chờ.** Họ soát fact sheet, tập tiểu phẩm và lời Presenter song song.
 
 ---
 
@@ -241,7 +210,7 @@ Nếu bỏ Flow (`FLOW BỎ` hoặc `CHỐT ẢNH`), quay về tỷ lệ cũ 22 
 
 ### 4.0. Cách mặc định: Claude viết → Flow tạo clip → `scripts/make_video.py` tự hoàn thiện
 
-Con người chỉ đưa **dữ liệu** (ảnh sản phẩm BTC đưa, giọng đọc tự thu) và **bấm Flow theo phần C** của gói CHỐT. Flow tạo clip ~22 giây từ ảnh thật (gốc 8 giây + 2 lần Extend, xem `FLOW-VEO-3.1.md`). Chatbot viết chữ dưới dạng JSON (phần H). Script ghép tất cả, không cần thao tác trên timeline.
+Con người chỉ đưa **dữ liệu** (ảnh sản phẩm BTC đưa, giọng đọc tự thu) và **bấm Flow theo phần C** của GÓI THI. Flow tạo clip ~22 giây từ ảnh thật (gốc 8 giây + 2 lần Extend, xem `FLOW-VEO-3.1.md`). Chatbot viết chữ dưới dạng JSON (phần H). Script ghép tất cả, không cần thao tác trên timeline.
 
 **Script tự làm những gì:**
 
@@ -263,7 +232,7 @@ Con người chỉ đưa **dữ liệu** (ảnh sản phẩm BTC đưa, giọng 
 
 ```
 thi/
-  video.json   <- dán phần H của gói CHỐT (dán cả khối ```json cũng được)
+  video.json   <- dán phần H của GÓI THI (dán cả khối ```json cũng được)
   anh/         <- 1.jpg, 2.jpg, 3.jpg... đúng thứ tự đã gửi chatbot + clip tải từ Flow (tên gì cũng được)
   giong/       <- 1 file giọng cho cả 5 câu (nghỉ ~0,5 giây giữa các câu) HOẶC 5 file 1.m4a ... 5.m4a
   nhac/        <- (tùy chọn) 1 bài nhạc miễn phí bản quyền
@@ -281,7 +250,7 @@ thi/
 
 | Tầng | Công cụ | Vai trò | Ghi chú tháng 10/2026 |
 |---|---|---|---|
-| **A. Tạo hình (đường chính)** | **Flow + Veo 3.1 Fast** (gói Google AI Pro) | Clip ~22 giây từ ảnh thật: gốc 8 giây + 2 lần Extend, theo phần C của gói CHỐT | ~60–80 credit/video trên 1.000 credit/tháng. Mốc bỏ 4:30. Xem `FLOW-VEO-3.1.md` |
+| **A. Tạo hình (đường chính)** | **Flow + Veo 3.1 Fast** (gói Google AI Pro) | Clip ~22 giây từ ảnh thật: gốc 8 giây + 2 lần Extend, theo phần C của GÓI THI | ~60–80 credit/video trên 1.000 credit/tháng. Mốc bỏ 4:30. Xem `FLOW-VEO-3.1.md` |
 | **A. Hoàn thiện (tự động)** | **`make_video.py`** (Python + ffmpeg, miễn phí, chạy offline) | Ghép giọng, phụ đề, tiêu đề, nhãn, CTA lên clip Flow; không có clip thì dựng từ ảnh (mục 4.0) | 30–60 giây, chạy lại bao nhiêu lần cũng được, không hạn mức |
 | A. Dự phòng thủ công | **CapCut desktop, bản Free** | Dựng tay trên timeline khi không chạy được script | **Chỉ dùng tài nguyên không có biểu tượng Pro**. Xem mục 4.3 và 4.4 |
 | **B. Chỉnh ảnh (tùy chọn)** | **Nano Banana trong Flow** (không tốn credit Veo), ChatGPT Images 2.0 | Đổi nền **trên ảnh thật** khi ảnh BTC quá xấu (Bước 1 của phần C) | ~1 phút. Dùng ảnh đã sửa làm khung đầu cho Flow; lưu thêm vào `anh/` nếu muốn dùng cho bản từ ảnh |
@@ -344,7 +313,7 @@ Tên menu dưới đây theo giao diện tiếng Việt phổ biến. Bản cậ
 
 1. **Nhân bản** dự án mẫu đúng khung đã chốt. Không sửa trực tiếp dự án gốc.
 2. **Thay ảnh:** nhập ảnh thật, ảnh đã sửa bằng Nano Banana trong Flow, hoặc clip Flow, bấm chuột phải vào từng ảnh mẫu, chọn **Thay thế**. Thời lượng và hiệu ứng zoom giữ nguyên.
-3. **Một lần gõ ra cả giọng lẫn phụ đề:** dán lời đọc của từng cảnh (mục B trong gói CHỐT) vào 5 khối chữ phụ đề. Chọn cả 5 khối, vào thẻ **Chuyển văn bản thành giọng nói** ở bảng bên phải, chọn giọng tiếng Việt miễn phí đã thử trước, bấm tạo. CapCut tạo 5 đoạn audio khớp với 5 khối chữ, nên **không cần phụ đề tự động**.
+3. **Một lần gõ ra cả giọng lẫn phụ đề:** dán lời đọc của từng cảnh (mục B trong GÓI THI) vào 5 khối chữ phụ đề. Chọn cả 5 khối, vào thẻ **Chuyển văn bản thành giọng nói** ở bảng bên phải, chọn giọng tiếng Việt miễn phí đã thử trước, bấm tạo. CapCut tạo 5 đoạn audio khớp với 5 khối chữ, nên **không cần phụ đề tự động**.
 4. **Sửa tiêu đề** ≤7 từ mỗi cảnh và chữ CTA ở end card.
 5. **Căn thời lượng:** kéo đầu/cuối mỗi ảnh khớp với audio. Nếu tổng vượt 20 giây thì tăng tốc audio TTS lên 1,1–1,2 lần hoặc bớt chữ. **Nhìn đồng hồ timeline: tổng ≤20 giây.**
 6. **Tự thu giọng (tùy chọn):** nếu đội muốn giọng thật, dùng nút thu âm của CapCut, đọc theo phụ đề và tắt tiếng track TTS.
@@ -367,7 +336,7 @@ Quyết định ở mốc 5:00 và 7:30:
 
 | Bước | Script `make_video.py` | Canvas thiết kế của Claude (cùng loại ấn phẩm Claude Design làm) |
 |---|---|---|
-| Viết nội dung (BẮT ĐẦU + CHỐT) | Dùng chung: khoảng 40 giây trong môi trường thử | Dùng chung |
+| Viết nội dung (GÓI THI) | Dùng chung: khoảng 40 giây trong môi trường thử | Dùng chung |
 | Tạo ấn phẩm | **32 giây**: video 9:16 16,8 giây + poster + 5 slide carousel | **52 giây**: 2 artboard (poster TikTok 9:16, bài đăng Facebook 4:5) kể cả tải 2 ảnh lên |
 | Đổi sang carousel 4:5 | **~1 giây** (đổi 2 khóa JSON, chạy lại) | Phải nhờ AI làm lại bố cục |
 | Có video MP4 + giọng đọc khớp cảnh | **Có** | **Không** (chỉ ấn phẩm tĩnh; xuất MP4 cho hoạt ảnh chưa kiểm chứng) |
@@ -380,10 +349,10 @@ Quyết định ở mốc 5:00 và 7:30:
 
 1. **Video vẫn làm bằng script.** Claude Design không thay được phần video có giọng đọc ≤20 giây.
 2. **Trước ngày thi (nên làm):** dùng Claude Design dựng bộ nhận diện Mini School và 2 template poster (9:16 và 4:5), xuất sang Canva Pro. Lấy 2 mã màu đưa vào `brand_color`/`accent_color` mặc định.
-3. **Trong phòng thi (tùy chọn, chạy song song):** ngay sau CHỐT (2:15), mở tab Claude Design, tải ảnh 1, dán prompt mẫu dưới đây. Trong lúc nó chạy, operator làm tiếp script. Nếu đến 6:00 chưa có poster ưng ý thì bỏ, dùng `poster.png`.
+3. **Trong phòng thi (tùy chọn, chạy song song):** ngay khi có GÓI THI (~1:30), mở tab Claude Design, tải ảnh 1, dán prompt mẫu dưới đây. Trong lúc nó chạy, operator làm tiếp script. Nếu đến 6:00 chưa có poster ưng ý thì bỏ, dùng `poster.png`.
 4. **Bắt buộc dùng Claude Design khi** BTC chỉ yêu cầu ấn phẩm tĩnh (poster, banner) và muốn đánh giá thiết kế. Khi đó script vẫn chạy với `"outputs": ["poster", "carousel"]` làm bản an toàn.
 
-**Prompt mẫu cho Claude Design** (dán sau khi CHỐT; thay phần trong ngoặc bằng phần A/F của gói CHỐT):
+**Prompt mẫu cho Claude Design** (dán sau khi có GÓI THI; thay phần trong ngoặc bằng phần A/F của GÓI THI):
 
 ```
 Thiết kế 1 poster quảng cáo [9:16 1080x1920 | 4:5 1080x1350] tiếng Việt cho [tên sản phẩm], dùng ảnh đính kèm làm ảnh sản phẩm chính, không vẽ lại sản phẩm.
@@ -421,17 +390,17 @@ Chữ quan trọng tránh 120px trên cùng và 380px dưới cùng (vùng giao 
 
 | Phút | Operator (ngồi máy) | Fact-checker | Strategist / Diễn viên | Presenter | Đầu ra |
 |---|---|---|---|---|---|
-| 0:00–0:45 | Chép ảnh BTC vào `thi/anh/` (đặt tên 1.jpg, 2.jpg…), gửi **`BẮT ĐẦU` + ảnh theo đúng thứ tự** cho chatbot | Đọc to nhãn, ghi tay FACT SHEET | Điền thẻ WHO–WHEN–PAIN–WIN (mục 6.1) | Quan sát sản phẩm, ghi ý cho câu mở | Fact sheet |
-| 0:45–1:30 | Đọc kết quả Bước 1 cho cả đội | So fact sheet của chatbot với nhãn thật | So đề xuất persona với thẻ của mình | — | 2 phương án persona |
-| **1:30–2:15** | Gửi **`CHỐT: ...`** | **Cả đội biểu quyết 1 persona, 1 lợi ích, 1 CTA, 1 khung. CHỐT CỨNG 2:15** | | | Gói sản xuất (có JSON) |
-| 2:15–2:30 | **Flow Bước 2** (phần C): Frames to Video, tải ảnh khung đầu, dán prompt gốc → Tạo | So từng câu kịch bản và phụ đề với fact sheet | Nhận [S1]–[S8] của tiểu phẩm (mục 9.2), chép lên thẻ thoại | Nhận bài nói 40 giây | Đoạn gốc đang tạo |
+| 0:00–0:30 | Chép ảnh BTC vào `thi/anh/` (đặt tên 1.jpg, 2.jpg…), gửi Claude **3 thông tin trong 1 tin nhắn**: ảnh theo đúng thứ tự + yêu cầu đầu ra + lưu ý content (chép nguyên văn lời BTC) | Đọc to nhãn, ghi tay FACT SHEET | Ghi nguyên văn yêu cầu và lưu ý của BTC cho Operator | Quan sát sản phẩm | — |
+| 0:30–1:30 | Chờ GÓI THI (~60 giây), đọc to phần BRIEF và khách hàng đã chọn | So fact sheet của Claude với nhãn thật | So khách hàng, lợi ích, CTA với thẻ WHO–WHEN–PAIN–WIN (mục 6.1) | — | GÓI THI |
+| **1:30–2:00** | Cần thì gõ `ĐỔI` hoặc `CHỐT: ...` (1 lần). **CHỐT CỨNG 2:00** | Phủ quyết câu nào không có trên nhãn | Nhận tiểu phẩm đã điền (phần D), chép lên thẻ thoại | Nhận lời mở + lời nối (phần E) | Gói cuối |
+| 2:00–2:30 | **Flow Bước 2** (phần C): Frames to Video, tải ảnh khung đầu, dán prompt gốc → Tạo | So từng câu kịch bản và phụ đề với fact sheet | Tập tiểu phẩm (nói nhỏ) | Tập lời mở + lời nối | Đoạn gốc đang tạo |
 | 2:30–3:00 | Trong lúc chờ: dán phần H vào `thi/video.json`, kéo thả `thi` vào `tao-video.bat` → **bản nháp an toàn từ ảnh** | Soát chữ trong `video.json` (dấu, tên sản phẩm, con số) | Tập tiểu phẩm (nói nhỏ) | Tập bài nói | Bản nháp MP4 |
 | 3:00–4:30 | Flow Bước 3 chọn bản đúng nhãn → **Bước 4 Extend 1**. Người đọc giọng (đề xuất: Người tư vấn) thu **1 file đọc 5 câu**, nghỉ ~0,5 giây giữa các câu, lưu vào `thi/giong/` | Dừng hình soát nhãn đoạn gốc | Tập tiểu phẩm | Tập bài nói | File giọng |
 | **4:30** | **Mốc bỏ Flow:** chưa có đoạn gốc dùng được → `FLOW BỎ`, chạy lại `tao-video.bat` với giọng thật | Timekeeper hô | | | |
 | 4:30–6:15 | **Bước 5 Extend 2** → **Bước 6** tải cả cảnh vào `thi/anh/` → `tao-video.bat` (giọng thật + clip Flow) → video tự mở. **6:15 là mốc chốt**: Extend 2 chưa xong thì tải phần đã có | | | | Video chính |
 | 6:15–7:00 | Lỗi chữ: sửa thẳng trong `video.json` rồi chạy lại (30–60 giây) | **Bước 7 soát clip** (giây 0/7/14/21) + **checklist 60 giây** (mục 11.4) | | | Bản cuối |
 | 7:00–7:30 | Chép `out/` sang USB + Drive, mở sẵn video ở chế độ toàn màn hình | — | | | File nộp |
-| **7:30–10:00** | **Cả đội tập trọn 2 phút 2 lần**: tiểu phẩm → chiếu video → bài nói. Timekeeper bấm giờ | | | | Màn diễn |
+| **7:30–10:00** | **Cả đội tập trọn 2 phút 2 lần** theo mục 9.1: lời mở → chiếu video → lời nối → tiểu phẩm. Timekeeper bấm giờ | | | | Màn diễn |
 
 ### 5.1. Phân vai theo số người
 
@@ -451,11 +420,11 @@ Nguyên tắc: Operator vẫn có thể là diễn viên vì máy đã xong ở 
 
 ---
 
-## 6. Chuẩn hóa đề bài và hai prompt trong phòng thi
+## 6. Chuẩn hóa đề bài và GÓI THI
 
 ### 6.0. Quy tắc chuẩn hóa đề bài (BRIEF): áp cho mọi đồ vật, mọi yêu cầu của BTC
 
-Mục tiêu: dù BTC đưa đồ vật gì và yêu cầu gì, đội luôn chạy **cùng một quy trình**, chỉ thay vài giá trị. Chatbot làm việc này ở đầu lệnh BẮT ĐẦU.
+Mục tiêu: dù BTC đưa đồ vật gì và yêu cầu gì, đội luôn chạy **cùng một quy trình**, chỉ thay vài giá trị. Chatbot làm việc này ở đầu GÓI THI, từ câu trả lời 2 (đầu ra) và 3 (lưu ý content).
 
 **Bước 1. Phân loại đồ vật** (chọn 1, ghi vào BRIEF):
 
@@ -477,7 +446,7 @@ Mục tiêu: dù BTC đưa đồ vật gì và yêu cầu gì, đội luôn ch�
 | Số cảnh | 5 | Lời đọc ≈ 2,8 tiếng/giây: **số tiếng tối đa ≈ max_seconds × 2,8**; mỗi cảnh 3–4 giây |
 | Kênh | TikTok | Theo khách hàng (mục 6.1, câu 5) nếu BTC không chỉ định |
 | Khách hàng | Đội chọn (mục 6.1) | BTC chỉ định → dùng đúng, không đổi |
-| Thông điệp/CTA bắt buộc | Không | Có → đặt nguyên văn vào cảnh CTA và [S8] tiểu phẩm |
+| Thông điệp/CTA bắt buộc | Không | Có → đặt nguyên văn vào cảnh CTA và [CALL TO ACTION] của tiểu phẩm (câu không phải CTA thì vào lời nối của Presenter) |
 | Ngôn ngữ | Tiếng Việt | Tiếng Anh → mọi chữ trên video và lời đọc bằng tiếng Anh; nhãn "#Ad · AI-assisted" |
 | Thông tin bắt buộc (logo, slogan, hotline) | Không | Đưa vào `title` cảnh CTA hoặc `cta` |
 | Điều cấm thêm | Không | Thêm vào bước tự soát (phần G) |
@@ -495,7 +464,7 @@ Mục tiêu: dù BTC đưa đồ vật gì và yêu cầu gì, đội luôn ch�
 | Cảnh nói về nỗi đau, cách làm cũ | `blur`: **không chiếu sản phẩm** khi đang nói về vấn đề, tiêu đề to giữa khung |
 | Con số đọc khác cách viết ("304", "1,2 lít") | `caption` viết số, `say` viết cách đọc ("ba lẻ tư", "một phẩy hai lít") |
 
-**Bước 5. Kiểm tra BRIEF trước khi CHỐT:** đội đọc to bảng BRIEF trong 10 giây. Sai trường nào thì sửa trong lệnh CHỐT (ví dụ `CHỐT: ... ; ratio 4:5`).
+**Bước 5. Kiểm tra BRIEF:** đội đọc to bảng BRIEF trong 10 giây. Sai trường nào thì gõ `SỬA: BRIEF <trường> = <giá trị>` (ví dụ `SỬA: BRIEF ratio = 4:5`).
 
 ### 6.1. Thẻ WHO–WHEN–PAIN–WIN (đội điền tay trong 1 phút)
 
@@ -528,64 +497,58 @@ Chọn **hẹp** thắng chọn **rộng**: "sinh viên ở trọ" mạnh hơn "
 
 **Biến tính năng thành lợi ích:** hỏi "Thì sao?" 2 lần. Ví dụ: "Pin 10.000mAh" → thì sao? → "sạc điện thoại được nhiều lần" (chỉ nói con số nếu tính được từ nhãn) → thì sao? → "cả ngày học không lo sập nguồn".
 
-### 6.2. Prompt BƯỚC 1: `BẮT ĐẦU` (gửi kèm ảnh nhãn mặt trước và mặt sau)
+### 6.2. Luồng trong phòng thi: 3 câu hỏi → 1 GÓI THI
 
-Nếu skill đã được cài, chỉ cần gõ `BẮT ĐẦU` và đính kèm ảnh. Nếu dùng chatbot khác, dán nguyên khối dưới đây:
+1. Người dùng gõ `BẮT ĐẦU` (hoặc bất kỳ) → Claude gửi khối 3 câu hỏi (mục 0.3). Tin đầu đã có ảnh/mô tả thì bỏ qua bước này.
+2. Người dùng trả lời 3 câu trong 1 tin nhắn → Claude trả **GÓI THI** (mục 6.3) trong 1 lượt.
+3. Đội soát; cần thì `ĐỔI` hoặc `CHỐT: ...` (1 lần, trước 2:00) → Claude trả lại **cả GÓI THI** theo lựa chọn mới.
 
-```
-BẮT ĐẦU. Bạn là trợ lý kiểm chứng và chiến lược quảng cáo. Trả lời NGẮN, đúng định dạng, không giải thích.
-Dựa CHỈ vào ảnh nhãn/bao bì đính kèm [và thông tin BTC: <dán nếu có>]:
-
-## BRIEF CHUẨN HÓA (mục 6.0 của skill): loại đồ vật A–E · đầu ra · tỉ lệ · độ dài · số cảnh · kênh · khách hàng/CTA/thông tin bắt buộc của BTC · ngôn ngữ · ngành nhạy cảm
-[Yêu cầu BTC: <dán nguyên văn nếu có, không có thì ghi "không">]
-
-## ẢNH (Ảnh 1, Ảnh 2… theo đúng thứ tự gửi, mỗi ảnh 1 dòng: chụp gì, có thấy rõ sản phẩm không)
-
-## FACT SHEET (nguyên văn, đánh số F1, F2…)
-- Tên sản phẩm, thương hiệu, nhà sản xuất/xuất xứ
-- Dung tích/khối lượng, thành phần/thông số chính
-- Công dụng / hướng dẫn sử dụng in trên nhãn
-- Chứng nhận, cảnh báo, giá (chỉ khi có in)
-- Ngành hàng nhạy cảm? (thực phẩm bảo vệ sức khỏe / mỹ phẩm / thực phẩm / khác)
-Quy tắc: không suy đoán; chữ không đọc rõ ghi [không rõ]; giữ đúng dấu tiếng Việt.
-
-## 2 PHƯƠNG ÁN KHÁCH HÀNG
-Mỗi phương án 1 dòng: "[Tên giả], [tuổi/nghề], khi [tình huống], muốn [động lực], để [kết quả]".
-Kèm: nỗi đau cụ thể · cách làm cũ của họ khi chưa có sản phẩm và hậu quả · 1 lợi ích chính theo mẫu "[thông số Fx], nghĩa là bạn [lợi ích]" · khung đề xuất (PAS/BAB/3 lý do) · 1 CTA đề xuất · kênh đăng.
-
-## KHUYẾN NGHỊ
-1 dòng: chọn phương án nào và vì sao.
-```
-
-### 6.3. Prompt BƯỚC 2: `CHỐT` (gói sản xuất)
+**Dùng chatbot khác chưa nạp skill** (ví dụ ChatGPT khi Claude hết lượt): dán khối dưới đây kèm ảnh, rồi dán tiếp mục 6.3, mục 9.2 và file `FLOW-VEO-3.1.md`:
 
 ```
-CHỐT: khách hàng = <phương án 1/2 hoặc tự ghi>; lợi ích chính = <…>; CTA = <…>; khung = <PAS/BAB/3 lý do>.
-Chỉ dùng FACT SHEET ở trên. Trả lời NGẮN, đúng 8 phần sau, không giải thích. Phần C và H theo file FLOW-VEO-3.1.md:
+Bạn là trợ lý quảng cáo của đội Mini School (thi PTIT YES Vòng 2). Làm đúng GÓI THI theo hướng dẫn tôi dán bên dưới.
+1. Vật dụng BTC đưa: <ảnh đính kèm / mô tả>
+2. Yêu cầu đầu ra: <nguyên văn hoặc "không">
+3. Lưu ý content: <nguyên văn hoặc "không">
+Chỉ dùng thông tin trên ảnh nhãn và lời BTC. Trả lời NGẮN, đúng thứ tự, không giải thích, không hỏi lại.
+```
 
-A. KỊCH BẢN VIDEO 9:16, TỔNG 18–20 GIÂY (không vượt 20s)
-Bảng: Giây | Hình (ảnh thật nào / cảnh nào) | Lời đọc | Chữ trên màn hình (≤7 từ).
-Theo khung đã chốt (mục 7 của skill). Giây 0–3 phải có sản phẩm thật + gọi tên khách hàng hoặc nỗi đau.
-Giọng tự nhiên kiểu review thật (UGC), nói thẳng với người xem. Cảnh cuối có CTA nói + chữ và dòng "#QuảngCáo · Có sử dụng AI".
+### 6.3. GÓI THI: định dạng bắt buộc (1 lượt trả lời)
 
-B. LỜI ĐỌC TTS: chia đúng 5 đoạn đánh số theo 5 cảnh (để dán vào 5 khối chữ phụ đề trong CapCut), TỔNG ≤55 tiếng (âm tiết), có dấu câu để ngắt nghỉ.
+```
+GÓI THI. Chỉ dùng ảnh nhãn và lời BTC. Trả lời NGẮN, đúng thứ tự các phần dưới, không giải thích, không hỏi lại. Phần C và H theo file FLOW-VEO-3.1.md, phần D theo mục 9.2.
 
-C. GÓI FLOW (FLOW-VEO-3.1.md mục 3): C0 dòng tóm tắt, C1 kế hoạch 3 đoạn, C2 hướng dẫn bấm Flow Bước 0–7 kèm prompt tiếng Anh dán sẵn (Bước 1 sửa ảnh ghi "BỎ QUA" nếu ảnh ổn; Bước 2 đoạn gốc 8s từ ảnh thật; Bước 4, 5 Extend 1, 2). Cùng 1 câu bối cảnh + ánh sáng ở cả 3 prompt. Lệnh CHỐT ẢNH hoặc BRIEF không có video: ghi "Không dùng Flow".
+0. BRIEF CHUẨN HÓA (mục 6.0): loại đồ vật A–E · đầu ra · tỉ lệ · độ dài · số cảnh · kênh · khách hàng/CTA/câu bắt buộc · điều cấm thêm · ngôn ngữ · ngành nhạy cảm. Dòng cuối: "Yêu cầu BTC: <nguyên văn câu 2> | Lưu ý: <nguyên văn câu 3>".
+   ẢNH: Ảnh 1, Ảnh 2… theo thứ tự gửi, mỗi ảnh 1 dòng (chụp gì, thấy rõ sản phẩm/nhãn không).
 
-D. TIỂU PHẨM MINI SCHOOL (kịch bản cố định ở mục 9.2): chỉ điền các chỗ trống [S1]–[S8], mỗi chỗ ≤12 tiếng, nói được thành lời tự nhiên. [S8] phải trùng nguyên văn CTA của video. Ghi đạo cụ cần có (ưu tiên chính sản phẩm thật và vật dụng của "cách làm cũ").
+1. FACT SHEET (nguyên văn, đánh số F1, F2…): tên, thương hiệu, nhà sản xuất/xuất xứ · dung tích/khối lượng, thông số · công dụng/hướng dẫn in trên nhãn · chứng nhận, cảnh báo, giá (chỉ khi có in) · ngành nhạy cảm? Lời BTC nói thêm ghi "(BTC nói)". Không suy đoán; chữ không đọc rõ ghi [không rõ].
 
-E. BÀI NÓI 40 GIÂY CỦA PRESENTER (theo mục 9.1, phần 1:20–2:00): điền sẵn câu.
+2. KHÁCH HÀNG ĐÃ CHỌN (BTC chỉ định thì dùng đúng):
+   "[Tên giả], [tuổi/nghề], khi [tình huống], muốn [động lực], để [kết quả]" · nỗi đau cụ thể · cách làm cũ và hậu quả · lợi ích chính "[thông số Fx], nghĩa là bạn [lợi ích]" · khung (PAS/BAB/3 lý do) · CTA · kênh · 1 dòng lý do chọn.
+   DỰ PHÒNG (1 dòng, đội gõ ĐỔI để dùng): khách hàng khác + lợi ích + CTA.
 
-F. BẢNG ĐỐI CHIẾU: mọi tuyên bố trong A, B, D → dòng Fx tương ứng. Tuyên bố nào không có Fx thì XÓA khỏi A, B, D.
+A. KỊCH BẢN VIDEO theo BRIEF (mặc định 9:16, 18–20 giây, không vượt max_seconds)
+Bảng: Giây | Hình (đoạn Flow nào / ảnh nào) | Lời đọc | Chữ trên màn hình (≤7 từ).
+Theo khung (mục 7). Giây 0–3 phải có sản phẩm thật + gọi tên khách hàng hoặc nỗi đau. Giọng tự nhiên kiểu review thật (UGC). Cảnh cuối có CTA nói + chữ và dòng "#QuảngCáo · Có sử dụng AI".
 
-G. TỰ SOÁT: có/không dùng từ cấm (nhất, số 1, duy nhất, tốt nhất, 100%, chữa, trị, khỏi, No.1, best); có/không so sánh với thương hiệu khác; có/không cần dòng khuyến cáo bắt buộc (thực phẩm bảo vệ sức khỏe).
+B. LỜI ĐỌC: chia đúng theo số cảnh (mặc định 5 đoạn), TỔNG ≤ max_seconds × 2,8 tiếng (20 giây → ≤55 tiếng), có dấu câu để ngắt nghỉ.
+
+C. GÓI FLOW (FLOW-VEO-3.1.md mục 3): C0 dòng tóm tắt, C1 kế hoạch 3 đoạn, C2 hướng dẫn bấm Flow Bước 0–7 kèm prompt tiếng Anh dán sẵn (Bước 1 sửa ảnh ghi "BỎ QUA" nếu ảnh ổn; Bước 2 đoạn gốc 8s từ ảnh thật; Bước 4, 5 Extend 1, 2). Cùng 1 câu bối cảnh + ánh sáng ở cả 3 prompt. CHỐT ẢNH hoặc BRIEF không có video: ghi "Không dùng Flow".
+
+D. TIỂU PHẨM MINI SCHOOL (mục 9.2): trước tiên bảng 13 chỗ trống (Mã | Điền | Lấy từ Fx/khách hàng/BTC), rồi KỊCH BẢN DIỄN: từng câu thoại theo vai (Chủ nhà, Bạn khách, Người tư vấn, Presenter, Cả đội), giữ NGUYÊN VĂN mọi chữ của kịch bản gốc, chỉ thay chỗ trống; chỉ dẫn sân khấu in nghiêng trong ngoặc. Cuối: dòng ĐẠO CỤ (sản phẩm thật + đồ vật của cách làm cũ) và dòng "Ước tính: ~… giây".
+
+E. LỜI PRESENTER (mục 9.1): lời mở 5 giây + lời nối 10 giây, điền sẵn câu.
+
+F. BẢNG ĐỐI CHIẾU: mọi tuyên bố trong A, B, D, E → dòng Fx tương ứng. Tuyên bố nào không có Fx thì sửa hoặc XÓA.
+
+G. TỰ SOÁT: có/không dùng từ cấm (nhất, số 1, duy nhất, tốt nhất, 100%, chữa, trị, khỏi, No.1, best) và điều cấm thêm của BTC; có/không so sánh với thương hiệu khác; có/không cần dòng khuyến cáo bắt buộc (thực phẩm bảo vệ sức khỏe); câu bắt buộc của BTC đã có đủ chưa.
 
 H. VIDEO.JSON cho script hoàn thiện tự động: 1 khối ```json duy nhất, đúng khóa sau, không thêm khóa khác. Các giá trị ratio, max_seconds, outputs, số cảnh lấy từ BRIEF. Có dùng Flow thì giữ khóa "background"; CHỐT ẢNH / FLOW BỎ thì xóa khóa đó:
 {"brand_color": "#RRGGBB lấy từ màu chủ đạo của bao bì", "accent_color": "#RRGGBB màu tương phản cho tiêu đề và nút CTA",
  "label": "#QuảngCáo · Có sử dụng AI", "ratio": "9:16", "max_seconds": 20, "outputs": ["video", "poster"],
  "product_name": "tên sản phẩm (dùng khi không có ảnh)",
  "background": {"video": "veo.mp4", "fit": "speed", "audio": "mix", "audio_volume": 0.25},
- "scenes": [ đúng 5 cảnh theo kịch bản A:
+ "scenes": [ đúng số cảnh theo kịch bản A:
    {"image": <số thứ tự ảnh đã gửi, 1 = ảnh đầu tiên; cảnh 1 phải là ảnh thấy rõ sản phẩm>,
     "fit": "card" (mặc định) | "cover" (ảnh bối cảnh đẹp) | "blur" (cảnh nói về nỗi đau/cách làm cũ: không chiếu sản phẩm; với clip Flow thì làm mờ clip),
     "title": "chữ trên màn hình ≤7 từ",
@@ -593,14 +556,16 @@ H. VIDEO.JSON cho script hoàn thiện tự động: 1 khối ```json duy nhất
     "say": "(chỉ khi cách đọc khác cách viết, vd số) câu đọc nguyên văn"},
    ...,
    {"type": "cta", "image": <ảnh sản phẩm rõ nhất>, "title": "lợi ích chính ≤5 từ", "cta": "CTA ≤6 từ", "caption": "lời đọc CTA"} ]}
+"fit": "speed" trong "background" nghĩa là tự tăng tốc clip cho vừa max_seconds (giữ nguyên, không đổi).
 ```
 
 ### 6.4. Lệnh phụ
 
+- `ĐỔI`: dùng khách hàng DỰ PHÒNG, trả lại cả GÓI THI. `CHỐT: khách hàng = …; lợi ích chính = …; CTA = …; khung = …`: trả lại cả GÓI THI theo lựa chọn của đội (dùng tối đa 1 lần, trước 2:00).
 - `SỬA: <vấn đề>`: Claude chỉ sửa đúng phần được nêu, giữ nguyên các phần khác, trả về phần đã sửa.
 - `CỨU: rút 15s`: rút kịch bản về biến thể 15 giây (mục 7.4).
 - `CỨU: poster`: trả lại JSON với `"outputs": ["poster", "carousel"]` (script ra poster trong 1–2 giây), kèm nội dung poster cho Claude Design/Canva (mục 4.6, 8.3).
-- `FLOW`: chỉ trả lại GÓI FLOW (phần C). `FLOW SỬA: <đoạn lỗi>`: prompt mới cho đúng đoạn đó. `FLOW BỎ`: trả lại phần H không có `background`. `CHỐT ẢNH: ...`: gói CHỐT không dùng Flow. Chi tiết ở `FLOW-VEO-3.1.md` (lệnh cũ `CHỐT VEO`, `VEO…` hiểu như trên).
+- `FLOW`: chỉ trả lại GÓI FLOW (phần C). `FLOW SỬA: <đoạn lỗi>`: prompt mới cho đúng đoạn đó. `FLOW BỎ`: trả lại phần H không có `background`. `CHỐT ẢNH`: GÓI THI không dùng Flow. Chi tiết ở `FLOW-VEO-3.1.md` (lệnh cũ `CHỐT VEO`, `VEO…` hiểu như trên).
 - `SỬA: BRIEF <trường> = <giá trị>` (vd `SỬA: BRIEF ratio = 4:5`): cập nhật BRIEF và trả lại cả khối JSON.
 - `CỨU: hết mạng`: Claude không dùng được, chuyển sang kịch bản điền tay ở mục 7 và kho CTA ở mục 7.6.
 
@@ -761,84 +726,89 @@ Template điền vào chỗ trống:
 
 ### 9.1. Dòng thời gian 2:00
 
+Kịch bản tiểu phẩm của đội được giữ **nguyên văn** (mục 9.2), dài khoảng 75–85 giây khi diễn nhanh. Vì vậy video chiếu **trước**, tiểu phẩm diễn liền một mạch và kết bằng slogan:
+
 | Thời gian | Phần | Ai | Nội dung |
 |---|---|---|---|
-| 0:00–0:30 | **Tiểu phẩm, phần 1: Nỗi đau** | Chủ nhà, Bạn khách, Người tư vấn | Theo kịch bản mục 9.2. Kết bằng câu "Xem 20 giây này là hiểu" và chỉ tay lên màn chiếu |
-| 0:30–0:50 | **Chiếu video (≤20 giây)** | Operator bấm phát | 3 diễn viên đứng yên quay về màn chiếu. **Không ai nói đè** |
-| 0:50–1:20 | **Tiểu phẩm, phần 2: Thử, lời khuyên thật, CTA, câu kết Mini School** | 3 diễn viên, rồi cả đội | Theo kịch bản mục 9.2. Kết bằng cả đội đồng thanh slogan |
-| 1:20–1:30 | **Khách hàng + insight** | Presenter | "Chủ nhà là khách hàng của [SP]: [WHO], khi [WHEN], muốn [WIN]. Bạn khách là người đang lướt TikTok, còn nghi ngờ, chính là người video nhắm tới." |
-| 1:30–1:42 | **Vì sao quảng cáo hiệu quả** | Presenter | "Video đưa sản phẩm thật ra trong 3 giây đầu theo khuyến nghị của TikTok. Chỉ 1 lợi ích: [X], lấy từ thông số [Y] in trên nhãn. CTA [Z] vừa nói vừa hiện chữ, chỉ cần 1 thao tác." |
-| 1:42–1:55 | **AI và kiểm chứng** | Presenter (giơ fact sheet) | "AI đọc nhãn, viết nháp, đổi nền ảnh. Con người chọn insight và đối chiếu từng câu với nhãn. Như ECOllect cân dầu thật thay vì ước lượng, Mini School viết quảng cáo bằng thông tin thật. Video có nhãn #QuảngCáo và 'Có sử dụng AI'." |
+| 0:00–0:03 | **Lời mở** | Presenter | "Mời ban giám khảo xem quảng cáo [TÊN SẢN PHẨM] của Mini School." |
+| 0:03–0:23 | **Chiếu video (≤20 giây)** | Operator bấm phát | Cả đội đứng sẵn vị trí tiểu phẩm, quay về màn chiếu. **Không ai nói đè** |
+| 0:23–0:33 | **Lời nối: AI và kiểm chứng** | Presenter (giơ fact sheet) | "AI đọc nhãn, viết kịch bản và tạo chuyển động từ ảnh thật; con người chọn khách hàng và đối chiếu từng câu với nhãn. Video có nhãn #QuảngCáo, có sử dụng AI. Còn đây là câu chuyện của khách hàng ấy." |
+| 0:33–1:55 | **Tiểu phẩm Mini School** (nguyên văn, đã điền) | Chủ nhà, Bạn khách, Người tư vấn, rồi cả đội | Mục 9.2. Kết bằng cả đội đồng thanh slogan |
 | 1:55–2:00 | **Cảm ơn** | Cả đội cúi chào | "Xin cảm ơn ban giám khảo." |
 
-Kênh đăng và cách đo hiệu quả để dành cho phần Q&A (mục 9.3). Nếu bị cắt giờ, rút phần "Vì sao quảng cáo hiệu quả" trước. **Không bao giờ bỏ phần "AI và kiểm chứng"**, vì phần này ăn điểm tiêu chí 4.
+- Tiểu phẩm đã tự nói đủ 4 tiêu chí: khách hàng ([PHÂN KHÚC KHÁCH HÀNG], [TÌNH HUỐNG CỤ THỂ]), lợi ích ([LỢI ÍCH CỤ THỂ 1] = lợi ích chính của video), CTA ([CALL TO ACTION] = CTA của video), thông tin chính xác (lời nối + bảng đối chiếu). Kênh đăng và cách đo hiệu quả để dành cho Q&A (mục 9.3).
+- **Quá giờ khi tập:** nói nhanh hơn ở phần thoại đầu trước; vẫn quá thì rút lời nối còn 1 câu "AI viết nháp, con người kiểm chứng từng câu với nhãn". **Không bao giờ bỏ hẳn phần kiểm chứng**, vì phần này ăn điểm tiêu chí 4. Chỉ đội (không phải Claude) được quyết định cắt câu thoại.
+- **BTC cho thời gian khác 2 phút:** giữ thứ tự, kéo dài/rút lời nối của Presenter.
 
-### 9.2. Tiểu phẩm chính thức của Mini School (rút gọn từ kịch bản gốc của đội)
+### 9.2. Tiểu phẩm chính thức của Mini School (nguyên văn, Claude điền chỗ trống)
 
-Kịch bản gốc của đội đã có đủ cấu trúc tốt: nỗi đau → cách làm cũ → nghi ngờ → trải nghiệm thử → lời khuyên trung thực "không dành cho tất cả" → CTA → câu kết nhận diện thương hiệu đội. Bản dưới đây giữ nguyên mạch đó, chỉ sửa 5 điểm để vừa 2 phút và đúng 4 tiêu chí:
+**Kịch bản gốc của đội (giữ nguyên từng chữ, Claude chỉ thay 13 chỗ trống):**
 
-| Vấn đề ở bản gốc | Sửa thành |
+> Một người bạn đến chơi nhà, vừa bước vào đã nhìn thấy chủ nhà đang loay hoay sử dụng [TÊN SẢN PHẨM]. Bạn khách tò mò hỏi: "Ơ, nhà ông dùng cái này à? Có thật sự cần thiết không?" Chủ nhà đáp: "Tôi cũng nghĩ là không cần, nhưng từ lúc gặp [PAIN POINT CỤ THỂ] mới thấy có những thứ tưởng không quan trọng lại ảnh hưởng đến việc sử dụng hàng ngày." Người bạn cười: "Thế trước đây ông xử lý kiểu gì?" Chủ nhà chỉ vào cách làm cũ và nói: "Thì tôi vẫn [CÁCH LÀM CŨ], nhưng vừa mất thời gian, vừa [BẤT TIỆN/HẬU QUẢ]." Đúng lúc đó, một thành viên khác trong nhóm bước vào, nhìn sản phẩm rồi hỏi: "Thế ông đã dùng đúng cách chưa?" Chủ nhà: "Dùng thì dùng rồi, nhưng tôi chọn vì thấy nó tiện thôi." Người này lập tức cầm [TÊN SẢN PHẨM] lên và nói: "Nếu chỉ biết nó tiện thì chưa đủ. Cái đáng nói là nó được thiết kế để giải quyết đúng [PAIN POINT]." Sau đó nhân vật trực tiếp thao tác với sản phẩm và vừa làm vừa giải thích: "Đây là [TÍNH NĂNG/CƠ CHẾ CHÍNH]. Nó giúp [LỢI ÍCH CỤ THỂ 1], đồng thời [LỢI ÍCH CỤ THỂ 2]. Vì vậy, với những người [PHÂN KHÚC KHÁCH HÀNG], đây mới là điểm đáng cân nhắc." Người bạn lúc đầu còn nghi ngờ, trực tiếp thử sản phẩm và bất ngờ: "Ơ, thế này thì khác hẳn cách tôi đang làm." Chủ nhà cười: "Tôi cũng từng nghĩ mua về cho có, đến lúc dùng đúng nhu cầu mới thấy nó đáng tiền." Nhân vật tư vấn tiếp lời, hướng thẳng vào camera: "Nhưng [TÊN SẢN PHẨM] không phải dành cho tất cả mọi người. Nếu bạn không gặp [PAIN POINT], bạn có thể chưa cần đến nó. Còn nếu bạn đang [TÌNH HUỐNG CỤ THỂ] và muốn [NHU CẦU/KẾT QUẢ], thì đây là sản phẩm bạn nên tìm hiểu." Người bạn lập tức hỏi: "Thế mua ở đâu?" Nhân vật chỉ vào sản phẩm: "[CALL TO ACTION – liên hệ/đăng ký trải nghiệm/tìm hiểu sản phẩm]." Chủ nhà nhìn cả nhóm rồi hỏi: "Khoan, sao tự nhiên mọi người vào nhà tôi rồi tư vấn như chuyên gia thế?" Cả nhóm nhìn nhau vài giây, rồi một người quay thẳng về camera: "Vì chúng tôi là Mini School!" Cả nhóm đồng thanh: "Mini School – [SLOGAN]."
+
+**Vai cố định** (mục 1.4): **Chủ nhà** = Doãn Thanh Phương · **Bạn khách** (người bạn) = Thái Thùy Trang · **Người tư vấn** (thành viên khác bước vào) = Trần Mai Trang · **Người quay về camera nói "Vì chúng tôi là Mini School!"** = Phạm Tài Thu · Phạm Gia Khánh (Operator) bước lên ở câu đồng thanh. "Quay về camera" trên sân khấu nghĩa là **nhìn thẳng xuống giám khảo**.
+
+**Luật điền 13 chỗ trống** (Claude bắt buộc theo; mỗi chỗ phải **đọc trơn trong đúng câu của nó**):
+
+| Mã | Câu chứa nó | Điền gì | Lấy từ | Giới hạn |
+|---|---|---|---|---|
+| [TÊN SẢN PHẨM] | "…loay hoay sử dụng ___", "cầm ___ lên", "Nhưng ___ không phải dành cho tất cả" | Tên gọi ngắn khi nói: loại sản phẩm + tên/thương hiệu nếu đọc được ("bình lọc dầu OILCARE"). Không có tên → loại sản phẩm + "này" | F1 | ≤6 tiếng |
+| [PAIN POINT CỤ THỂ] | "từ lúc gặp ___ mới thấy…" | Một cảnh đời thường **có thời điểm hoặc địa điểm** của khách hàng đã chọn ("cảnh dầu thừa sau ca chiên trưa không có chỗ để") | Khách hàng: nỗi đau | ≤12 tiếng |
+| [CÁCH LÀM CŨ] | "Thì tôi vẫn ___" | Động từ + đồ vật **có thể làm đạo cụ** trên sân khấu ("đổ dầu thừa ra chậu hở") | Khách hàng: cách làm cũ | ≤8 tiếng |
+| [BẤT TIỆN/HẬU QUẢ] | "vừa mất thời gian, vừa ___" | Hậu quả thật, nhìn thấy được. Không dọa sức khỏe, không chê thương hiệu khác | Khách hàng: hậu quả | ≤8 tiếng |
+| [PAIN POINT] | "giải quyết đúng ___", "Nếu bạn không gặp ___" | Bản rút gọn của [PAIN POINT CỤ THỂ], đọc được sau cả "đúng" và "không gặp" ("chuyện cất dầu thừa") | Như trên | ≤6 tiếng |
+| [TÍNH NĂNG/CƠ CHẾ CHÍNH] | "Đây là ___." | Thông số/tính năng **in trên nhãn**, giữ nguyên ý, viết theo cách đọc ("lưới lọc inox ba lẻ tư hai lớp"). Đồ vật không nhãn (loại B): điều nhìn thấy được | Fx | ≤12 tiếng |
+| [LỢI ÍCH CỤ THỂ 1] | "Nó giúp ___" | **Lợi ích chính của video**, cùng ý với tiêu đề cảnh CTA | Fx (cột F) | ≤8 tiếng |
+| [LỢI ÍCH CỤ THỂ 2] | "đồng thời ___." | Lợi ích từ **một Fx khác**. Nhãn chỉ có 1 thông số → lợi ích hiển nhiên nhìn thấy được trên sản phẩm. Không bịa | Fx khác | ≤8 tiếng |
+| [PHÂN KHÚC KHÁCH HÀNG] | "với những người ___" | Khách hàng đã chọn (BTC chỉ định thì dùng nguyên văn), bắt đầu bằng danh từ/động từ chỉ người ("chiên rán mỗi ngày") | Khách hàng | ≤8 tiếng |
+| [TÌNH HUỐNG CỤ THỂ] | "Còn nếu bạn đang ___" | Thời điểm/tình huống của khách hàng (WHEN), khác chữ với [PHÂN KHÚC] | Khách hàng: khi… | ≤8 tiếng |
+| [NHU CẦU/KẾT QUẢ] | "và muốn ___" | Kết quả khách hàng muốn (WIN), trùng ý [LỢI ÍCH CỤ THỂ 1] | Khách hàng: để… | ≤8 tiếng |
+| [CALL TO ACTION] | "[CALL TO ACTION]." | **Nguyên văn lời đọc CTA của video** (cảnh cuối phần B). BTC có CTA bắt buộc thì dùng nguyên văn của BTC | Phần B, câu 3 | ≤14 tiếng |
+| [SLOGAN] | "Mini School – ___." | **Cố định:** "Hiểu đúng nhu cầu, nói đúng sự thật" | Mục 1.4 | Không đổi |
+
+**Luật "đúng thực tế dự án"** (đội Mini School, dự án ECOllect, mục 1.4):
+
+- Khách hàng và kênh CTA theo kinh nghiệm ECOllect: khách trung niên, chủ quán, người nội trợ → CTA "Nhắn Zalo '[TỪ KHÓA]'"; sinh viên, Gen Z → "Bình luận '[TỪ KHÓA]'" trên TikTok.
+- Đồ vật gắn với bếp, dầu ăn, thu gom, phân loại (loại D) → ưu tiên khách hàng là **chủ quán ăn nhỏ/người nội trợ**, tình huống dùng gắn với việc gom dầu đã qua sử dụng gọn gàng (đúng bối cảnh ECOllect). Vẫn chỉ quảng cáo **đồ vật BTC đưa**, không nhắc tên ECOllect trong tiểu phẩm.
+- "Mini School" và slogan giữ nguyên. Câu bắt buộc của BTC không phải CTA thì đưa vào lời nối của Presenter (mục 9.1), không chèn thêm câu vào kịch bản.
+- Xưng hô "ông/tôi" và bối cảnh "nhà" giữ như kịch bản gốc; chỉ đội được đổi khi tập.
+
+**Luật nội dung:**
+
+- Mọi chỗ trống phải truy được về Fx hoặc phần khách hàng đã chọn; ghi nguồn vào cột "Lấy từ" của bảng ở phần D và vào bảng đối chiếu phần F.
+- Câu "nó được thiết kế để giải quyết đúng [PAIN POINT]" chỉ đúng khi [TÍNH NĂNG/CƠ CHẾ CHÍNH] trực tiếp xử lý [PAIN POINT]: chọn [PAIN POINT] theo tính năng, không chọn nỗi đau mà nhãn không chứng minh được.
+- Câu "mới thấy nó đáng tiền" giữ nguyên, **không thêm giá** nếu BTC không cho giá.
+- Không bịa công dụng, giá, lời khen của "khách hàng thật". Không đóng giả người nổi tiếng hay bác sĩ.
+- Đạo cụ: chính sản phẩm thật (cho "loay hoay sử dụng", "cầm lên", "thao tác", "thử"), đồ vật của [CÁCH LÀM CŨ], điện thoại (nếu CTA là nhắn tin/bình luận).
+- **Video lỗi:** bỏ chiếu video, Presenter nói lời nối, tiểu phẩm diễn như cũ (câu thoại của Người tư vấn đã nói đủ tính năng và lợi ích).
+
+**Ví dụ đã điền** (sản phẩm giả lập OILCARE trong `scripts/mau-thi/`; khách hàng: chủ quán cơm nhỏ, CTA Zalo):
+
+| Mã | Điền |
 |---|---|
-| Đọc trọn bản gốc mất khoảng 90–110 giây (ước lượng theo số chữ và thao tác), cộng video 20 giây là hết 2 phút, không còn chỗ giải thích 4 tiêu chí | Cắt còn khoảng 55–60 giây, chia 2 phần bọc quanh video |
-| Người tư vấn giải thích tính năng dài, **trùng với nội dung video** | Video lo phần tính năng và bằng chứng; người tư vấn chỉ nói 1 câu nối và thao tác thật |
-| Có 2 lợi ích ("[LỢI ÍCH 1], đồng thời [LỢI ÍCH 2]") | **1 lợi ích chính** (luật 1-1-1-1-0); thông tin thứ hai, nếu có, là bằng chứng in trên nhãn |
-| CTA chung chung ("liên hệ/đăng ký/tìm hiểu") | CTA cụ thể, ít ma sát, **trùng nguyên văn với CTA của video** |
-| "Nó được thiết kế để giải quyết đúng [PAIN]" là tuyên bố về ý đồ thiết kế, khó chứng minh | "Có [tính năng in trên nhãn] nên [lợi ích]" |
+| [TÊN SẢN PHẨM] | bình lọc dầu OILCARE |
+| [PAIN POINT CỤ THỂ] | cảnh dầu thừa sau ca chiên trưa không có chỗ để |
+| [CÁCH LÀM CŨ] | đổ dầu thừa ra chậu hở |
+| [BẤT TIỆN/HẬU QUẢ] | dễ đổ, lại bám bụi |
+| [PAIN POINT] | chuyện cất dầu thừa |
+| [TÍNH NĂNG/CƠ CHẾ CHÍNH] | lưới lọc inox ba lẻ tư hai lớp, có nắp đậy kín |
+| [LỢI ÍCH CỤ THỂ 1] | giữ cặn lại khi rót dầu |
+| [LỢI ÍCH CỤ THỂ 2] | cất dầu gọn trong bình một phẩy hai lít |
+| [PHÂN KHÚC KHÁCH HÀNG] | chiên rán mỗi ngày ở quán nhỏ |
+| [TÌNH HUỐNG CỤ THỂ] | dọn bếp sau mỗi ca chiên |
+| [NHU CẦU/KẾT QUẢ] | dầu thừa được cất gọn, kín |
+| [CALL TO ACTION] | Nhắn Zalo chữ LỌC để được tư vấn ngay! |
+| [SLOGAN] | Hiểu đúng nhu cầu, nói đúng sự thật |
 
-**Chỗ trống điền trong phòng thi** (Claude điền ở phần D của gói CHỐT; mỗi chỗ ≤12 tiếng):
+Đoạn diễn mẫu (cách trình bày ở phần D):
 
-| Mã | Nội dung | Lấy từ |
-|---|---|---|
-| [S1] | Tên gọi ngắn của sản phẩm khi nói | Fact sheet F1 |
-| [S2] | Nỗi đau cụ thể | PAIN |
-| [S3] | Cách làm cũ | Bước 1 |
-| [S4] | Bất tiện/hậu quả của cách cũ | Bước 1 |
-| [S5] | Tính năng chính **in trên nhãn** | Fx |
-| [S6] | Lợi ích chính | WIN |
-| [S7] | Khách hàng + tình huống | WHO + WHEN |
-| [S8] | CTA, nguyên văn như video | CTA |
-
-**Phần 1 (0:00–0:30).** Chủ nhà đang mày mò sản phẩm thật, đạo cụ "cách làm cũ" để cạnh bên. Bạn khách bước vào.
-
-> **Bạn khách:** Ơ, nhà ông dùng [S1] à? Có cần thật không?
-> **Chủ nhà:** Tưởng không cần, đến lúc [S2] mới thấy cần.
-> **Bạn khách:** Thế trước giờ ông làm kiểu gì?
-> **Chủ nhà** *(chỉ vào đạo cụ cũ)*: Thì [S3], vừa mất thời gian vừa [S4].
-> **Người tư vấn** *(bước vào, nhìn sản phẩm)*: Thế ông dùng đúng cách chưa?
-> **Chủ nhà:** Dùng rồi, thấy tiện thì mua thôi.
-> **Người tư vấn** *(cầm sản phẩm lên)*: Tiện thôi thì chưa đủ. Xem 20 giây này là hiểu! *(chỉ tay lên màn chiếu)*
-
-**Video ≤20 giây.** Ba diễn viên quay về màn chiếu, đứng yên.
-
-**Phần 2 (0:50–1:20).**
-
-> **Người tư vấn** *(thao tác thật với sản phẩm)*: Đấy, có [S5] nên [S6].
-> **Bạn khách** *(cầm thử)*: Ơ, thế này thì khác hẳn cách tôi đang làm!
-> **Người tư vấn** *(quay xuống khán giả)*: Nhưng [S1] không dành cho tất cả. Nếu bạn là [S7], thì nên thử.
-> **Bạn khách:** Thế mua ở đâu?
-> **Người tư vấn** *(chỉ end card trên màn chiếu)*: [S8]!
-> **Chủ nhà:** Khoan, sao mọi người vào nhà tôi tư vấn như chuyên gia thế?
-> *(Cả nhóm nhìn nhau 2 giây. Operator và Presenter bước lên)*
-> **Một người** *(quay xuống khán giả)*: Vì chúng tôi là Mini School!
-> **Cả đội 5 người:** Mini School – [SLOGAN]!
-
-Câu "Tôi cũng từng nghĩ mua về cho có, đến lúc dùng đúng nhu cầu mới thấy đáng" trong bản gốc là **câu thêm**: chỉ giữ nếu khi tập cả 2 phần vẫn dưới 55 giây.
-
-**Slogan chốt trước ngày thi, không đổi trong phòng thi.** Ba phương án hợp với chủ đề "dùng đúng nhu cầu" của tiểu phẩm và tinh thần "bằng chứng thật" của ECOllect:
-
-1. **"Mini School – Hiểu đúng nhu cầu, nói đúng sự thật."** (đề xuất: nhắc đúng tiêu chí khách hàng mục tiêu và thông tin chính xác)
-2. "Mini School – Dùng đúng, mới thấy đáng."
-3. "Mini School – Nhỏ mà hiểu, thật mà thuyết phục."
-
-**Luật tiểu phẩm:**
-
-- Lời thoại cũng phải đúng fact sheet. **Không bịa** công dụng, giá hay lời khen của "khách hàng thật". Không nói "đáng tiền" kèm con số giá nếu BTC không cho giá.
-- Không đóng giả người nổi tiếng hay bác sĩ, nhất là khi quảng cáo thực phẩm hoặc mỹ phẩm.
-- Cách xưng hô ("ông", "bà", "cậu", "bạn") đổi cho hợp với người diễn và persona. Bối cảnh "nhà" có thể đổi thành "phòng trọ" hoặc "văn phòng" cho khớp persona.
-- "Quay về camera" trên sân khấu nghĩa là **nhìn thẳng xuống giám khảo**.
-- Đạo cụ: chính sản phẩm thật, đồ vật của "cách làm cũ", điện thoại.
-- Mỗi câu thoại ≤12 tiếng, nói to. Tập nhẩm 2–3 lần trong pha sản xuất (3:30–7:00), không cần dùng máy.
-- **Phương án video lỗi:** Người tư vấn nói thay video bằng 3 câu: hook, "[S5] nên [S6]", và bằng chứng trên nhãn, rồi diễn tiếp phần 2.
+> *(Chủ nhà đang loay hoay sử dụng bình lọc dầu OILCARE, chậu dầu hở để cạnh. Bạn khách bước vào.)*
+> **Bạn khách:** Ơ, nhà ông dùng cái này à? Có thật sự cần thiết không?
+> **Chủ nhà:** Tôi cũng nghĩ là không cần, nhưng từ lúc gặp cảnh dầu thừa sau ca chiên trưa không có chỗ để mới thấy có những thứ tưởng không quan trọng lại ảnh hưởng đến việc sử dụng hàng ngày.
+> **Bạn khách** *(cười)*: Thế trước đây ông xử lý kiểu gì?
+> **Chủ nhà** *(chỉ vào chậu hở)*: Thì tôi vẫn đổ dầu thừa ra chậu hở, nhưng vừa mất thời gian, vừa dễ đổ, lại bám bụi.
+> *(…tiếp tục đúng thứ tự kịch bản gốc đến câu đồng thanh…)*
+> **Cả đội:** Mini School – Hiểu đúng nhu cầu, nói đúng sự thật.
 
 ### 9.3. Q&A: trả lời 1 câu thẳng, sau đó đưa 1 bằng chứng
 
@@ -963,7 +933,7 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 - [ ] Xóa trống `giong/` của `mau-thi/` rồi chạy thử để nghe giọng máy (edge-tts; Gemini TTS nếu đặt `GEMINI_API_KEY`)
 - [ ] Thử 1 lần Clipchamp hoặc CapCut: thêm chữ + giọng lên 1 clip Flow (đường khi BTC cấm script), ghi lại thời gian
 - [ ] Dùng Claude Design dựng bộ nhận diện Mini School + 2 template poster (9:16, 4:5), xuất sang Canva Pro (mục 4.6)
-- [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, dán file skill này vào phần hướng dẫn, tải `FLOW-VEO-3.1.md` lên phần Kiến thức. Gõ thử `BẮT ĐẦU` rồi `CHỐT` với 1 sản phẩm, kiểm tra có đủ phần C (hướng dẫn Flow)
+- [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, dán file skill này vào phần hướng dẫn, tải `FLOW-VEO-3.1.md` lên phần Kiến thức. Gõ thử `BẮT ĐẦU`, trả lời 3 câu với 1 sản phẩm, kiểm tra có đủ phần C (hướng dẫn Flow)
 - [ ] (Dự phòng) Dựng dự án CapCut mẫu "MAU_9x16" (mục 4.4, phần A), chọn sẵn 1 giọng TTS tiếng Việt miễn phí
 - [ ] Không tạo video Flow trong ngày thi trước giờ thi (giữ credit)
 - [ ] Tải font Be Vietnam Pro vào `scripts/fonts/`. Tắt cập nhật tự động của hệ điều hành
@@ -974,7 +944,7 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 - [ ] Template Canva Pro cho poster 1080×1920 và 1080×1350 theo màu Mini School
 - [ ] File `prompts.txt` chứa mục 6, mục 8, kho CTA và danh sách từ cấm
 - [ ] 3–5 bản nhạc miễn phí bản quyền, nhịp nhanh
-- [ ] Bản in: run-sheet, checklist 60 giây, dòng thời gian 2 phút, bảng Q&A, kịch bản tiểu phẩm Mini School có ô trống [S1]–[S8] (mục 9.2)
+- [ ] Bản in: run-sheet, checklist 60 giây, dòng thời gian 2 phút, bảng Q&A, kịch bản tiểu phẩm Mini School nguyên văn có 13 chỗ trống và bảng luật điền (mục 9.2)
 
 **Phần cứng:** 2 SIM data khác nhà mạng, sạc dự phòng, sạc laptop, chuột, tai nghe để nghe TTS.
 
@@ -984,10 +954,10 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 
 | Buổi | Mục tiêu | Cách làm |
 |---|---|---|
-| 1 | Làm quen công cụ | Mỗi người tự chạy trọn 1 vòng: BẮT ĐẦU → CHỐT → dán JSON → thu giọng → `tao-video.bat`. Ghi thời gian từng bước. **Bấm giờ để biết đọc 55 tiếng mất bao lâu** |
+| 1 | Làm quen công cụ | Mỗi người tự chạy trọn 1 vòng: 3 câu → GÓI THI → Flow → dán JSON → thu giọng → `tao-video.bat`. Ghi thời gian từng bước. **Bấm giờ để biết đọc 55 tiếng mất bao lâu** |
 | 2 | Chốt vai, template, model | Chạy 2 vòng 15 phút. So sánh Sonnet 5.5 và Opus 5.5 (effort thấp) về tốc độ và độ chính xác khi đọc nhãn. **Bấm giờ 1 poster bằng Claude Design trên claude.ai.** Chốt 1 model chính |
 | 3 | Đạt 10 phút | 3 vòng 10 phút liên tiếp: 1 sản phẩm có vấn đề rõ (PAS), 1 sản phẩm có thay đổi thấy được (BAB), 1 sản phẩm nhiều thông số (3 lý do) |
-| 3b | Luyện BRIEF | 5 phút mỗi lượt: 1 người đóng BTC, rút ngẫu nhiên 1 đồ vật (loại A–E) và 1 yêu cầu (poster 4:5, video 30 giây, tiếng Anh, CTA bắt buộc…). Đội chạy BẮT ĐẦU → kiểm bảng BRIEF → CHỐT → script. Đạt khi ra đúng định dạng BTC yêu cầu ở lần chạy đầu |
+| 3b | Luyện BRIEF | 5 phút mỗi lượt: 1 người đóng BTC, rút ngẫu nhiên 1 đồ vật (loại A–E) và 1 yêu cầu (poster 4:5, video 30 giây, tiếng Anh, CTA bắt buộc…). Đội chạy 3 câu → GÓI THI → kiểm bảng BRIEF → CHỐT → script. Đạt khi ra đúng định dạng BTC yêu cầu ở lần chạy đầu |
 | 4 | Sự cố giả lập | Vòng 10 phút có "tắt mạng" ở phút 4, "Claude hết quota" hoặc "script lỗi" (tập đường CapCut thủ công). Tập hạ cấp đầu ra |
 | 5 | Tiểu phẩm + thuyết trình | Mỗi vòng xong thì diễn trọn 2:00 và trả lời Q&A. Đội khác đóng vai giám khảo, chấm theo 4 tiêu chí. Dùng ChatGPT Plus (suy nghĩ sâu) để phân tích video và gợi ý sửa. **Bấm giờ tiểu phẩm: 2 phần cộng lại ≤60 giây** |
 | 6 (hôm trước) | Tổng duyệt | 1 vòng trọn vẹn trên **đúng laptop và đúng mạng** sẽ dùng. Kiểm tra lại toàn bộ checklist |
@@ -1003,11 +973,11 @@ Sản phẩm luyện tập nên đa dạng ngành hàng: đồ gia dụng, đồ
 | Định dạng mặc định | Video 9:16, 15–20 giây | Poster 4:5 Canva (video chỉ làm khi đã luyện thạo) | **Video 9:16, ≤20 giây** (yêu cầu của đội). Poster/carousel làm dự phòng |
 | Độ dài video | 15–20 giây | 10–15 giây | **15–20 giây, giới hạn cứng 20 giây**. Có biến thể 15 giây |
 | Số người | 4–5 | 3 | Bảng phân vai cho 3, 4 và 5 người |
-| Chốt ý tưởng | Phút 2:00 | Phút 2:30 | **Phút 2:15** (tính cả lượt Claude thứ 2), để Flow bắt đầu sớm |
-| Số lượt gọi AI | 3–5 prompt riêng | 1 prompt copy | **2 lượt chính** (BẮT ĐẦU, CHỐT) để giảm số lần chờ |
+| Chốt ý tưởng | Phút 2:00 | Phút 2:30 | **Phút 2:00** (1 lượt GÓI THI + tối đa 1 lượt ĐỔI), để Flow bắt đầu sớm |
+| Số lượt gọi AI | 3–5 prompt riêng | 1 prompt copy | **1 lượt chính** (3 câu hỏi → GÓI THI) để giảm số lần chờ |
 | Công cụ trả phí | Gợi ý mua CapCut Pro, dùng Photoroom, Canva xóa nền | — | **Chỉ dùng công cụ miễn phí**, cộng các gói đội đã có (Claude Pro, ChatGPT Plus, Google AI Pro cho Flow, Canva Pro) |
-| Tiểu phẩm | — | — | **Kịch bản cố định của Mini School** (mục 9.2), chỉ điền 8 chỗ trống |
-| Thuyết trình | Khung 2 phút, không có tiểu phẩm | Cấu trúc 5 nhịp | **Dòng thời gian mới có tiểu phẩm bọc quanh video** |
+| Tiểu phẩm | — | — | **Kịch bản nguyên văn của Mini School** (mục 9.2), Claude chỉ điền 13 chỗ trống theo bảng luật |
+| Thuyết trình | Khung 2 phút, không có tiểu phẩm | Cấu trúc 5 nhịp | **Video chiếu trước, lời nối 10 giây, rồi tiểu phẩm liền mạch** (mục 9.1) |
 | Cách dựng video | CapCut làm tay | Canva hoặc CapCut làm tay | **Claude viết → Flow tạo clip (gốc + Extend ×2) → script tự hoàn thiện**; video từ ảnh và CapCut chỉ là dự phòng. Không dùng app Gemini thông thường |
 
 ---

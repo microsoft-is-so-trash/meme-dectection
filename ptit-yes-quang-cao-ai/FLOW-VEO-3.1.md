@@ -1,6 +1,6 @@
 # ĐƯỜNG CHÍNH: CLAUDE VIẾT, FLOW LÀM VIDEO (Veo 3.1, gốc 8 giây + 2 lần Extend)
 
-> File đi kèm `SKILL.md`. **Claude đọc và làm theo file này mỗi khi người dùng gõ `CHỐT`** (và các lệnh `FLOW`, `FLOW SỬA`, `FLOW BỎ`). Mọi luật của `SKILL.md` giữ nguyên: nhãn là chân lý, từ cấm, nhãn #QuảngCáo, BRIEF, tiểu phẩm Mini School.
+> File đi kèm `SKILL.md`. **Claude đọc và làm theo file này mỗi khi trả GÓI THI** (sau 3 câu hỏi của `SKILL.md` mục 0.3) và với các lệnh `ĐỔI`, `CHỐT`, `FLOW`, `FLOW SỬA`, `FLOW BỎ`. Mọi luật của `SKILL.md` giữ nguyên: nhãn là chân lý, từ cấm, nhãn #QuảngCáo, BRIEF, tiểu phẩm Mini School.
 >
 > Nạp file: Claude Skill → nằm sẵn trong thư mục skill. Claude Project / ChatGPT Project → tải file này lên phần Kiến thức cùng với `SKILL.md`.
 >
@@ -12,7 +12,7 @@
 
 | | Việc | Thời gian |
 |---|---|---|
-| **Claude** (Sonnet, effort thấp) | Ý tưởng, kịch bản, lời đọc, tiểu phẩm, bài nói **và HƯỚNG DẪN FLOW**: từng bước bấm, kèm 3 prompt dán sẵn (gốc + Extend 1 + Extend 2), cộng `video.json` | 2 lượt, ~40 giây/lượt |
+| **Claude** (Sonnet, effort thấp) | Ý tưởng, kịch bản, lời đọc, tiểu phẩm đã điền, lời Presenter **và HƯỚNG DẪN FLOW**: từng bước bấm, kèm 3 prompt dán sẵn (gốc + Extend 1 + Extend 2), cộng `video.json` | 1 lượt GÓI THI, ~60 giây |
 | **Flow** (Veo 3.1 Fast) | (Chỉ khi ảnh BTC xấu) sửa nền bằng Nano Banana có sẵn trong Flow → tạo đoạn gốc 8 giây từ ảnh thật → Extend 2 lần (+7 giây/lần) → tải clip ~22 giây | ~4–6 phút, chủ yếu là chờ |
 | **Script hoàn thiện** (`tao-video.bat`, tự động) | Ghép **giọng đội thu**, phụ đề, tiêu đề, nhãn "#QuảngCáo · Có sử dụng AI", nút CTA lên clip Flow; tự tăng tốc để ≤20 giây; xuất poster dự phòng | 30–60 giây |
 
@@ -24,11 +24,11 @@
 
 | Người dùng gõ | Claude trả |
 |---|---|
-| `CHỐT: khách hàng = …; lợi ích chính = …; CTA = …; khung = …` | Gói CHỐT đầy đủ của `SKILL.md` mục 6.3: A, B, **C = GÓI FLOW (mục 3 dưới đây)**, D, E, F, G, H (`video.json` có khóa `background`) |
+| Trả lời 3 câu hỏi (hoặc `ĐỔI`, `CHỐT: khách hàng = …; lợi ích chính = …; CTA = …; khung = …`) | GÓI THI đầy đủ của `SKILL.md` mục 6.3: 0, 1, 2, A, B, **C = GÓI FLOW (mục 3 dưới đây)**, D, E, F, G, H (`video.json` có khóa `background`) |
 | `FLOW` | Chỉ GÓI FLOW, dùng lại khách hàng, lợi ích, lời đọc đã chốt |
 | `FLOW SỬA: <vấn đề>` (vd "đoạn 2 làm méo nhãn", "bị chặn") | Chỉ prompt mới cho đúng đoạn lỗi + nói làm lại từ bước nào |
 | `FLOW BỎ` | Không dùng Flow nữa: trả lại phần H **không có** `background` (dựng từ ảnh) |
-| `CHỐT ẢNH: …` | Gói CHỐT không có Flow (phần C ghi "Không dùng Flow"), H không có `background` |
+| `CHỐT ẢNH` | GÓI THI không có Flow (phần C ghi "Không dùng Flow"), H không có `background` |
 
 Lệnh cũ `CHỐT VEO`, `VEO`, `VEO SỬA`, `VEO BỎ` hiểu giống `CHỐT`, `FLOW`, `FLOW SỬA`, `FLOW BỎ`.
 
@@ -45,7 +45,7 @@ Lệnh cũ `CHỐT VEO`, `VEO`, `VEO SỬA`, `VEO BỎ` hiểu giống `CHỐT`,
 
 ---
 
-## 3. GÓI FLOW (phần C của CHỐT): định dạng bắt buộc
+## 3. GÓI FLOW (phần C của GÓI THI): định dạng bắt buộc
 
 Claude trả đúng 3 mục C0, C1, C2 theo mẫu dưới. **C2 là kịch bản hướng dẫn bấm: Operator đọc từ trên xuống, gặp khối code nào thì dán khối đó vào Flow.** Chỉ thay chỗ `[...]`, giữ nguyên các dòng còn lại.
 
@@ -157,8 +157,8 @@ Giống H của `SKILL.md` mục 6.3, **thêm khóa `background`**, giữ nguyê
 
 | Phút | Operator (máy) | Người khác |
 |---|---|---|
-| 0:00–2:15 | `BẮT ĐẦU` + ảnh → `CHỐT: …` (như `SKILL.md` mục 5) | Fact sheet, chọn persona, chốt cứng 2:15 |
-| 2:15–2:30 | **Flow Bước 2**: Frames to Video, dán prompt gốc, bấm Tạo | Nhận [S1]–[S8] tiểu phẩm, bài nói |
+| 0:00–2:00 | Gửi 3 thông tin (ảnh + yêu cầu đầu ra + lưu ý content) → GÓI THI; cần thì `ĐỔI` (như `SKILL.md` mục 5) | Soát fact sheet, khách hàng; chốt cứng 2:00 |
+| 2:00–2:30 | **Flow Bước 2**: Frames to Video, dán prompt gốc, bấm Tạo | Tập tiểu phẩm (phần D), lời Presenter (phần E) |
 | 2:30–3:00 | Trong lúc chờ: dán H vào `thi/video.json`, kéo thả vào `tao-video.bat` → **bản nháp an toàn từ ảnh** (chưa có clip nên script tự dựng từ ảnh) | |
 | 3:00–4:00 | Bước 3 chọn bản → **Bước 4 Extend 1** | Người đọc giọng thu 5 câu vào `thi/giong/` |
 | **4:30** | **Mốc bỏ:** chưa có đoạn gốc dùng được → `FLOW BỎ`, chạy lại `tao-video.bat` với giọng thật, xong | Timekeeper hô |
