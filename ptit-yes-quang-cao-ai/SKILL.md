@@ -32,6 +32,64 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 - Khi BẮT ĐẦU, đánh số ảnh theo đúng thứ tự người dùng gửi (Ảnh 1, Ảnh 2…) và ghi 1 dòng mỗi ảnh chụp gì, để `image` trong JSON khớp với tên file 1.jpg, 2.jpg… trong `thi/anh/`.
 - **Không ở chế độ thi** (đang luyện tập hoặc hỏi đáp): giải thích đầy đủ, dẫn mục liên quan trong file này.
 
+### 0.3. Lần đầu dán skill: hỏi 1 lần duy nhất, rồi đưa danh sách cài đặt
+
+**Khi nào chạy bước này:** tin nhắn đầu tiên sau khi skill được dán hoặc tải lên **không phải** lệnh thi (BẮT ĐẦU, CHỐT, SỬA, CỨU), và trong cuộc trò chuyện (cùng phần hướng dẫn của Project) **chưa có khối `HỒ SƠ ĐỘI`**. Người dùng gõ `THIẾT LẬP` thì luôn chạy lại bước này.
+
+**Không chạy bước này khi:** tin nhắn đầu tiên đã là `BẮT ĐẦU` (đang thi thì không hỏi gì, dùng mặc định của skill), hoặc đã có `HỒ SƠ ĐỘI`.
+
+**Cách làm (Claude):**
+
+1. Gửi **đúng 1 tin nhắn** gồm toàn bộ câu hỏi dưới đây, đánh số, mỗi câu có sẵn **giá trị mặc định trong ngoặc**. Viết ở đầu tin: "Trả lời 1 lần trong 1 tin nhắn, theo số thứ tự. Câu nào đồng ý mặc định thì ghi `mặc định` hoặc bỏ qua." Không hỏi thêm lượt thứ hai, kể cả khi người dùng bỏ trống: câu bỏ trống dùng mặc định.
+2. Khi người dùng trả lời, gửi lại **1 tin nhắn** gồm 3 phần:
+   - **`HỒ SƠ ĐỘI`**: khối tóm tắt mọi câu trả lời (đã điền mặc định cho câu bỏ trống), kèm dòng: "Dán khối này vào cuối phần hướng dẫn của Project (hoặc gửi lại ở đầu mỗi cuộc trò chuyện mới) để không phải hỏi lại."
+   - **`VIỆC CẦN LÀM TRƯỚC NGÀY THI`**: checklist **chỉ gồm việc phù hợp với câu trả lời**, theo thứ tự làm, mỗi việc 1 dòng có thời gian ước tính. Lấy từ mục 13 và các ghi chú cài đặt ở mục 4.0, 4.6, 4.7; ví dụ: máy macOS thì bỏ bước `tao-video.bat` và dùng `tao-video.sh`; BTC không cho chạy script thì thay bằng tập Google Vids/Clipchamp; chưa có Claude Pro thì bỏ Claude Design.
+   - **`CÂU CẦN HỎI BTC`**: các câu người dùng trả lời "chưa biết".
+3. Từ đó về sau, mọi câu trả lời (kể cả trong phòng thi) dùng giá trị trong `HỒ SƠ ĐỘI` thay cho mặc định của skill: tên đội, slogan, màu thương hiệu (vào `brand_color`/`accent_color` của JSON), phân vai, kênh, giọng đọc, công cụ được phép dùng.
+
+**Bộ câu hỏi (gửi nguyên trong 1 tin nhắn):**
+
+```
+THIẾT LẬP LẦN ĐẦU – trả lời 1 lần trong 1 tin nhắn, theo số thứ tự. Câu nào giữ mặc định thì ghi "mặc định" hoặc bỏ qua.
+
+A. ĐỘI
+1. Tên đội và dự án? (mặc định: Mini School – ECOllect)
+2. Số người và tên từng người, ai làm gì? (mặc định: 5 người, phân vai theo mục 1.4)
+3. Slogan chốt cho câu kết tiểu phẩm? (mặc định: "Hiểu đúng nhu cầu, nói đúng sự thật")
+4. 2 màu thương hiệu (mã #RRGGBB)? (mặc định: lấy theo màu bao bì sản phẩm mỗi lần thi)
+
+B. TÀI KHOẢN VÀ MÁY
+5. Đang có những gói nào: Claude (Free/Pro, có Claude Design?), ChatGPT (Free/Plus), Gemini (Free/AI Pro), Canva (Free/Pro)? (mặc định: Claude Pro có Claude Design, ChatGPT Plus, Gemini AI Pro, Canva Pro)
+6. Laptop thi chạy Windows hay macOS? Đã cài Python chưa? (mặc định: Windows, chưa cài)
+7. Muốn dùng model nào trong phòng thi? (mặc định: Sonnet, effort thấp nhất)
+
+C. QUY ĐỊNH CỦA BTC (chưa biết thì ghi "chưa biết")
+8. Ngày giờ thi?
+9. Sản phẩm phát dạng vật thật hay chỉ có ảnh/thông tin?
+10. Có được dùng điện thoại (chụp, thu âm, phát mạng) không?
+11. Có được mang và chạy script/template soạn sẵn trên laptop không?
+12. Định dạng nộp bài và tỉ lệ khung BTC yêu cầu? (mặc định: video 9:16 ≤20 giây + poster)
+13. Thời gian thuyết trình, có diễn tiểu phẩm không, máy chiếu có loa không? (mặc định: 2 phút, có tiểu phẩm, chưa biết loa)
+14. Phòng thi có mạng không, hay đội tự phát 4G?
+
+D. VIDEO
+15. Ai đọc giọng? Thu 1 file cho cả 5 câu hay mỗi câu 1 file? (mặc định: Người tư vấn trong tiểu phẩm, 1 file)
+16. Giọng máy dự phòng? (mặc định: Gemini TTS, rồi edge-tts)
+17. Kênh và kiểu CTA ưu tiên? (mặc định: TikTok + "Bình luận '[TỪ KHÓA]'" cho khách trẻ; Facebook/Zalo + "Nhắn Zalo '[TỪ KHÓA]'" cho khách trung niên)
+18. Có muốn dùng Claude Design làm poster trong phòng thi không? (mặc định: chỉ dùng trước ngày thi để làm template)
+```
+
+**Mẫu khối `HỒ SƠ ĐỘI`** (Claude điền rồi trả về):
+
+```
+HỒ SƠ ĐỘI
+- Đội/dự án: … | Thành viên và vai: … | Slogan: …
+- Màu: brand_color …, accent_color … | Tài khoản: … | Model trong phòng thi: …
+- Laptop: … | Python: … | Script được phép: có/không/chưa biết
+- Thi lúc: … | Sản phẩm: … | Điện thoại: … | Nộp: … | Thuyết trình: … | Mạng: …
+- Giọng: …, … file | Giọng dự phòng: … | Kênh/CTA: … | Claude Design trong phòng thi: có/không
+```
+
 ---
 
 ## 1. Thành phẩm mong muốn: định nghĩa "thắng"
