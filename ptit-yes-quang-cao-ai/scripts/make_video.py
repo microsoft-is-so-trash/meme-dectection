@@ -174,6 +174,18 @@ def wrap(text: str, f: ImageFont.FreeTypeFont, max_w: int, max_lines: int) -> li
     return lines
 
 
+def fit_lines(text: str, kind: str, size: int, max_w: int, max_lines: int, min_ratio: float = 0.7):
+    """Thu nhỏ chữ dần (tối đa còn 70%) để vừa 1 dòng; vẫn không vừa thì xuống dòng ở cỡ nhỏ nhất."""
+    s_ = size
+    while s_ >= int(size * min_ratio):
+        f = font(kind, s_)
+        if f.getlength(text) <= max_w:
+            return f, [text]
+        s_ -= 2
+    f = font(kind, int(size * min_ratio))
+    return f, wrap(text, f, max_w, max_lines)
+
+
 def text_block(draw: ImageDraw.ImageDraw, lines: list[str], f, cx: int, top: int, fill, box=None,
                pad=(28, 18), radius=24, line_gap=10, stroke=0) -> int:
     """Vẽ khối chữ căn giữa theo cx, trả về y đáy khối."""
@@ -268,16 +280,18 @@ def build_overlay(scene: dict, spec: dict, brand, accent, is_cta: bool, mode: st
     title = nfc(scene.get("title", ""))
     if title:
         big = mode == "blur" and not is_cta   # cảnh nền mờ: tiêu đề to, đặt giữa khung
-        tf = font("bold", int(L["title_size"] * (1.35 if big else 1)))
-        lines = wrap(title, tf, inner - 112, 3 if big else 2)
+        if big:
+            tf = font("bold", int(L["title_size"] * 1.35))
+            lines = wrap(title, tf, inner - 112, 3)
+        else:
+            tf, lines = fit_lines(title, "bold", L["title_size"], inner - 112, 2)
         tcol = (20, 20, 20) if luminance(accent) > 140 else (255, 255, 255)
         ttop = L["card_cy"] - 140 if big else L["title_top"]
         text_block(d, lines, tf, cx, ttop, tcol, box=(*accent, 245), pad=(34, 18), radius=28)
 
     if is_cta:
         cta = nfc(scene.get("cta") or scene.get("title") or "")
-        cf = font("bold", L["cta_size"])
-        lines = wrap(cta, cf, inner - 122, 2)
+        cf, lines = fit_lines(cta, "bold", L["cta_size"], inner - 122, 2)
         ccol = (20, 20, 20) if luminance(accent) > 140 else (255, 255, 255)
         text_block(d, lines, cf, cx, L["cta_top"], ccol, box=(*accent, 255), pad=(44, 30), radius=60)
 

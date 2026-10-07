@@ -1,0 +1,12 @@
+```json
+{"brand_color": "#285A8C", "accent_color": "#FF9F1C",
+ "label": "#QuảngCáo · Có sử dụng AI", "ratio": "9:16", "max_seconds": 20, "outputs": ["poster","carousel"],
+ "product_name": "Bình giữ nhiệt 500ml",
+ "scenes": [
+  {"image": 1, "fit": "card", "title": "Trà nguội lúc 10h?", "caption": "Sinh viên ơi, trà sáng nguội ngắt lúc mười giờ?"},
+  {"image": 1, "fit": "blur", "title": "Trà nguội, mất hứng", "caption": "Cả buổi học mất hứng luôn."},
+  {"image": 2, "fit": "card", "title": "Ấm cả buổi học", "caption": "Giữ nóng 12h, cả buổi học vẫn có ly nóng.", "say": "Bình này giữ nóng mười hai giờ, cả buổi học vẫn có ly nóng."},
+  {"image": 3, "fit": "card", "title": "Nắp chống tràn · Inox 304", "caption": "Ghi rõ trên nhãn: nắp chống tràn, inox 304.", "say": "Ghi rõ trên nhãn: nắp chống tràn, inox ba lẻ tư."},
+  {"type": "cta", "image": 1, "title": "Ấm cả buổi học", "cta": "Bình luận 'NÓNG'", "caption": "Bình luận 'NÓNG' để nhận link!"}
+ ]}
+```

@@ -126,6 +126,25 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 - **Chỉ dùng 1 chatbot chính đã tập.** Đổi chatbot giữa chừng làm định dạng đầu ra thay đổi và gây chậm.
 - Prompt ở mục 6 dùng được cho mọi chatbot.
 
+### 2.4. Kết quả kiểm thử với Sonnet (7/10/2026)
+
+Chạy 2 đề thử bằng model **Sonnet** (tác tử đọc nguyên `SKILL.md` này rồi nhận lệnh như trong phòng thi):
+
+| | Đề 1: bình giữ nhiệt, BTC không yêu cầu gì | Đề 2: bình lọc dầu, BTC yêu cầu "carousel Facebook, không video, khách hàng bắt buộc là sinh viên KTX, bắt buộc câu 'Sống xanh từ căn bếp nhỏ'" |
+|---|---|---|
+| BẮT ĐẦU | ~34 giây (kể cả đọc file skill + 3 ảnh) | ~39 giây |
+| BRIEF chuẩn hóa | Đúng mặc định: video + poster, 9:16, ≤20s | **Đúng**: `["carousel"]`, 4:5, Facebook, giữ đúng khách hàng và câu bắt buộc |
+| CHỐT | ~39 giây | ~39 giây |
+| JSON phần H | Hợp lệ (có kèm khối ```json, script vẫn đọc được); dùng đúng `blur` cho cảnh nỗi đau, `say` cho "ba lẻ tư" | Hợp lệ; câu bắt buộc đặt ở slide CTA và [S8] tiểu phẩm |
+| Tự soát của script | OK, không cảnh báo | OK, không cảnh báo |
+| Dựng | Video 16,2 giây trong 30 giây | 5 slide carousel trong 2 giây |
+
+**Lỗi phát hiện và đã sửa:** tiêu đề dài bị xuống 2 dòng và đè lên ảnh sản phẩm (lỗi bố cục của script, không phải của Sonnet). Đã thêm tự co chữ.
+
+**Giới hạn của bài thử:** tác tử thử chạy model Sonnet hiện hành ở mức effort mặc định, không chỉnh được xuống "thấp", và phải tự đọc file skill (chậm hơn so với Project đã nạp sẵn). Trên claude.ai với effort thấp, mỗi lượt nhiều khả năng nhanh hơn hoặc bằng con số trên. Định dạng đầu ra không phụ thuộc effort vì skill đã quy định sẵn từng mục. **Đội vẫn phải bấm giờ trên tài khoản của mình** (mục 14, buổi 2).
+
+**Ghi chú cho đội khi dùng Sonnet effort thấp:** luôn gõ đúng 2 lệnh `BẮT ĐẦU` và `CHỐT: ...` như mẫu; ghi yêu cầu BTC nguyên văn ngay sau `BẮT ĐẦU`; nếu JSON thiếu khóa thì gõ `SỬA: trả lại JSON đầy đủ theo phần H`. Lỗi chính tả hay từ cấm trong JSON đã có bước tự soát của script bắt lại.
+
 ---
 
 ## 3. Cân bằng thời gian giữa lên ý tưởng và tạo video
@@ -169,7 +188,10 @@ Con người chỉ đưa **dữ liệu**: ảnh sản phẩm BTC đưa và giọ
 - Trộn nhạc nền (nếu có) ở âm lượng thấp, làm mờ cuối.
 - Xuất thêm `poster.png` (khung CTA, làm poster dự phòng) và `storyboard.png` (5 khung hình, in ra làm phao).
 - **Theo BRIEF (mục 6.0):** 4 tỉ lệ khung `9:16`, `4:5`, `1:1`, `16:9`; đầu ra `video`, `poster`, `carousel` (mỗi cảnh 1 ảnh PNG); độ dài tối đa tùy chỉnh; cảnh `blur` cho nỗi đau; `say` cho câu đọc khác chữ hiển thị; không có ảnh thì tự làm thẻ chữ tên sản phẩm. Chỉ xuất poster/carousel (không có `video`) thì xong trong khoảng 1–2 giây.
-- Chưa có giọng: thử đọc bằng giọng máy tiếng Việt (edge-tts, miễn phí, cần mạng). Không được thì vẫn ra video có nhạc và phụ đề, kèm cảnh báo.
+- Chưa có giọng: thử giọng máy theo thứ tự **Gemini TTS** (nếu đã đặt `GEMINI_API_KEY`, lấy miễn phí ở aistudio.google.com) → **edge-tts**. Không được thì vẫn ra video có nhạc và phụ đề, kèm cảnh báo.
+- **Clip Veo/Gemini:** file `.mp4/.mov/.webm` trong `anh/` được dùng như ảnh; cảnh trỏ tới clip sẽ chạy clip tràn khung (lặp lại nếu clip ngắn hơn cảnh), chữ đè lên.
+- **Tự soát trước khi dựng** (dòng `KIỂM TRA TỰ ĐỘNG`): từ cấm, tiêu đề quá 7 từ, lời đọc quá dài so với `max_seconds`, thiếu nhãn #QuảngCáo, thiếu cảnh CTA. Chỉ cảnh báo, không chặn.
+- Tiêu đề và nút CTA tự thu nhỏ chữ (tối đa còn 70%) cho vừa 1 dòng, không đè lên ảnh sản phẩm.
 
 **Thư mục thi** (đặt trên Desktop, đã có mẫu ở `scripts/mau-thi/`):
 
@@ -195,9 +217,9 @@ thi/
 |---|---|---|---|
 | **A. Trục chính (tự động)** | **`make_video.py`** (Python + ffmpeg, miễn phí, chạy offline) | Dựng toàn bộ video từ JSON + ảnh + giọng (mục 4.0) | Ra video trong khoảng 30–60 giây, chạy lại bao nhiêu lần cũng được, không hạn mức, không watermark |
 | A. Dự phòng thủ công | **CapCut desktop, bản Free** | Dựng tay trên timeline khi không chạy được script | **Chỉ dùng tài nguyên không có biểu tượng Pro**. Xem mục 4.3 và 4.4 |
-| **B. Chỉnh ảnh (tùy chọn)** | **Gemini AI Pro (Nano Banana Pro)**, ChatGPT Images 2.0 | Đổi nền **trên ảnh thật** khi ảnh BTC quá xấu | Không nằm trên đường chính vì phải thao tác tay. Lưu ảnh mới vào `anh/` theo đúng số chatbot dùng |
-| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast trong app Gemini** | 1 clip 8 giây | Gói AI Pro: **3 clip/ngày**. Script hiện chỉ nhận ảnh, nên clip Veo chỉ dùng được ở đường CapCut thủ công |
-| **Giọng đọc** | **Thành viên tự thu** (máy ghi âm của laptop hoặc điện thoại) → giọng máy edge-tts → TTS của CapCut | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend |
+| **B. Chỉnh ảnh (tùy chọn)** | **Gemini AI Pro (Nano Banana Pro)**, ChatGPT Images 2.0 | Đổi nền **trên ảnh thật** khi ảnh BTC quá xấu | Thao tác tay ~1 phút. Lưu ảnh mới vào `anh/` theo đúng số chatbot dùng |
+| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast trong app Gemini** (hoặc Flow) | 1 clip 8 giây tạo từ ảnh thật | Gói AI Pro: **3 clip/ngày** trong app Gemini. Lưu clip `.mp4` vào `anh/` (vd `4.mp4`), JSON ghi `"image": 4`: **script tự chèn clip vào cảnh**, chữ vẫn đè lên. Khởi chạy ngay sau CHỐT, quá 5:00 chưa xong thì bỏ |
+| **Giọng đọc** | **Thành viên tự thu** → **Gemini TTS** (Google AI Studio, miễn phí, có tiếng Việt; script tự gọi nếu có `GEMINI_API_KEY`) → edge-tts → TTS của Clipchamp/CapCut | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend |
 | **Dự phòng đầu ra** | `poster.png` do script xuất; **Canva Pro** | Poster/carousel | Canva Pro có xóa nền và template Pro, dựng sẵn template Mini School trước ngày thi |
 | Viết chữ | Claude Pro (Project/Skill), ChatGPT Plus, Gemini AI Pro | Fact sheet, kịch bản, JSON | Không phải nút thắt thời gian |
 | Nhạc, font | YouTube Audio Library, thư viện nhạc miễn phí của CapCut; font Be Vietnam Pro (Google Fonts) | Âm thanh, chữ | Đều miễn phí |
@@ -306,6 +328,27 @@ Màu nền [brand_color], màu nhấn [accent_color], font Be Vietnam Pro. Khôn
 Chữ quan trọng tránh 120px trên cùng và 380px dưới cùng (vùng giao diện TikTok che).
 ```
 
+### 4.7. Gemini (gói AI Pro) và công cụ video miễn phí: chọn gì trong 10 phút
+
+| Công cụ | Dùng vào việc gì | Chi phí | Kết luận cho 10 phút |
+|---|---|---|---|
+| **App Gemini, Gem chứa skill** | Chatbot dự phòng nóng: dán cùng prompt BẮT ĐẦU/CHỐT | Có trong AI Pro | **Dùng** (dự phòng) |
+| **Nano Banana Pro** (trong app Gemini) | Đổi nền ảnh thật, tách sản phẩm | Khoảng 100 ảnh/ngày với AI Pro | **Dùng khi ảnh BTC xấu**, tối đa 1 lần sửa |
+| **Veo 3.1 Fast** (app Gemini) | 1 clip 8 giây từ ảnh thật, bỏ vào `anh/` để script chèn | 3 clip/ngày với AI Pro | **Tùy chọn**: khởi chạy ở tab riêng ngay sau CHỐT; soát nhãn trong clip, méo thì bỏ |
+| **Flow** (Google) | Dựng/nối clip Veo dài hơn | 1.000 credit/tháng với AI Pro; một nguồn ước tính ~125 credit cho 10 giây Veo 3.1 | **Không cần** trong 10 phút |
+| **Google AI Studio – tạo giọng (Gemini TTS)** | Giọng máy tiếng Việt khi không thu được giọng: tạo trên web rồi tải về `giong/`, hoặc script tự gọi qua `GEMINI_API_KEY` | Miễn phí | **Dùng làm giọng dự phòng số 1**. Đường tự gọi qua API **chưa kiểm chứng** (môi trường thử chặn mạng): phải thử trên laptop |
+| **Google Vids** | Tạo video từ prompt, giọng AI có tiếng Việt (từ 4/2026), 10 lượt tạo clip Veo/tháng miễn phí; AI Pro có thêm nhạc Lyria, avatar | Miễn phí với tài khoản Google | **Phương án dự phòng "tất cả trong Google"** khi BTC không cho chạy script. Chưa kiểm chứng tốc độ và chất lượng tiếng Việt: tập thử 1 lần trước ngày thi |
+| **Clipchamp** (có sẵn trên Windows 11) | Dựng tay: ảnh + TTS + phụ đề | Miễn phí: xuất 1080p **không watermark**, TTS 80+ ngôn ngữ (cần kiểm tra giọng tiếng Việt trên máy) | **Dự phòng thủ công số 1**, ít bẫy tài nguyên trả phí hơn CapCut |
+| **CapCut desktop Free** | Dựng tay (mục 4.4) | Miễn phí nếu tránh tài nguyên Pro | Dự phòng thủ công số 2 |
+| Kling, Hailuo, HeyGen, InVideo, Runway, Pika, Luma (bản free) | — | — | **Không dùng**: hàng đợi lâu, watermark, hết credit (mục 4.2) |
+
+**Chuỗi ưu tiên cuối cùng:**
+
+1. **Script tự động** với ảnh BTC + giọng tự thu. Tùy chọn thêm ảnh Nano Banana hoặc clip Veo vào `anh/`.
+2. Không thu được giọng: **Gemini TTS** (AI Studio, tải file về `giong/`, hoặc script tự gọi), rồi edge-tts.
+3. BTC không cho chạy script: **Google Vids** (nếu đã tập thấy ổn), hoặc **Clipchamp**/CapCut làm tay theo kịch bản phần A–B.
+4. Mọi đường video hỏng: `poster.png`/carousel của script, hoặc poster Claude Design (mục 4.6).
+
 ## 5. Run-sheet 10 phút trên 1 máy tính
 
 Đội chỉ có 1 laptop, nên "song song" nghĩa là **nhiều tab trên cùng máy** cộng với **việc không cần máy**. Hỏi BTC trước xem có được dùng điện thoại để chụp ảnh, quay hoặc phát hotspot không. Nếu không được, chụp bằng webcam hoặc dùng ảnh BTC cung cấp.
@@ -315,7 +358,7 @@ Chữ quan trọng tránh 120px trên cùng và 380px dưới cùng (vùng giao 
 | 0:00–0:45 | Chép ảnh BTC vào `thi/anh/` (đặt tên 1.jpg, 2.jpg…), gửi **`BẮT ĐẦU` + ảnh theo đúng thứ tự** cho chatbot | Đọc to nhãn, ghi tay FACT SHEET | Điền thẻ WHO–WHEN–PAIN–WIN (mục 6.1) | Quan sát sản phẩm, ghi ý cho câu mở | Fact sheet |
 | 0:45–1:30 | Đọc kết quả Bước 1 cho cả đội | So fact sheet của chatbot với nhãn thật | So đề xuất persona với thẻ của mình | — | 2 phương án persona |
 | **1:30–2:15** | Gửi **`CHỐT: ...`** | **Cả đội biểu quyết 1 persona, 1 lợi ích, 1 CTA, 1 khung. CHỐT CỨNG 2:15** | | | Gói sản xuất (có JSON) |
-| 2:15–2:45 | Dán phần H vào `thi/video.json`, kéo thả `thi` vào `tao-video.bat` → **bản nháp an toàn** bằng giọng máy | So từng câu kịch bản và phụ đề với fact sheet | Nhận [S1]–[S8] của tiểu phẩm (mục 9.2), chép lên thẻ thoại | Nhận bài nói 40 giây | Bản nháp MP4 |
+| 2:15–2:45 | Dán phần H vào `thi/video.json`, kéo thả `thi` vào `tao-video.bat` → **bản nháp an toàn** bằng giọng máy. (Tùy chọn) tab Gemini: tạo clip Veo từ ảnh 1, xong thì lưu vào `anh/` | So từng câu kịch bản và phụ đề với fact sheet | Nhận [S1]–[S8] của tiểu phẩm (mục 9.2), chép lên thẻ thoại | Nhận bài nói 40 giây | Bản nháp MP4 |
 | 2:45–4:00 | Người đọc giọng (đề xuất: Người tư vấn) thu **1 file đọc 5 câu**, nghỉ ~0,5 giây giữa các câu, lưu vào `thi/giong/` | Soát chữ trong `video.json` (dấu, tên sản phẩm, con số) | Tập tiểu phẩm (nói nhỏ) | Tập bài nói | File giọng |
 | 4:00–4:45 | Chạy lại `tao-video.bat` → video giọng thật tự mở | Chuẩn bị checklist | | | Video chính |
 | 4:45–6:00 | Nếu có lỗi chữ: sửa thẳng trong `video.json` rồi chạy lại (30–60 giây) | **Chạy checklist 60 giây** (mục 11.4), dừng hình soát logo | | | Bản cuối |
@@ -812,7 +855,7 @@ Nói rõ đây là **benchmark** hoặc **số liệu khảo sát**, không hứ
 | Claude hết quota hoặc chậm | Báo giới hạn, hoặc chạy quá 60 giây | Dán đúng prompt sang ChatGPT Plus (Project đã nạp skill), rồi Gemini (Gem). Cuối cùng là kịch bản điền tay ở mục 7 |
 | Ảnh AI méo hoặc sai | Logo, chữ khác ảnh thật | Bỏ ảnh, dùng ảnh gốc, hoặc nhờ Gemini tách sản phẩm ra nền trơn |
 | Veo vẫn trong hàng đợi | Quá mốc 5:00 | Bỏ clip, dùng hiệu ứng zoom chậm trên ảnh |
-| Không thu được giọng | Mic lỗi, phòng ồn | Xóa file trong `giong/`, chạy lại: script dùng giọng máy edge-tts. Mất mạng nữa thì video vẫn ra với nhạc và phụ đề |
+| Không thu được giọng | Mic lỗi, phòng ồn | Mở Google AI Studio → tạo giọng tiếng Việt cho 5 câu ở phần B, tải về `giong/` (hoặc đặt `GEMINI_API_KEY` để script tự gọi). Không có mạng: video vẫn ra với nhạc và phụ đề |
 | Không xuất được video bằng bất cứ cách nào | — | Nộp bản nháp an toàn đã dựng lúc 2:45, hoặc `poster.png` |
 | Watermark | Logo CapCut hoặc Gemini trên video | Đã xuất thử trước ngày thi. Nếu CapCut báo dùng tài nguyên Pro thì xóa tài nguyên đó rồi xuất lại. Không mua Pro |
 | Bị đăng xuất hoặc đòi OTP | Yêu cầu xác minh | Đăng nhập trước ngày thi, cầm sẵn điện thoại nhận OTP |
@@ -837,7 +880,9 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 
 - [ ] Cài Python 3.10+ (tick "Add to PATH"), chạy `pip install pillow imageio-ffmpeg edge-tts`, chép thư mục `scripts/` ra Desktop, chạy thử `tao-video.bat` với `mau-thi/`
 - [ ] Tạo sẵn thư mục `thi/` rỗng (anh/, giong/, nhac/) trên Desktop, bỏ 1 bài nhạc vào `nhac/`. Thử đường thu âm: ghi âm trên laptop rồi lưu vào `giong/`
-- [ ] Đăng nhập sẵn Claude Pro, ChatGPT Plus, Gemini AI Pro, Canva Pro, CapCut desktop (dự phòng)
+- [ ] Đăng nhập sẵn Claude Pro, ChatGPT Plus, Gemini AI Pro, Canva Pro, Google AI Studio, CapCut desktop và Clipchamp (dự phòng)
+- [ ] Lấy API key miễn phí ở Google AI Studio, đặt biến môi trường `GEMINI_API_KEY` trên laptop thi, xóa trống `giong/` của `mau-thi/` rồi chạy thử để nghe giọng Gemini TTS
+- [ ] Thử 1 lần Google Vids (tạo video tiếng Việt từ kịch bản) và Clipchamp (có giọng TTS tiếng Việt không), ghi lại thời gian
 - [ ] Dùng Claude Design dựng bộ nhận diện Mini School + 2 template poster (9:16, 4:5), xuất sang Canva Pro (mục 4.6)
 - [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, tạo Gem trên Gemini, dán file skill này vào phần hướng dẫn của cả 3. Gõ thử `BẮT ĐẦU` với 1 sản phẩm
 - [ ] (Dự phòng) Dựng dự án CapCut mẫu "MAU_9x16" (mục 4.4, phần A), chọn sẵn 1 giọng TTS tiếng Việt miễn phí
