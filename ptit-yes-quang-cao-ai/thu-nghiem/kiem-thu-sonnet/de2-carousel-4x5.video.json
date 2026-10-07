@@ -1,0 +1,10 @@
+{"brand_color": "#17694F", "accent_color": "#E0A526",
+ "label": "#QuảngCáo · Có sử dụng AI", "ratio": "4:5", "max_seconds": 20, "outputs": ["carousel"],
+ "product_name": "OILCARE Bình lọc dầu ăn 1,2L",
+ "scenes": [
+  {"image": 1, "fit": "card", "title": "KTX tự nấu, dầu còn cặn?", "caption": "Sinh viên ký túc xá, dầu chiên còn cặn?"},
+  {"image": 1, "fit": "blur", "title": "Chai cũ, cặn lẫn lộn", "caption": "Đổ vào chai cũ, cặn lẫn lộn."},
+  {"image": 3, "fit": "card", "title": "Lọc cặn dầu tại bếp nhỏ", "caption": "OILCARE: lưới inox 304, 2 lớp, lọc cặn ngay bếp nhỏ."},
+  {"image": 2, "fit": "card", "title": "Nhãn ghi: 1,2 lít · inox 304", "caption": "Ghi rõ trên nhãn: dung tích 1,2 lít, xuất xứ Việt Nam."},
+  {"type": "cta", "image": 1, "title": "Sống xanh từ căn bếp nhỏ", "cta": "Bình luận 'BẾP XANH'", "caption": "Sống xanh từ căn bếp nhỏ. Bình luận 'BẾP XANH' để nhận link!"}
+ ]}

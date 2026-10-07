@@ -1,0 +1,16 @@
+{
+  "brand_color": "#14634F",
+  "accent_color": "#FACC15",
+  "label": "#QuảngCáo · Có sử dụng AI",
+  "ratio": "9:16",
+  "max_seconds": 20,
+  "outputs": ["video", "poster", "carousel"],
+  "product_name": "OILCARE – Bình lọc dầu ăn 1,2L",
+  "scenes": [
+    {"image": 1, "title": "Dầu thừa để đâu?", "caption": "Chiên xong, dầu thừa chị để đâu?"},
+    {"image": 3, "fit": "blur", "title": "Chậu hở, bụi bám", "caption": "Để chậu thì hở bụi, đổ bồn rửa lại sợ tắc."},
+    {"image": 1, "title": "Lọc cặn, cất gọn", "caption": "Rót qua lưới inox 304 hai lớp, cặn ở lại.", "say": "Rót qua lưới inox ba lẻ tư hai lớp, cặn ở lại."},
+    {"image": 2, "title": "Nắp kín · 1,2 lít", "caption": "Bình 1,2 lít, nắp đậy kín, chống bụi.", "say": "Bình một phẩy hai lít, nắp đậy kín, chống bụi."},
+    {"type": "cta", "image": 1, "title": "Bếp gọn mỗi ngày", "cta": "Nhắn Zalo \"LỌC\"", "caption": "Nhắn Zalo chữ LỌC để được tư vấn ngay!"}
+  ]
+}
