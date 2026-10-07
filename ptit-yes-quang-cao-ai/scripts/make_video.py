@@ -54,7 +54,7 @@ LAYOUTS = {
 L = LAYOUTS["9:16"]
 W, H = L["W"], L["H"]
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-VIDEO_EXT = {".mp4", ".mov", ".webm", ".m4v"}   # clip Veo/Gemini đặt chung trong anh/
+VIDEO_EXT = {".mp4", ".mov", ".webm", ".m4v"}   # clip Flow/Veo đặt chung trong anh/
 AUDIO_EXT = {".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac", ".webm", ".mp4", ".3gp", ".amr"}
 
 
@@ -557,9 +557,18 @@ def background_cfg(spec: dict, root: Path, images: list[Path]):
         return None
     if not isinstance(bg, dict):
         bg = {"video": bg}
-    if not images:
-        die("Có 'background' nhưng anh/ trống.")
-    path = resolve_media(root, images, bg.get("video", "veo.mp4"), len(images) - 1)
+    ref = bg.get("video", "veo.mp4")
+    clips = [p for p in images if p.suffix.lower() in VIDEO_EXT]
+    if isinstance(ref, int) or str(ref).isdigit():
+        path = resolve_media(root, images, ref, 0)
+    elif (root / "anh" / str(ref)).is_file():
+        path = root / "anh" / str(ref)
+    elif clips:  # tải từ Flow về chưa đổi tên: lấy clip mới nhất trong anh/
+        path = max(clips, key=lambda p: p.stat().st_mtime)
+        print(f"  Không thấy anh/{ref} -> dùng clip mới nhất: {path.name}")
+    else:
+        print(f"  Chưa có clip Flow (anh/{ref}) -> dựng từ ảnh (bản nháp an toàn). Có clip thì chạy lại.")
+        return None
     if path.suffix.lower() not in VIDEO_EXT:
         die(f"'background' phải là clip video, đang trỏ tới {path.name}.")
     return {"path": path, "fit": bg.get("fit", "speed"), "audio": bg.get("audio", "mix"),
@@ -569,8 +578,9 @@ def background_cfg(spec: dict, root: Path, images: list[Path]):
 def render(root: Path, ignore_background: bool = False) -> None:
     global FFMPEG
     spec = load_spec(root)
+    flow_mode = bool(spec.get("background"))
     if ignore_background and spec.pop("background", None):
-        print("  --anh: bỏ qua nền Veo, dựng từ ảnh (bản nháp an toàn).")
+        print("  --anh: bỏ qua clip Flow, dựng từ ảnh (bản nháp an toàn).")
     check_spec(spec)
     set_layout(spec.get("ratio", "9:16"))
     FFMPEG = ffmpeg_bin()
@@ -583,6 +593,8 @@ def render(root: Path, ignore_background: bool = False) -> None:
     if not images:
         print("  [CẢNH BÁO] anh/ chưa có ảnh -> dùng thẻ chữ tên sản phẩm. Nên có ảnh thật!")
     bg = background_cfg(spec, root, images)
+    if flow_mode and not bg:   # dựng từ ảnh: số "image" chỉ đếm ảnh tĩnh, bỏ qua clip Flow nằm chung anh/
+        images = [p for p in images if p.suffix.lower() not in VIDEO_EXT] or images
 
     out_dir = root / "out"
     out_dir.mkdir(exist_ok=True)
@@ -608,7 +620,7 @@ def render(root: Path, ignore_background: bool = False) -> None:
         bg["speed"] = speed
         bg["starts"] = [sum(durs[:i]) for i in range(len(durs))]
         used = total * speed
-        print(f"  Nền Veo: {bg['path'].name} {clip_len:.1f}s, phát x{speed:.2f}, dùng {min(used, clip_len):.1f}s"
+        print(f"  Nền clip Flow: {bg['path'].name} {clip_len:.1f}s, phát x{speed:.2f}, dùng {min(used, clip_len):.1f}s"
               + ("" if used <= clip_len + 0.05 else " (giữ khung cuối phần thiếu)"))
 
     prepared = []
@@ -618,7 +630,7 @@ def render(root: Path, ignore_background: bool = False) -> None:
             blur = sc.get("fit") == "blur" and not is_cta     # cảnh nỗi đau: làm mờ chính clip Veo
             ov = build_overlay(sc, spec, brand, accent, is_cta, "blur" if blur else "cover")
             prepared.append(("BGBLUR" if blur else "BG", ov))
-            print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  nền Veo {'[CTA]' if is_cta else ''}")
+            print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  nền Flow {'[CTA]' if is_cta else ''}")
             continue
         if not images:
             img, name = placeholder_image(spec, brand), "(thẻ chữ)"
@@ -784,7 +796,7 @@ def has_audio(path: Path) -> bool:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", nargs="?", default=".", help="thư mục thi (chứa video.json, anh/, giong/)")
-    ap.add_argument("--anh", action="store_true", help="bỏ qua 'background' (clip Veo), dựng từ ảnh")
+    ap.add_argument("--anh", action="store_true", help="bỏ qua 'background' (clip Flow), dựng từ ảnh")
     args = ap.parse_args()
     render(Path(args.folder).expanduser().resolve(), ignore_background=args.anh)
 

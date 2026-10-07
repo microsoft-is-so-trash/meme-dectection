@@ -1,6 +1,6 @@
 ---
 name: ptit-yes-quang-cao-ai
-description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Video được dựng tự động bằng scripts/make_video.py từ video.json do chatbot viết, ảnh BTC đưa và giọng tự thu. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lần đầu dùng (hoặc khi người dùng gõ "THIẾT LẬP"), hỏi người dùng 1 lần duy nhất mọi thông tin cần thiết rồi đưa danh sách cài đặt (mục 0.3). Lệnh thi gồm "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA", "CỨU"; "CHỐT VEO" và "VEO" bật chế độ Veo 3.1 (clip gốc 8 giây + tự extend) theo file VEO-3.1.md.
+description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Chatbot lên ý tưởng, kịch bản và hướng dẫn bấm kèm prompt cho Flow (Veo 3.1, đoạn gốc 8 giây + 2 lần Extend); scripts/make_video.py tự ghép giọng tự thu, chữ, nhãn và CTA lên clip Flow. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ, model hoặc mức effort cho bài thi này. Lần đầu dùng (hoặc khi người dùng gõ "THIẾT LẬP"), hỏi người dùng 1 lần duy nhất mọi thông tin cần thiết rồi đưa danh sách cài đặt (mục 0.3). Lệnh thi gồm "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT" (luôn kèm gói Flow theo file FLOW-VEO-3.1.md), "FLOW SỬA", "FLOW BỎ", "SỬA", "CỨU".
 ---
 
 # Quảng cáo AI trong 10 phút: video ≤20s + tiểu phẩm 2 phút
@@ -13,24 +13,24 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 
 ### 0.1. Với đội thi
 
-1. **Trước ngày thi:** nạp file này vào Claude Pro trên **đúng chiếc laptop thi**: tải cả thư mục `ptit-yes-quang-cao-ai/` (nén zip) lên làm Skill, hoặc tạo 1 Project "PTIT YES Vòng 2" rồi dán toàn bộ file này vào phần hướng dẫn (instructions). Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, dán file vào phần hướng dẫn) và Gemini AI Pro (một Gem). Gửi 1 tin bất kỳ (ví dụ `THIẾT LẬP`): Claude hỏi **1 lần duy nhất** mọi thông tin cần thiết, rồi trả về `HỒ SƠ ĐỘI` và danh sách việc cần làm (mục 0.3). Dán `HỒ SƠ ĐỘI` vào cuối phần hướng dẫn của Project. Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
+1. **Trước ngày thi:** nạp file này vào Claude Pro trên **đúng chiếc laptop thi**: tải cả thư mục `ptit-yes-quang-cao-ai/` (nén zip) lên làm Skill, hoặc tạo 1 Project "PTIT YES Vòng 2", dán toàn bộ file này vào phần hướng dẫn (instructions) và tải **`FLOW-VEO-3.1.md`** lên phần Kiến thức. Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, cùng 2 file). **Không dùng app Gemini thông thường**: mọi việc tạo hình làm trong **Flow**. Gửi 1 tin bất kỳ (ví dụ `THIẾT LẬP`): Claude hỏi **1 lần duy nhất** mọi thông tin cần thiết, rồi trả về `HỒ SƠ ĐỘI` và danh sách việc cần làm (mục 0.3). Dán `HỒ SƠ ĐỘI` vào cuối phần hướng dẫn của Project. Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
 2. **Trong phòng thi:** chỉ cần gõ 2 lệnh.
    - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
-   - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc, tiểu phẩm, bài nói, bảng đối chiếu và **file `video.json`** cho script dựng video tự động (Bước 2).
-   - Lệnh phụ: `SỬA: ...` để sửa nhanh, `CỨU: ...` để hạ cấp đầu ra khi gặp sự cố.
-   - **Chế độ Veo 3.1:** gõ `CHỐT VEO: ...` thay cho `CHỐT` (hoặc `VEO` sau khi đã CHỐT). Chatbot làm theo file **`VEO-3.1.md`**: kế hoạch 3 đoạn, 3 prompt Veo (gốc + 2 lần extend), `veo.json`, `video.json` dùng clip Veo làm nền.
-   - Con người chỉ đưa dữ liệu (ảnh BTC đưa, giọng tự thu). **Video do `scripts/make_video.py` dựng tự động** (mục 4.0).
+   - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc, **hướng dẫn bấm Flow kèm 3 prompt dán sẵn** (gốc 8 giây + Extend 1 + Extend 2), tiểu phẩm, bài nói, bảng đối chiếu và **file `video.json`** cho bước hoàn thiện tự động (Bước 2).
+   - Lệnh phụ: `SỬA: ...` để sửa nhanh, `FLOW SỬA: ...` khi 1 đoạn Flow lỗi, `FLOW BỎ` để quay về video từ ảnh, `CỨU: ...` để hạ cấp đầu ra khi gặp sự cố.
+   - **Flow làm video:** Operator đọc phần C từ trên xuống, dán từng prompt vào Flow (đoạn gốc từ ảnh thật → Extend → Extend), tải clip ~22 giây về `thi/anh/`. Chi tiết ở **`FLOW-VEO-3.1.md`**.
+   - Con người chỉ đưa dữ liệu (ảnh BTC đưa, giọng tự thu) và bấm theo hướng dẫn. **Chữ, nhãn, CTA và giọng do `scripts/make_video.py` tự ghép lên clip Flow** (mục 4.0).
 3. **Sau mỗi vòng tập:** gửi video và kịch bản cho chatbot (Claude, hoặc ChatGPT Plus ở chế độ suy nghĩ sâu) để chấm theo checklist ở mục 11.4.
 
 ### 0.2. Quy tắc cho Claude khi skill này được kích hoạt
 
 - **Đang thi (có lệnh BẮT ĐẦU, CHỐT, SỬA hoặc CỨU):** trả lời **ngắn, đúng định dạng đầu ra đã quy định, không giải thích, không hỏi lại**. Thiếu thông tin thì tự chọn phương án an toàn nhất và ghi `[giả định]`. Chỉ hỏi lại khi không có ảnh hoặc thông tin sản phẩm nào.
-- **Lệnh `CHỐT VEO`, `VEO`, `VEO SỬA`, `VEO BỎ`:** đọc và làm đúng file `VEO-3.1.md` (cùng thư mục với file này, hoặc trong phần Kiến thức). Không thấy file đó thì nói rõ và trả gói CHỐT thường.
+- **Lệnh `CHỐT`, `FLOW`, `FLOW SỬA`, `FLOW BỎ`** (và lệnh cũ `CHỐT VEO`, `VEO…`): đọc và làm đúng file `FLOW-VEO-3.1.md` (cùng thư mục với file này, hoặc trong phần Kiến thức) để viết phần C (GÓI FLOW) và phần H có `background`. Không thấy file đó thì nói rõ, phần C dùng mẫu rút gọn ở mục 8.2, phần H vẫn thêm `background`. `CHỐT ẢNH` hoặc BRIEF không có `video` thì không dùng Flow.
 - **Luôn chuẩn hóa đề bài trước** (mục 6.0): câu trả lời cho BẮT ĐẦU mở đầu bằng bảng BRIEF CHUẨN HÓA. Mọi thứ phía sau (khung, JSON, tiểu phẩm) lấy giá trị từ bảng này.
 - **Nhãn là chân lý:** chỉ dùng thông tin đọc được trên ảnh nhãn hoặc do BTC cung cấp. Chữ không đọc rõ thì ghi `[không rõ]`. Không bịa công dụng, giá, khuyến mãi, số liệu, đánh giá hay chứng nhận.
 - Luôn tự soát danh sách từ cấm (mục 11.1) trước khi trả kết quả.
 - Viết tiếng Việt có dấu chuẩn. Prompt cho công cụ tạo ảnh hoặc video viết bằng tiếng Anh.
-- Claude **không tạo ảnh, video hay giọng đọc**. Claude tạo chữ: fact sheet, kịch bản, lời đọc và **`video.json`** để script tự dựng video (mục 4.0). Lệnh CHỐT luôn phải có phần H; lệnh SỬA đụng tới chữ trên video thì trả lại cả khối JSON đã sửa.
+- Claude **không tạo ảnh, video hay giọng đọc**. Claude tạo chữ: fact sheet, kịch bản, lời đọc, **hướng dẫn bấm Flow + prompt** và **`video.json`** để script tự hoàn thiện (mục 4.0). Lệnh CHỐT luôn phải có phần C và phần H; lệnh SỬA đụng tới chữ trên video thì trả lại cả khối JSON đã sửa.
 - Khi BẮT ĐẦU, đánh số ảnh theo đúng thứ tự người dùng gửi (Ảnh 1, Ảnh 2…) và ghi 1 dòng mỗi ảnh chụp gì, để `image` trong JSON khớp với tên file 1.jpg, 2.jpg… trong `thi/anh/`.
 - **Không ở chế độ thi** (đang luyện tập hoặc hỏi đáp): giải thích đầy đủ, dẫn mục liên quan trong file này.
 
@@ -45,7 +45,7 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 1. Gửi **đúng 1 tin nhắn** gồm toàn bộ câu hỏi dưới đây, đánh số, mỗi câu có sẵn **giá trị mặc định trong ngoặc**. Gửi nguyên khối câu hỏi, không thêm lời mở đầu lặp lại dòng hướng dẫn của khối. Không hỏi thêm lượt thứ hai, kể cả khi người dùng bỏ trống: câu bỏ trống dùng mặc định.
 2. Khi người dùng trả lời, gửi lại **1 tin nhắn** gồm 3 phần:
    - **`HỒ SƠ ĐỘI`**: khối tóm tắt mọi câu trả lời (đã điền mặc định cho câu bỏ trống), kèm dòng: "Dán khối này vào cuối phần hướng dẫn của Project (hoặc gửi lại ở đầu mỗi cuộc trò chuyện mới) để không phải hỏi lại."
-   - **`VIỆC CẦN LÀM TRƯỚC NGÀY THI`**: checklist **chỉ gồm việc phù hợp với câu trả lời**, theo thứ tự làm, mỗi việc 1 dòng có thời gian ước tính. Lấy từ mục 13 và các ghi chú cài đặt ở mục 4.0, 4.6, 4.7; ví dụ: máy macOS thì bỏ bước `tao-video.bat` và dùng `tao-video.sh`; BTC không cho chạy script thì thay bằng tập Google Vids/Clipchamp; chưa có Claude Pro thì bỏ Claude Design.
+   - **`VIỆC CẦN LÀM TRƯỚC NGÀY THI`**: checklist **chỉ gồm việc phù hợp với câu trả lời**, theo thứ tự làm, mỗi việc 1 dòng có thời gian ước tính. Lấy từ mục 13 và các ghi chú cài đặt ở mục 4.0, 4.6, 4.7; ví dụ: máy macOS thì bỏ bước `tao-video.bat` và dùng `tao-video.sh`; BTC không cho chạy script thì thay bằng tập Google Vids/Clipchamp; chưa có Claude Pro thì bỏ Claude Design; không có Google AI Pro hoặc còn dưới 200 credit Flow thì đi đường video từ ảnh (`CHỐT ẢNH`).
    - **`CÂU CẦN HỎI BTC`**: các câu người dùng trả lời "chưa biết".
 3. Từ đó về sau, mọi câu trả lời (kể cả trong phòng thi) dùng giá trị trong `HỒ SƠ ĐỘI` thay cho mặc định của skill: tên đội, slogan, màu thương hiệu (vào `brand_color`/`accent_color` của JSON), phân vai, kênh, giọng đọc, công cụ được phép dùng.
 
@@ -61,7 +61,7 @@ A. ĐỘI
 4. 2 màu thương hiệu (mã #RRGGBB)? (mặc định: lấy theo màu bao bì sản phẩm mỗi lần thi)
 
 B. TÀI KHOẢN VÀ MÁY
-5. Đang có những gói nào: Claude (Free/Pro, có Claude Design?), ChatGPT (Free/Plus), Gemini (Free/AI Pro), Canva (Free/Pro)? (mặc định: Claude Pro có Claude Design, ChatGPT Plus, Gemini AI Pro, Canva Pro)
+5. Đang có những gói nào: Claude (Free/Pro, có Claude Design?), ChatGPT (Free/Plus), Google AI Pro (để dùng Flow, còn bao nhiêu credit?), Canva (Free/Pro)? (mặc định: Claude Pro có Claude Design, ChatGPT Plus, Google AI Pro ~1.000 credit Flow, Canva Pro)
 6. Laptop thi chạy Windows hay macOS? Đã cài Python chưa? (mặc định: Windows, chưa cài)
 7. Muốn dùng model nào trong phòng thi? (mặc định: Sonnet, effort thấp nhất)
 
@@ -76,7 +76,7 @@ C. QUY ĐỊNH CỦA BTC (chưa biết thì ghi "chưa biết")
 
 D. VIDEO
 15. Ai đọc giọng? Thu 1 file cho cả 5 câu hay mỗi câu 1 file? (mặc định: Người tư vấn trong tiểu phẩm, 1 file)
-16. Giọng máy dự phòng? (mặc định: Gemini TTS, rồi edge-tts)
+16. Giọng máy dự phòng? (mặc định: edge-tts; Gemini TTS nếu đặt GEMINI_API_KEY)
 17. Kênh và kiểu CTA ưu tiên? (mặc định: TikTok + "Bình luận '[TỪ KHÓA]'" cho khách trẻ; Facebook/Zalo + "Nhắn Zalo '[TỪ KHÓA]'" cho khách trung niên)
 18. Có muốn dùng Claude Design làm poster trong phòng thi không? (mặc định: chỉ dùng trước ngày thi để làm template)
 ```
@@ -89,7 +89,7 @@ HỒ SƠ ĐỘI
 - Màu: brand_color …, accent_color … | Tài khoản: … | Model trong phòng thi: …
 - Laptop: … | Python: … | Script được phép: có/không/chưa biết
 - Thi lúc: … | Sản phẩm: … | Điện thoại: … | Nộp: … | Thuyết trình: … | Mạng: …
-- Giọng: …, … file | Giọng dự phòng: … | Kênh/CTA: … | Claude Design trong phòng thi: có/không
+- Giọng: …, … file | Giọng dự phòng: … | Kênh/CTA: … | Claude Design trong phòng thi: có/không | Flow: có/không, … credit
 ```
 
 ---
@@ -100,7 +100,7 @@ HỒ SƠ ĐỘI
 
 | Thành phẩm | Chuẩn |
 |---|---|
-| **Video quảng cáo** | 9:16, 1080×1920, MP4, **15–20 giây (giới hạn cứng ≤20 giây)**, có âm thanh và phụ đề, **sản phẩm thật xuất hiện ở giây 0–3**, CTA vừa nói vừa hiện chữ ở cuối, có dòng "#QuảngCáo · Có sử dụng AI" |
+| **Video quảng cáo** | 9:16, 1080×1920, MP4, **15–20 giây (giới hạn cứng ≤20 giây)**, nền là clip Flow tạo từ chính ảnh sản phẩm thật, có âm thanh và phụ đề, **sản phẩm thật xuất hiện ở giây 0–3**, CTA vừa nói vừa hiện chữ ở cuối, có dòng "#QuảngCáo · Có sử dụng AI" |
 | **Tiểu phẩm "Mini School"** | Diễn trực tiếp theo kịch bản cố định ở mục 9.2, tổng khoảng 55 giây, chia 2 phần bọc quanh video |
 | **Thuyết trình** | Đúng 2:00, gồm tiểu phẩm, chiếu video và phần giải thích 4 tiêu chí |
 | **Dự phòng** | Poster/carousel 9:16 hoặc 4:5 trên Canva với cùng thông điệp |
@@ -127,7 +127,7 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 - Báo cáo **TikTok Next 2026** nêu 3 xu hướng: Reali-TEA (chân thực), Curiosity Detours (tò mò khám phá) và Emotional ROI (mua có chủ đích, tin "thử nghiệm thực tế"). Theo tóm tắt của CafeBiz, 81% người dùng muốn thấy sản phẩm được dùng thật.
 - **95% người tiêu dùng Việt Nam** nói nội dung chân thực ảnh hưởng trực tiếp đến quyết định mua (TikTok Shop Summit VN 2026).
 - Hướng dẫn quảng cáo chính thức của TikTok: thông điệp trong 3 giây đầu, phụ đề, bắt buộc có âm thanh, CTA rõ ở cuối, phong cách DIY và ít bóng bẩy.
-- Hệ quả: **dùng ảnh thật của sản phẩm, giọng kiểu UGC nói thẳng với người xem, AI chỉ làm nền và tăng tốc.** Đừng xây chiến lược quanh một bài nhạc trend. Meme (ví dụ nhại cấu trúc "đậm đà, …, hậu vị …" của Laura Coffee) chỉ nên là lớp gia vị.
+- Hệ quả: **clip Flow luôn bắt đầu từ ảnh thật của sản phẩm (sản phẩm đứng yên, nhãn giữ nguyên), giọng kiểu UGC nói thẳng với người xem, AI chỉ tạo chuyển động và bối cảnh.** Đừng xây chiến lược quanh một bài nhạc trend. Meme (ví dụ nhại cấu trúc "đậm đà, …, hậu vị …" của Laura Coffee) chỉ nên là lớp gia vị.
 
 ### 1.4. Bản sắc đội Mini School và cầu nối với dự án ECOllect
 
@@ -145,7 +145,7 @@ Vòng 2 chiếm 70% tổng điểm và chấm 4 tiêu chí: khách hàng mục t
 
 | Thành viên | Chuyên ngành | Vai đề xuất |
 |---|---|---|
-| Phạm Gia Khánh | Trí tuệ nhân tạo | **Operator** (ngồi máy: chatbot, Gemini, CapCut). Cuối tiểu phẩm ra đồng thanh |
+| Phạm Gia Khánh | Trí tuệ nhân tạo | **Operator** (ngồi máy: Claude, Flow, script). Cuối tiểu phẩm ra đồng thanh |
 | Doãn Thanh Phương | Công nghệ thông tin | **Fact-checker + timekeeper** (giữ fact sheet, quyền phủ quyết, kiểm tra file xuất). Đóng **Chủ nhà** |
 | Trần Mai Trang | Marketing | **Strategist** (persona, khung, CTA). Đóng **Người tư vấn** |
 | Thái Thùy Trang | Thương mại điện tử | Đóng **Bạn khách**. Phụ trách kênh và CTA (TikTok, Zalo OA) trong bài nói |
@@ -155,7 +155,7 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 
 ---
 
-## 2. Chatbot, model và mức effort (đội dùng Claude Pro + ChatGPT Plus + Gemini AI Pro + Canva Pro)
+## 2. Chatbot, model và mức effort (đội dùng Claude Pro + ChatGPT Plus + Google AI Pro cho Flow + Canva Pro)
 
 ### 2.1. Đội đang có gì
 
@@ -163,7 +163,7 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 |---|---|---|
 | **Claude Pro** | Sonnet 5.5, Opus 5.5, Haiku 4.5 (và Fable 5.1 nếu có trong danh sách chọn model); Projects; tải Skill; **Claude Design** (research preview) | Hạn mức theo cửa sổ 5 giờ, rộng hơn bản Free nhiều; Claude Design và model lớn tiêu hạn mức nhanh hơn |
 | **ChatGPT Plus** | Model chính của gói Plus, chế độ suy nghĩ sâu, ChatGPT Images 2.0 | Dự phòng nóng cho chatbot |
-| **Gemini AI Pro** | Gemini Pro, **Nano Banana Pro** (khoảng 100 ảnh/ngày), **Veo 3.1 Fast** (3 video 8 giây/ngày) | Veo tính theo ngày: **không dùng Veo trước giờ thi trong ngày thi** |
+| **Google AI Pro → chỉ dùng Flow** | **Flow** (labs.google/flow): Veo 3.1 Fast, Frames to Video, Extend, Scenebuilder; Nano Banana tạo/sửa ảnh ngay trong Flow | **1.000 credit/tháng**; Veo 3.1 Fast 20 credit/lần tạo, Extend cũng 20 credit → ~60–80 credit/video. **Giữ ≥200 credit cho ngày thi**. Không dùng app Gemini thông thường |
 | **Canva Pro** | Template Pro, Brand Kit, xóa nền, Bulk Create | API tự điền template (Autofill) chỉ mở cho Canva Enterprise, nên **không tự động hóa Canva từ chatbot được** |
 
 ### 2.2. Bảng chọn
@@ -173,6 +173,7 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 | **Trong phòng thi**: BẮT ĐẦU, CHỐT, SỬA | **Claude Sonnet 5.5**, trong Project (hoặc Skill) đã nạp file này | **Thấp nhất** / tắt extended thinking | Nhanh, đọc ảnh nhãn tốt, tiếng Việt tốt. Mục tiêu mỗi lượt ≤45 giây |
 | Trong phòng thi, phương án B | Claude Opus 5.5 | **low** (mặc định của Opus 5.5 là medium, phải hạ xuống) | Dùng nếu khi tập thấy Sonnet đọc nhãn chưa chuẩn. Chậm hơn Sonnet |
 | Trong phòng thi, dự phòng nóng | ChatGPT Plus (Project chứa cùng file), trả lời nhanh | Thấp | Khi Claude chậm/hết lượt |
+| **Trong phòng thi: tạo video** | **Flow + Veo 3.1 Fast**, làm theo phần C của gói CHỐT | — | Đoạn gốc từ ảnh thật + 2 lần Extend ≈ 22 giây. Xem `FLOW-VEO-3.1.md` |
 | Trong phòng thi, ấn phẩm tĩnh đẹp (tùy chọn) | **Claude Design** ở tab riêng, chạy song song với script | — | Chỉ khi BTC yêu cầu poster/ấn phẩm tĩnh, hoặc muốn thêm poster đẹp hơn `poster.png`. Xem mục 4.6 |
 | **Trước ngày thi**: chiến lược, sửa skill, chấm video tập | **Claude Opus 5.5, effort high** (Fable 5.1 nếu có, cho phần review sâu) | Cao | Không bị giới hạn thời gian |
 | **Trước ngày thi**: bộ nhận diện, template poster | **Claude Design** → xuất sang Canva Pro | — | Làm 1 lần, dùng lại trong phòng thi |
@@ -209,34 +210,36 @@ Chạy 2 đề thử bằng model **Sonnet** (tác tử đọc nguyên `SKILL.md
 
 ## 3. Cân bằng thời gian giữa lên ý tưởng và tạo video
 
-### 3.1. Tỷ lệ khi dựng tự động: 22 / 28 / 15 / 35
+### 3.1. Tỷ lệ khi dùng Flow: 22 / 45 / 8 / 25
 
 | Pha | Thời gian | Tỷ lệ | Việc |
 |---|---|---|---|
-| **Ý tưởng** | 0:00–2:15 | 22% | Đọc nhãn, chọn 1 persona, 1 lợi ích, 1 CTA và khung kịch bản. **Chốt cứng tại 2:15** |
-| **Sản xuất tự động** | 2:15–5:00 | 28% | Dán JSON, thu giọng, chạy `tao-video.bat`. Máy tự dựng trong khoảng 30–60 giây |
-| **Kiểm và lưu** | 5:00–6:30 | 15% | Xem video, soát checklist, sửa chữ trong JSON rồi chạy lại nếu cần, lưu 2 nơi |
-| **Tập diễn** | 6:30–10:00 | 35% | Cả đội tập trọn 2 phút: tiểu phẩm + chiếu video + bài nói |
+| **Ý tưởng (Claude)** | 0:00–2:15 | 22% | Đọc nhãn, chọn 1 persona, 1 lợi ích, 1 CTA và khung kịch bản. **Chốt cứng tại 2:15**. Gói CHỐT đã có sẵn hướng dẫn bấm Flow + 3 prompt |
+| **Sản xuất (Flow)** | 2:15–6:45 | 45% | Đoạn gốc từ ảnh → Extend 1 → Extend 2 → tải clip → `tao-video.bat`. Operator chủ yếu **chờ**; trong lúc chờ: dựng bản nháp từ ảnh, thu giọng. Mốc bỏ **4:30**, mốc chốt **6:15** |
+| **Kiểm và lưu** | 6:45–7:30 | 8% | Soát clip ở giây 0/7/14/21, checklist 60 giây, lưu 2 nơi |
+| **Tập diễn** | 7:30–10:00 | 25% | Cả đội tập trọn 2 phút 2 lần. **Người không ngồi máy đã tập tiểu phẩm từ 2:30** trong lúc Flow chạy |
 
-**Nguyên lý:** 10 phút chỉ đủ để **thực thi một quy trình đã tập thuộc**, không đủ để sáng tạo từ đầu. Phần sáng tạo (hook, khung, CTA, tiểu phẩm, bố cục video) đã được làm sẵn trước ngày thi. Trong phòng thi, con người chỉ **chọn** và **đưa dữ liệu** (ảnh, giọng); máy **dựng**. Thời gian tiết kiệm được dồn cho **tập tiểu phẩm**, phần ăn điểm trực tiếp trên sân khấu.
+Nếu bỏ Flow (`FLOW BỎ` hoặc `CHỐT ẢNH`), quay về tỷ lệ cũ 22 / 28 / 15 / 35: video từ ảnh xong lúc ~4:45, tập từ 6:30.
+
+**Nguyên lý:** 10 phút chỉ đủ để **thực thi một quy trình đã tập thuộc**, không đủ để sáng tạo từ đầu. Phần sáng tạo (hook, khung, CTA, tiểu phẩm, bố cục video) đã được làm sẵn trước ngày thi. Trong phòng thi, con người chỉ **chọn**, **đưa dữ liệu** (ảnh, giọng) và **bấm theo hướng dẫn**; Flow tạo hình, script hoàn thiện. Thời gian tiết kiệm được dồn cho **tập tiểu phẩm**, phần ăn điểm trực tiếp trên sân khấu.
 
 ### 3.2. Bảy luật giữ nhịp
 
 1. **Chatbot chỉ chạy 2 lượt chính** (BẮT ĐẦU, CHỐT) và **tối đa 1 lượt SỬA**. Sau 2:15 không tạo lại kịch bản để "tìm ý hay hơn".
 2. **Con người quyết định, AI tăng tốc.** Persona, lợi ích và CTA do đội biểu quyết ở mốc 1:30–2:15, dựa trên đề xuất của chatbot.
-3. **Có bản nháp an toàn sớm:** ngay khi có `video.json` (khoảng 2:45), chạy script 1 lần bằng giọng máy để có sẵn 1 file MP4. Sau đó mới thu giọng thật và chạy lại.
+3. **Có bản nháp an toàn sớm:** bấm Tạo đoạn gốc trong Flow xong (khoảng 2:30) thì chạy `tao-video.bat` ngay: chưa có clip nên script tự dựng từ ảnh, có sẵn 1 file MP4 để nộp nếu Flow hỏng.
 4. **Sửa chữ thì sửa thẳng trong `video.json`** rồi chạy lại (30–60 giây). Không quay lại chatbot cho lỗi chính tả.
 5. **Chữ trên video do script vẽ bằng font tiếng Việt.** Không để AI tạo ảnh vẽ chữ tiếng Việt.
-6. **Ảnh AI (Gemini) và clip Veo là tùy chọn, không nằm trên đường chính.** Chỉ dùng khi ảnh BTC đưa quá xấu, và phải xong trước 4:00.
+6. **Flow có mốc bỏ cứng:** 4:30 chưa có đoạn gốc dùng được thì `FLOW BỎ`; 6:15 chưa xong Extend 2 thì tải phần đã có. Không chờ thêm, không tạo lại lần thứ hai. Sửa ảnh bằng Nano Banana (trong Flow) chỉ khi ảnh BTC quá xấu.
 7. **Người không ngồi máy không bao giờ ngồi chờ.** Họ làm fact sheet tay, tiểu phẩm và bài nói song song.
 
 ---
 
 ## 4. Công cụ tạo video
 
-### 4.0. Cách mặc định: dựng hoàn toàn tự động bằng `scripts/make_video.py`
+### 4.0. Cách mặc định: Claude viết → Flow tạo clip → `scripts/make_video.py` tự hoàn thiện
 
-Con người chỉ đưa **dữ liệu**: ảnh sản phẩm BTC đưa và giọng đọc tự thu. Chatbot viết kịch bản dưới dạng JSON (phần H của gói CHỐT). Script tự dựng video, không cần thao tác trên timeline.
+Con người chỉ đưa **dữ liệu** (ảnh sản phẩm BTC đưa, giọng đọc tự thu) và **bấm Flow theo phần C** của gói CHỐT. Flow tạo clip ~22 giây từ ảnh thật (gốc 8 giây + 2 lần Extend, xem `FLOW-VEO-3.1.md`). Chatbot viết chữ dưới dạng JSON (phần H). Script ghép tất cả, không cần thao tác trên timeline.
 
 **Script tự làm những gì:**
 
@@ -248,9 +251,9 @@ Con người chỉ đưa **dữ liệu**: ảnh sản phẩm BTC đưa và giọ
 - Trộn nhạc nền (nếu có) ở âm lượng thấp, làm mờ cuối.
 - Xuất thêm `poster.png` (khung CTA, làm poster dự phòng) và `storyboard.png` (5 khung hình, in ra làm phao).
 - **Theo BRIEF (mục 6.0):** 4 tỉ lệ khung `9:16`, `4:5`, `1:1`, `16:9`; đầu ra `video`, `poster`, `carousel` (mỗi cảnh 1 ảnh PNG); độ dài tối đa tùy chỉnh; cảnh `blur` cho nỗi đau; `say` cho câu đọc khác chữ hiển thị; không có ảnh thì tự làm thẻ chữ tên sản phẩm. Chỉ xuất poster/carousel (không có `video`) thì xong trong khoảng 1–2 giây.
-- Chưa có giọng: thử giọng máy theo thứ tự **Gemini TTS** (nếu đã đặt `GEMINI_API_KEY`, lấy miễn phí ở aistudio.google.com) → **edge-tts**. Không được thì vẫn ra video có nhạc và phụ đề, kèm cảnh báo.
-- **Nền Veo liên tục:** `"background": {"video": "veo.mp4", ...}` trong `video.json` → cả video chạy trên 1 clip Veo dài (gốc + extend), tự tăng tốc tối đa 1,3 lần để vừa giọng đọc/`max_seconds`, cảnh `fit: blur` làm mờ chính clip, tiếng Veo trộn nhỏ dưới giọng đọc. `--anh` (hoặc `tao-video-anh.bat`) bỏ qua clip để dựng bản nháp từ ảnh. Clip tạo tự động bằng `scripts/veo_extend.py` / `tao-veo.bat` (tốn phí API) hoặc bấm tay trong Flow: xem `VEO-3.1.md`.
-- **Clip Veo/Gemini:** file `.mp4/.mov/.webm` trong `anh/` được dùng như ảnh; cảnh trỏ tới clip sẽ chạy clip tràn khung (lặp lại nếu clip ngắn hơn cảnh), chữ đè lên.
+- Chưa có giọng: script tự thử giọng máy theo thứ tự **Gemini TTS** (chỉ khi đã đặt `GEMINI_API_KEY`) → **edge-tts**. Không được thì vẫn ra video có nhạc và phụ đề, kèm cảnh báo.
+- **Nền clip Flow liên tục:** `"background": {"video": "veo.mp4", ...}` trong `video.json` → cả video chạy trên 1 clip Flow dài (gốc + Extend), tự tăng tốc tối đa 1,3 lần để vừa giọng đọc/`max_seconds`, cảnh `fit: blur` làm mờ chính clip, tiếng Flow trộn nhỏ dưới giọng đọc. Không thấy `veo.mp4` thì lấy **clip mới nhất trong `anh/`** (tải từ Flow về không cần đổi tên); `anh/` chưa có clip nào thì **tự dựng từ ảnh** bằng chính file JSON đó. `tao-video-anh.bat` (hoặc `--anh`) luôn dựng từ ảnh.
+- **Clip lẻ:** cảnh có `"image"` trỏ tới file `.mp4/.mov/.webm` trong `anh/` sẽ chạy clip tràn khung (lặp lại nếu clip ngắn hơn cảnh), chữ đè lên.
 - **Tự soát trước khi dựng** (dòng `KIỂM TRA TỰ ĐỘNG`): từ cấm, tiêu đề quá 7 từ, lời đọc quá dài so với `max_seconds`, thiếu nhãn #QuảngCáo, thiếu cảnh CTA. Chỉ cảnh báo, không chặn.
 - Tiêu đề và nút CTA tự thu nhỏ chữ (tối đa còn 70%) cho vừa 1 dòng, không đè lên ảnh sản phẩm.
 
@@ -259,7 +262,7 @@ Con người chỉ đưa **dữ liệu**: ảnh sản phẩm BTC đưa và giọ
 ```
 thi/
   video.json   <- dán phần H của gói CHỐT (dán cả khối ```json cũng được)
-  anh/         <- 1.jpg, 2.jpg, 3.jpg... đúng thứ tự đã gửi chatbot
+  anh/         <- 1.jpg, 2.jpg, 3.jpg... đúng thứ tự đã gửi chatbot + clip tải từ Flow (tên gì cũng được)
   giong/       <- 1 file giọng cho cả 5 câu (nghỉ ~0,5 giây giữa các câu) HOẶC 5 file 1.m4a ... 5.m4a
   nhac/        <- (tùy chọn) 1 bài nhạc miễn phí bản quyền
 ```
@@ -276,13 +279,13 @@ thi/
 
 | Tầng | Công cụ | Vai trò | Ghi chú tháng 10/2026 |
 |---|---|---|---|
-| **A. Trục chính (tự động)** | **`make_video.py`** (Python + ffmpeg, miễn phí, chạy offline) | Dựng toàn bộ video từ JSON + ảnh + giọng (mục 4.0) | Ra video trong khoảng 30–60 giây, chạy lại bao nhiêu lần cũng được, không hạn mức, không watermark |
+| **A. Tạo hình (đường chính)** | **Flow + Veo 3.1 Fast** (gói Google AI Pro) | Clip ~22 giây từ ảnh thật: gốc 8 giây + 2 lần Extend, theo phần C của gói CHỐT | ~60–80 credit/video trên 1.000 credit/tháng. Mốc bỏ 4:30. Xem `FLOW-VEO-3.1.md` |
+| **A. Hoàn thiện (tự động)** | **`make_video.py`** (Python + ffmpeg, miễn phí, chạy offline) | Ghép giọng, phụ đề, tiêu đề, nhãn, CTA lên clip Flow; không có clip thì dựng từ ảnh (mục 4.0) | 30–60 giây, chạy lại bao nhiêu lần cũng được, không hạn mức |
 | A. Dự phòng thủ công | **CapCut desktop, bản Free** | Dựng tay trên timeline khi không chạy được script | **Chỉ dùng tài nguyên không có biểu tượng Pro**. Xem mục 4.3 và 4.4 |
-| **B. Chỉnh ảnh (tùy chọn)** | **Gemini AI Pro (Nano Banana Pro)**, ChatGPT Images 2.0 | Đổi nền **trên ảnh thật** khi ảnh BTC quá xấu | Thao tác tay ~1 phút. Lưu ảnh mới vào `anh/` theo đúng số chatbot dùng |
-| **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast trong app Gemini** (hoặc Flow) | 1 clip 8 giây tạo từ ảnh thật | Gói AI Pro: **3 clip/ngày** trong app Gemini. Lưu clip `.mp4` vào `anh/` (vd `4.mp4`), JSON ghi `"image": 4`: **script tự chèn clip vào cảnh**, chữ vẫn đè lên. Khởi chạy ngay sau CHỐT, quá 5:00 chưa xong thì bỏ |
-| **Giọng đọc** | **Thành viên tự thu** → **Gemini TTS** (Google AI Studio, miễn phí, có tiếng Việt; script tự gọi nếu có `GEMINI_API_KEY`) → edge-tts → TTS của Clipchamp/CapCut | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend |
+| **B. Chỉnh ảnh (tùy chọn)** | **Nano Banana trong Flow** (không tốn credit Veo), ChatGPT Images 2.0 | Đổi nền **trên ảnh thật** khi ảnh BTC quá xấu (Bước 1 của phần C) | ~1 phút. Dùng ảnh đã sửa làm khung đầu cho Flow; lưu thêm vào `anh/` nếu muốn dùng cho bản từ ảnh |
+| **Giọng đọc** | **Thành viên tự thu** → giọng máy do script tự gọi: edge-tts (miễn phí), hoặc Gemini TTS nếu đã đặt `GEMINI_API_KEY` → TTS của Clipchamp/CapCut | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend |
 | **Dự phòng đầu ra** | `poster.png` do script xuất; **Canva Pro** | Poster/carousel | Canva Pro có xóa nền và template Pro, dựng sẵn template Mini School trước ngày thi |
-| Viết chữ | Claude Pro (Project/Skill), ChatGPT Plus, Gemini AI Pro | Fact sheet, kịch bản, JSON | Không phải nút thắt thời gian |
+| Viết chữ | Claude Pro (Project/Skill), dự phòng ChatGPT Plus | Fact sheet, kịch bản, hướng dẫn Flow, JSON | Không phải nút thắt thời gian. Không dùng app Gemini |
 | Nhạc, font | YouTube Audio Library, thư viện nhạc miễn phí của CapCut; font Be Vietnam Pro (Google Fonts) | Âm thanh, chữ | Đều miễn phí |
 
 ### 4.2. Không dùng trong 10 phút
@@ -300,7 +303,7 @@ thi/
 | Template, hiệu ứng, giọng đọc, nhạc **có biểu tượng Pro** trong CapCut | Dùng vào thì bị đòi trả phí hoặc dính watermark khi xuất |
 | Magic Video của Canva (tự dựng video từ ảnh) | Danh sách ngôn ngữ hỗ trợ không có tiếng Việt, không khớp giọng đọc theo cảnh, khó kiểm soát độ dài ≤20 giây |
 | Tự động hóa Canva qua chatbot (Autofill API) | Chỉ mở cho Canva Enterprise, gói Pro không dùng được |
-| Photoroom, PixVerse, ElevenLabs | Không cần nữa vì Gemini AI Pro và ChatGPT Plus đã làm được. Bớt tài khoản thì bớt rủi ro đăng nhập |
+| Photoroom, PixVerse, ElevenLabs | Không cần nữa vì Flow (Nano Banana, Veo) và ChatGPT Plus đã làm được. Bớt tài khoản thì bớt rủi ro đăng nhập |
 | Mua CapCut Pro | Không cần. Quy trình ở mục 4.4 chỉ dùng tính năng miễn phí |
 
 ### 4.3. CapCut có phải "edit bằng AI" không, và có mất phí không?
@@ -338,7 +341,7 @@ Tên menu dưới đây theo giao diện tiếng Việt phổ biến. Bản cậ
 **B. Trong phòng thi (3:30–7:00), chỉ thay nội dung**
 
 1. **Nhân bản** dự án mẫu đúng khung đã chốt. Không sửa trực tiếp dự án gốc.
-2. **Thay ảnh:** nhập ảnh thật hoặc ảnh từ Gemini, bấm chuột phải vào từng ảnh mẫu, chọn **Thay thế**. Thời lượng và hiệu ứng zoom giữ nguyên.
+2. **Thay ảnh:** nhập ảnh thật, ảnh đã sửa bằng Nano Banana trong Flow, hoặc clip Flow, bấm chuột phải vào từng ảnh mẫu, chọn **Thay thế**. Thời lượng và hiệu ứng zoom giữ nguyên.
 3. **Một lần gõ ra cả giọng lẫn phụ đề:** dán lời đọc của từng cảnh (mục B trong gói CHỐT) vào 5 khối chữ phụ đề. Chọn cả 5 khối, vào thẻ **Chuyển văn bản thành giọng nói** ở bảng bên phải, chọn giọng tiếng Việt miễn phí đã thử trước, bấm tạo. CapCut tạo 5 đoạn audio khớp với 5 khối chữ, nên **không cần phụ đề tự động**.
 4. **Sửa tiêu đề** ≤7 từ mỗi cảnh và chữ CTA ở end card.
 5. **Căn thời lượng:** kéo đầu/cuối mỗi ảnh khớp với audio. Nếu tổng vượt 20 giây thì tăng tốc audio TTS lên 1,1–1,2 lần hoặc bớt chữ. **Nhìn đồng hồ timeline: tổng ≤20 giây.**
@@ -389,26 +392,25 @@ Màu nền [brand_color], màu nhấn [accent_color], font Be Vietnam Pro. Khôn
 Chữ quan trọng tránh 120px trên cùng và 380px dưới cùng (vùng giao diện TikTok che).
 ```
 
-### 4.7. Gemini (gói AI Pro) và công cụ video miễn phí: chọn gì trong 10 phút
+### 4.7. Flow (gói Google AI Pro) và công cụ video miễn phí: chọn gì trong 10 phút
 
 | Công cụ | Dùng vào việc gì | Chi phí | Kết luận cho 10 phút |
 |---|---|---|---|
-| **App Gemini, Gem chứa skill** | Chatbot dự phòng nóng: dán cùng prompt BẮT ĐẦU/CHỐT | Có trong AI Pro | **Dùng** (dự phòng) |
-| **Nano Banana Pro** (trong app Gemini) | Đổi nền ảnh thật, tách sản phẩm | Khoảng 100 ảnh/ngày với AI Pro | **Dùng khi ảnh BTC xấu**, tối đa 1 lần sửa |
-| **Veo 3.1 Fast** (app Gemini) | 1 clip 8 giây từ ảnh thật | 3 clip/ngày với AI Pro | App Gemini **không có Extend**: chỉ dùng khi cần 1 clip lẻ |
-| **Flow + Veo 3.1 (Extend)** | **Chế độ Veo đầy đủ**: clip gốc 8s + 2 lần Extend (+7s mỗi lần) ≈ 22s, làm nền cho cả video. Xem **`VEO-3.1.md`** | Theo các nguồn 2026: ~20 credit/clip Fast 8s + ~10 credit/Extend ≈ 40 credit/video trên 1.000 credit/tháng của AI Pro | **Dùng khi muốn video động hoàn chỉnh**; có mốc bỏ 4:30 |
-| **Veo 3.1 qua Gemini API** (`tao-veo.bat`) | Như trên nhưng **tự động hoàn toàn** | **Tốn phí**, không có bản miễn phí, không nằm trong AI Pro: Fast 720p ≈ $0,10/giây (~$2,20/video) | Dùng nếu đội chấp nhận trả phí; phải thử 1 lần trước ngày thi |
-| **Google AI Studio – tạo giọng (Gemini TTS)** | Giọng máy tiếng Việt khi không thu được giọng: tạo trên web rồi tải về `giong/`, hoặc script tự gọi qua `GEMINI_API_KEY` | Miễn phí | **Dùng làm giọng dự phòng số 1**. Đường tự gọi qua API **chưa kiểm chứng** (môi trường thử chặn mạng): phải thử trên laptop |
-| **Google Vids** | Tạo video từ prompt, giọng AI có tiếng Việt (từ 4/2026), 10 lượt tạo clip Veo/tháng miễn phí; AI Pro có thêm nhạc Lyria, avatar | Miễn phí với tài khoản Google | **Phương án dự phòng "tất cả trong Google"** khi BTC không cho chạy script. Chưa kiểm chứng tốc độ và chất lượng tiếng Việt: tập thử 1 lần trước ngày thi |
-| **Clipchamp** (có sẵn trên Windows 11) | Dựng tay: ảnh + TTS + phụ đề | Miễn phí: xuất 1080p **không watermark**, TTS 80+ ngôn ngữ (cần kiểm tra giọng tiếng Việt trên máy) | **Dự phòng thủ công số 1**, ít bẫy tài nguyên trả phí hơn CapCut |
-| **CapCut desktop Free** | Dựng tay (mục 4.4) | Miễn phí nếu tránh tài nguyên Pro | Dự phòng thủ công số 2 |
+| **Flow + Veo 3.1 Fast** (Frames to Video + Extend ×2) | **Đường chính**: clip gốc 8 giây từ ảnh thật + 2 lần Extend (+7 giây/lần) ≈ 22 giây, làm nền cho cả video. Xem **`FLOW-VEO-3.1.md`** | 20 credit/lần tạo, Extend cũng 20 credit → ~60–80 credit/video trên 1.000 credit/tháng của AI Pro | **Dùng**, có mốc bỏ 4:30 và mốc chốt 6:15 |
+| **Nano Banana trong Flow** | Đổi nền ảnh thật khi ảnh BTC xấu, làm khung đầu cho Veo | Không tốn credit Veo | Dùng khi ảnh xấu, tối đa 1 lần |
+| Veo 3.1 Quality | Chất lượng cao hơn | 100 credit/lần, chậm hơn | **Không dùng** trong 10 phút |
+| **App Gemini thông thường** (Gem, Veo trong app, Nano Banana trong app) | — | — | **Không dùng**: không có Extend, hạn mức riêng, thêm 1 tab phải chuyển qua lại. Mọi việc tạo hình làm trong Flow |
+| **Veo qua Gemini API** | Tự động hoàn toàn | Tốn phí riêng, không nằm trong AI Pro | **Không dùng** (đội đã chọn Flow) |
+| **Clipchamp** (có sẵn trên Windows 11) | Dựng tay: ảnh/clip + TTS + phụ đề | Miễn phí: xuất 1080p **không watermark** | Dự phòng thủ công số 1 khi BTC cấm chạy script |
+| **CapCut desktop Free** | Dựng tay (mục 4.4), thêm chữ lên clip Flow | Miễn phí nếu tránh tài nguyên Pro | Dự phòng thủ công số 2 |
+| Google Vids | Tạo video từ prompt, giọng AI tiếng Việt | Miễn phí | Không cần nữa khi đã có Flow |
 | Kling, Hailuo, HeyGen, InVideo, Runway, Pika, Luma (bản free) | — | — | **Không dùng**: hàng đợi lâu, watermark, hết credit (mục 4.2) |
 
 **Chuỗi ưu tiên cuối cùng:**
 
-1. **Script tự động** với ảnh BTC + giọng tự thu. Tùy chọn thêm ảnh Nano Banana hoặc clip Veo vào `anh/`.
-2. Không thu được giọng: **Gemini TTS** (AI Studio, tải file về `giong/`, hoặc script tự gọi), rồi edge-tts.
-3. BTC không cho chạy script: **Google Vids** (nếu đã tập thấy ổn), hoặc **Clipchamp**/CapCut làm tay theo kịch bản phần A–B.
+1. **Claude → Flow (gốc + Extend ×2) → `tao-video.bat`** với giọng tự thu.
+2. Flow lỗi, chậm hoặc hết credit: **video từ ảnh** bằng chính file JSON đó (`tao-video.bat` khi `anh/` chưa có clip, hoặc `tao-video-anh.bat`).
+3. BTC không cho chạy script: tải clip Flow → **Clipchamp/CapCut** thêm chữ, nhãn, CTA, giọng theo phần A–B.
 4. Mọi đường video hỏng: `poster.png`/carousel của script, hoặc poster Claude Design (mục 4.6).
 
 ## 5. Run-sheet 10 phút trên 1 máy tính
@@ -420,12 +422,14 @@ Chữ quan trọng tránh 120px trên cùng và 380px dưới cùng (vùng giao 
 | 0:00–0:45 | Chép ảnh BTC vào `thi/anh/` (đặt tên 1.jpg, 2.jpg…), gửi **`BẮT ĐẦU` + ảnh theo đúng thứ tự** cho chatbot | Đọc to nhãn, ghi tay FACT SHEET | Điền thẻ WHO–WHEN–PAIN–WIN (mục 6.1) | Quan sát sản phẩm, ghi ý cho câu mở | Fact sheet |
 | 0:45–1:30 | Đọc kết quả Bước 1 cho cả đội | So fact sheet của chatbot với nhãn thật | So đề xuất persona với thẻ của mình | — | 2 phương án persona |
 | **1:30–2:15** | Gửi **`CHỐT: ...`** | **Cả đội biểu quyết 1 persona, 1 lợi ích, 1 CTA, 1 khung. CHỐT CỨNG 2:15** | | | Gói sản xuất (có JSON) |
-| 2:15–2:45 | Dán phần H vào `thi/video.json`, kéo thả `thi` vào `tao-video.bat` → **bản nháp an toàn** bằng giọng máy. (Tùy chọn) tab Gemini: tạo clip Veo từ ảnh 1, xong thì lưu vào `anh/` | So từng câu kịch bản và phụ đề với fact sheet | Nhận [S1]–[S8] của tiểu phẩm (mục 9.2), chép lên thẻ thoại | Nhận bài nói 40 giây | Bản nháp MP4 |
-| 2:45–4:00 | Người đọc giọng (đề xuất: Người tư vấn) thu **1 file đọc 5 câu**, nghỉ ~0,5 giây giữa các câu, lưu vào `thi/giong/` | Soát chữ trong `video.json` (dấu, tên sản phẩm, con số) | Tập tiểu phẩm (nói nhỏ) | Tập bài nói | File giọng |
-| 4:00–4:45 | Chạy lại `tao-video.bat` → video giọng thật tự mở | Chuẩn bị checklist | | | Video chính |
-| 4:45–6:00 | Nếu có lỗi chữ: sửa thẳng trong `video.json` rồi chạy lại (30–60 giây) | **Chạy checklist 60 giây** (mục 11.4), dừng hình soát logo | | | Bản cuối |
-| 6:00–6:30 | Chép `out/` sang USB + Drive, mở sẵn video ở chế độ toàn màn hình | — | | | File nộp |
-| **6:30–10:00** | **Cả đội tập trọn 2 phút 2–3 lần**: tiểu phẩm → chiếu video → bài nói. Timekeeper bấm giờ | | | | Màn diễn |
+| 2:15–2:30 | **Flow Bước 2** (phần C): Frames to Video, tải ảnh khung đầu, dán prompt gốc → Tạo | So từng câu kịch bản và phụ đề với fact sheet | Nhận [S1]–[S8] của tiểu phẩm (mục 9.2), chép lên thẻ thoại | Nhận bài nói 40 giây | Đoạn gốc đang tạo |
+| 2:30–3:00 | Trong lúc chờ: dán phần H vào `thi/video.json`, kéo thả `thi` vào `tao-video.bat` → **bản nháp an toàn từ ảnh** | Soát chữ trong `video.json` (dấu, tên sản phẩm, con số) | Tập tiểu phẩm (nói nhỏ) | Tập bài nói | Bản nháp MP4 |
+| 3:00–4:30 | Flow Bước 3 chọn bản đúng nhãn → **Bước 4 Extend 1**. Người đọc giọng (đề xuất: Người tư vấn) thu **1 file đọc 5 câu**, nghỉ ~0,5 giây giữa các câu, lưu vào `thi/giong/` | Dừng hình soát nhãn đoạn gốc | Tập tiểu phẩm | Tập bài nói | File giọng |
+| **4:30** | **Mốc bỏ Flow:** chưa có đoạn gốc dùng được → `FLOW BỎ`, chạy lại `tao-video.bat` với giọng thật | Timekeeper hô | | | |
+| 4:30–6:15 | **Bước 5 Extend 2** → **Bước 6** tải cả cảnh vào `thi/anh/` → `tao-video.bat` (giọng thật + clip Flow) → video tự mở. **6:15 là mốc chốt**: Extend 2 chưa xong thì tải phần đã có | | | | Video chính |
+| 6:15–7:00 | Lỗi chữ: sửa thẳng trong `video.json` rồi chạy lại (30–60 giây) | **Bước 7 soát clip** (giây 0/7/14/21) + **checklist 60 giây** (mục 11.4) | | | Bản cuối |
+| 7:00–7:30 | Chép `out/` sang USB + Drive, mở sẵn video ở chế độ toàn màn hình | — | | | File nộp |
+| **7:30–10:00** | **Cả đội tập trọn 2 phút 2 lần**: tiểu phẩm → chiếu video → bài nói. Timekeeper bấm giờ | | | | Màn diễn |
 
 ### 5.1. Phân vai theo số người
 
@@ -484,7 +488,7 @@ Mục tiêu: dù BTC đưa đồ vật gì và yêu cầu gì, đội luôn ch�
 |---|---|
 | Chỉ có 1 ảnh | Dùng lại ảnh đó cho mọi cảnh, đổi `fit`: cảnh 1 và 5 `card`, cảnh nỗi đau `blur`, cảnh bằng chứng `card` |
 | Không có ảnh | Để trống `anh/`, điền `product_name`: script tự làm thẻ chữ trên nền màu thương hiệu. Báo BTC/giám khảo là chưa có ảnh |
-| Ảnh xấu, nền lộn xộn | Mặc định `card` (nền tự làm mờ) là đủ. Chỉ khi quá xấu mới chỉnh bằng Gemini (mục 8.1) |
+| Ảnh xấu, nền lộn xộn | Mặc định `card` (nền tự làm mờ) là đủ. Chỉ khi quá xấu mới chỉnh bằng Nano Banana trong Flow (mục 8.1, Bước 1 của phần C) |
 | Có ảnh bối cảnh đẹp | `cover` cho cảnh đó |
 | Cảnh nói về nỗi đau, cách làm cũ | `blur`: **không chiếu sản phẩm** khi đang nói về vấn đề, tiêu đề to giữa khung |
 | Con số đọc khác cách viết ("304", "1,2 lít") | `caption` viết số, `say` viết cách đọc ("ba lẻ tư", "một phẩy hai lít") |
@@ -555,7 +559,7 @@ Kèm: nỗi đau cụ thể · cách làm cũ của họ khi chưa có sản ph�
 
 ```
 CHỐT: khách hàng = <phương án 1/2 hoặc tự ghi>; lợi ích chính = <…>; CTA = <…>; khung = <PAS/BAB/3 lý do>.
-Chỉ dùng FACT SHEET ở trên. Trả lời NGẮN, đúng 8 phần sau, không giải thích:
+Chỉ dùng FACT SHEET ở trên. Trả lời NGẮN, đúng 8 phần sau, không giải thích. Phần C và H theo file FLOW-VEO-3.1.md:
 
 A. KỊCH BẢN VIDEO 9:16, TỔNG 18–20 GIÂY (không vượt 20s)
 Bảng: Giây | Hình (ảnh thật nào / cảnh nào) | Lời đọc | Chữ trên màn hình (≤7 từ).
@@ -564,7 +568,7 @@ Giọng tự nhiên kiểu review thật (UGC), nói thẳng với người xem.
 
 B. LỜI ĐỌC TTS: chia đúng 5 đoạn đánh số theo 5 cảnh (để dán vào 5 khối chữ phụ đề trong CapCut), TỔNG ≤55 tiếng (âm tiết), có dấu câu để ngắt nghỉ.
 
-C. (TÙY CHỌN, chỉ khi ảnh BTC quá xấu) PROMPT ẢNH (tiếng Anh): 2 prompt chỉnh ảnh thật (đổi nền theo bối cảnh khách hàng) + 1 prompt Veo image-to-video 8s. Theo mẫu mục 8.
+C. GÓI FLOW (FLOW-VEO-3.1.md mục 3): C0 dòng tóm tắt, C1 kế hoạch 3 đoạn, C2 hướng dẫn bấm Flow Bước 0–7 kèm prompt tiếng Anh dán sẵn (Bước 1 sửa ảnh ghi "BỎ QUA" nếu ảnh ổn; Bước 2 đoạn gốc 8s từ ảnh thật; Bước 4, 5 Extend 1, 2). Cùng 1 câu bối cảnh + ánh sáng ở cả 3 prompt. Lệnh CHỐT ẢNH hoặc BRIEF không có video: ghi "Không dùng Flow".
 
 D. TIỂU PHẨM MINI SCHOOL (kịch bản cố định ở mục 9.2): chỉ điền các chỗ trống [S1]–[S8], mỗi chỗ ≤12 tiếng, nói được thành lời tự nhiên. [S8] phải trùng nguyên văn CTA của video. Ghi đạo cụ cần có (ưu tiên chính sản phẩm thật và vật dụng của "cách làm cũ").
 
@@ -574,13 +578,14 @@ F. BẢNG ĐỐI CHIẾU: mọi tuyên bố trong A, B, D → dòng Fx tương �
 
 G. TỰ SOÁT: có/không dùng từ cấm (nhất, số 1, duy nhất, tốt nhất, 100%, chữa, trị, khỏi, No.1, best); có/không so sánh với thương hiệu khác; có/không cần dòng khuyến cáo bắt buộc (thực phẩm bảo vệ sức khỏe).
 
-H. VIDEO.JSON cho script dựng tự động: 1 khối ```json duy nhất, đúng khóa sau, không thêm khóa khác. Các giá trị ratio, max_seconds, outputs, số cảnh lấy từ BRIEF:
+H. VIDEO.JSON cho script hoàn thiện tự động: 1 khối ```json duy nhất, đúng khóa sau, không thêm khóa khác. Các giá trị ratio, max_seconds, outputs, số cảnh lấy từ BRIEF. Có dùng Flow thì giữ khóa "background"; CHỐT ẢNH / FLOW BỎ thì xóa khóa đó:
 {"brand_color": "#RRGGBB lấy từ màu chủ đạo của bao bì", "accent_color": "#RRGGBB màu tương phản cho tiêu đề và nút CTA",
  "label": "#QuảngCáo · Có sử dụng AI", "ratio": "9:16", "max_seconds": 20, "outputs": ["video", "poster"],
  "product_name": "tên sản phẩm (dùng khi không có ảnh)",
+ "background": {"video": "veo.mp4", "fit": "speed", "audio": "mix", "audio_volume": 0.25},
  "scenes": [ đúng 5 cảnh theo kịch bản A:
    {"image": <số thứ tự ảnh đã gửi, 1 = ảnh đầu tiên; cảnh 1 phải là ảnh thấy rõ sản phẩm>,
-    "fit": "card" (mặc định) | "cover" (ảnh bối cảnh đẹp) | "blur" (cảnh nói về nỗi đau/cách làm cũ: không chiếu sản phẩm),
+    "fit": "card" (mặc định) | "cover" (ảnh bối cảnh đẹp) | "blur" (cảnh nói về nỗi đau/cách làm cũ: không chiếu sản phẩm; với clip Flow thì làm mờ clip),
     "title": "chữ trên màn hình ≤7 từ",
     "caption": "phụ đề hiện trên màn hình, trùng ý đoạn tương ứng ở phần B",
     "say": "(chỉ khi cách đọc khác cách viết, vd số) câu đọc nguyên văn"},
@@ -593,7 +598,7 @@ H. VIDEO.JSON cho script dựng tự động: 1 khối ```json duy nhất, đún
 - `SỬA: <vấn đề>`: Claude chỉ sửa đúng phần được nêu, giữ nguyên các phần khác, trả về phần đã sửa.
 - `CỨU: rút 15s`: rút kịch bản về biến thể 15 giây (mục 7.4).
 - `CỨU: poster`: trả lại JSON với `"outputs": ["poster", "carousel"]` (script ra poster trong 1–2 giây), kèm nội dung poster cho Claude Design/Canva (mục 4.6, 8.3).
-- `CHỐT VEO: ...` / `VEO` / `VEO SỬA: ...` / `VEO BỎ`: chế độ Veo 3.1, xem `VEO-3.1.md`.
+- `FLOW`: chỉ trả lại GÓI FLOW (phần C). `FLOW SỬA: <đoạn lỗi>`: prompt mới cho đúng đoạn đó. `FLOW BỎ`: trả lại phần H không có `background`. `CHỐT ẢNH: ...`: gói CHỐT không dùng Flow. Chi tiết ở `FLOW-VEO-3.1.md` (lệnh cũ `CHỐT VEO`, `VEO…` hiểu như trên).
 - `SỬA: BRIEF <trường> = <giá trị>` (vd `SỬA: BRIEF ratio = 4:5`): cập nhật BRIEF và trả lại cả khối JSON.
 - `CỨU: hết mạng`: Claude không dùng được, chuyển sang kịch bản điền tay ở mục 7 và kho CTA ở mục 7.6.
 
@@ -702,7 +707,7 @@ Tổng lời đọc khoảng 44 tiếng, dưới giới hạn 55.
 
 ## 8. Prompt cho công cụ ảnh, video và poster
 
-### 8.1. Chỉnh ảnh thật (Gemini / ChatGPT Images; đính kèm ảnh sản phẩm)
+### 8.1. Chỉnh ảnh thật (Nano Banana trong Flow / ChatGPT Images; đính kèm ảnh sản phẩm)
 
 ```
 Use the attached product photo. Keep the product, logo, colors, shape and label text exactly unchanged.
@@ -711,16 +716,21 @@ Natural realistic lighting, product in sharp focus, empty space at the top for t
 No text, no letters, no captions, no extra objects on the product. Vertical 9:16.
 ```
 
-### 8.2. Clip Veo 3.1 image-to-video (tùy chọn, khởi chạy trước 2:30)
+### 8.2. Prompt Flow rút gọn (chỉ dùng khi chatbot không đọc được `FLOW-VEO-3.1.md`)
+
+Đoạn gốc (Frames to Video, ảnh thật làm khung đầu), rồi 2 lần Extend. Cùng 1 câu `[SET]` ở cả 3 prompt:
 
 ```
-Use the attached product photo as the exact first frame and exact product. Keep the product, logo, colors
-and label text completely unchanged; the product rests completely still on a [surface]. Only the background,
-lighting and camera move slowly (gentle push-in). Scene: [persona context]. No text, no captions, no letters,
-no people's faces. Vertical 9:16, 6 seconds.
+1) Start exactly from the provided first frame. Photorealistic vertical 9:16 product commercial, 8 seconds, [SET].
+The [PRODUCT] stays completely still and unchanged, label facing the camera. [ONE ACTION]. Camera: slow push-in.
+Audio: ambient only, no speech. No text, no new logos, no human faces.
+2) Continue seamlessly from the last frame: [SET], same unchanged [PRODUCT]. [ONE ACTION showing the main benefit, hands only].
+Camera: slow orbit. Ambient only, no speech, no text, no faces.
+3) Continue seamlessly: [SET]. Hands leave the frame. Clean centered hero shot of the [PRODUCT], completely still,
+label facing the camera, empty space above and below. No speech, no text, no faces.
 ```
 
-**Kiểm tra bắt buộc:** dừng video ở vài khung hình, so logo và chữ trên nhãn với ảnh gốc. Không có thiết lập nào giữ nhãn nguyên vẹn suốt chuyển động. Méo một chút cũng phải bỏ clip, vì tiêu chí "thông tin chính xác" quan trọng hơn hiệu ứng. Cách an toàn hơn là ghép PNG sản phẩm thật (đã xóa nền) lên nền do AI tạo.
+**Kiểm tra bắt buộc:** dừng video ở vài khung hình, so logo và chữ trên nhãn với ảnh gốc. Không có thiết lập nào giữ nhãn nguyên vẹn suốt chuyển động. Méo một chút cũng phải bỏ clip, vì tiêu chí "thông tin chính xác" quan trọng hơn hiệu ứng. Đoạn gốc méo thì `FLOW BỎ`: video từ ảnh thật vẫn đủ 4 tiêu chí.
 
 ### 8.3. Poster / carousel dự phòng (Canva)
 
@@ -915,12 +925,14 @@ Nói rõ đây là **benchmark** hoặc **số liệu khảo sát**, không hứ
 | Mạng chập chờn | Trang tải hơn 20 giây | Chuyển hotspot SIM khác nhà mạng (nếu BTC cho phép). Script dựng video chạy offline, chỉ chatbot và giọng máy cần mạng |
 | Script báo `[LỖI]` | Dòng `[LỖI]` trong cửa sổ | Đọc dòng lỗi: thiếu `video.json`/ảnh, JSON sai, lời đọc quá dài. Lỗi JSON: dán lại phần H hoặc gõ `SỬA: trả lại JSON hợp lệ`. Vẫn không được: đường CapCut thủ công (mục 4.4) |
 | Script chia cảnh lệch so với giọng | Phụ đề đổi trước/sau lời nói | Thu lại thành 5 file 1.m4a…5.m4a (mỗi câu 1 file), chạy lại |
-| Claude hết quota hoặc chậm | Báo giới hạn, hoặc chạy quá 60 giây | Dán đúng prompt sang ChatGPT Plus (Project đã nạp skill), rồi Gemini (Gem). Cuối cùng là kịch bản điền tay ở mục 7 |
-| Ảnh AI méo hoặc sai | Logo, chữ khác ảnh thật | Bỏ ảnh, dùng ảnh gốc, hoặc nhờ Gemini tách sản phẩm ra nền trơn |
-| Veo vẫn trong hàng đợi | Quá mốc 5:00 | Bỏ clip, dùng hiệu ứng zoom chậm trên ảnh |
-| Không thu được giọng | Mic lỗi, phòng ồn | Mở Google AI Studio → tạo giọng tiếng Việt cho 5 câu ở phần B, tải về `giong/` (hoặc đặt `GEMINI_API_KEY` để script tự gọi). Không có mạng: video vẫn ra với nhạc và phụ đề |
-| Không xuất được video bằng bất cứ cách nào | — | Nộp bản nháp an toàn đã dựng lúc 2:45, hoặc `poster.png` |
-| Watermark | Logo CapCut hoặc Gemini trên video | Đã xuất thử trước ngày thi. Nếu CapCut báo dùng tài nguyên Pro thì xóa tài nguyên đó rồi xuất lại. Không mua Pro |
+| Claude hết quota hoặc chậm | Báo giới hạn, hoặc chạy quá 60 giây | Dán đúng prompt sang ChatGPT Plus (Project đã nạp skill + `FLOW-VEO-3.1.md`). Cuối cùng là kịch bản điền tay ở mục 7 và prompt Flow rút gọn ở mục 8.2 |
+| Clip Flow méo nhãn hoặc sai | Logo, chữ khác ảnh thật | Chọn bản còn lại; đoạn gốc vẫn sai thì `FLOW BỎ` (video từ ảnh); Extend sai thì bỏ đoạn đó, dùng phần đã có |
+| Flow đứng ở hàng đợi | Quá mốc 4:30 (gốc) hoặc 6:15 (Extend 2) | Bỏ theo lịch: `FLOW BỎ` hoặc tải phần đã có. Không chờ thêm |
+| Flow từ chối tạo | Báo vi phạm chính sách | `FLOW SỬA: bị chặn` (bỏ người, chỉ để tay) |
+| Hết credit Flow | Báo không đủ credit | `FLOW BỎ`, đi video từ ảnh |
+| Không thu được giọng | Mic lỗi, phòng ồn | Để trống `giong/`: script tự gọi giọng máy (edge-tts, hoặc Gemini TTS nếu đã đặt `GEMINI_API_KEY`). Không có mạng: video vẫn ra với tiếng Flow/nhạc và phụ đề |
+| Không xuất được video bằng bất cứ cách nào | — | Nộp bản nháp an toàn từ ảnh đã dựng lúc ~2:45, hoặc `poster.png` |
+| Watermark | Logo CapCut hoặc dấu Veo trên clip Flow | Đã xuất thử trước ngày thi. Nếu CapCut báo dùng tài nguyên Pro thì xóa tài nguyên đó rồi xuất lại. Không mua Pro. Dấu Veo của Flow thì giữ nguyên, không che (khớp nhãn "Có sử dụng AI") |
 | Bị đăng xuất hoặc đòi OTP | Yêu cầu xác minh | Đăng nhập trước ngày thi, cầm sẵn điện thoại nhận OTP |
 | Máy chiếu không phát được | Không có tiếng hoặc hình | File MP4 có trên máy, USB và Drive. Diễn tiếp tiểu phẩm, Presenter nói: "Trong lúc chờ, đây là khung hình chính…" và giơ storyboard in sẵn |
 
@@ -934,6 +946,7 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 
 - Sản phẩm được phát dạng vật thật hay chỉ có ảnh/thông tin?
 - Có được mang và chạy script, template soạn sẵn trên laptop không? (quyết định dùng đường tự động mục 4.0 hay đường CapCut thủ công mục 4.4)
+- Có được dùng Flow (công cụ AI tạo video trên web) không? Mạng phòng thi có vào được labs.google không?
 - Có được dùng điện thoại (chụp ảnh, quay, hotspot) không?
 - Định dạng và cách nộp bài?
 - Có được mang template và prompt soạn sẵn không?
@@ -943,18 +956,19 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 
 - [ ] Cài Python 3.10+ (tick "Add to PATH"), chạy `pip install pillow imageio-ffmpeg edge-tts`, chép thư mục `scripts/` ra Desktop, chạy thử `tao-video.bat` với `mau-thi/`
 - [ ] Tạo sẵn thư mục `thi/` rỗng (anh/, giong/, nhac/) trên Desktop, bỏ 1 bài nhạc vào `nhac/`. Thử đường thu âm: ghi âm trên laptop rồi lưu vào `giong/`
-- [ ] Đăng nhập sẵn Claude Pro, ChatGPT Plus, Gemini AI Pro, Canva Pro, Google AI Studio, CapCut desktop và Clipchamp (dự phòng)
-- [ ] Lấy API key miễn phí ở Google AI Studio, đặt biến môi trường `GEMINI_API_KEY` trên laptop thi, xóa trống `giong/` của `mau-thi/` rồi chạy thử để nghe giọng Gemini TTS
-- [ ] Thử 1 lần Google Vids (tạo video tiếng Việt từ kịch bản) và Clipchamp (có giọng TTS tiếng Việt không), ghi lại thời gian
+- [ ] Đăng nhập sẵn Claude Pro, ChatGPT Plus, **Flow (tài khoản Google AI Pro)**, Canva Pro, CapCut desktop và Clipchamp (dự phòng)
+- [ ] **Flow:** làm đúng mục 4 của `FLOW-VEO-3.1.md`: tạo project "PTIT YES – THI", đặt Veo 3.1 Fast + 9:16, tập trọn gốc + 2 Extend với ảnh `mau-thi/`, bấm giờ từng bước, ghi tên nút thật lên bản in. Ngày thi còn **≥200 credit**
+- [ ] Xóa trống `giong/` của `mau-thi/` rồi chạy thử để nghe giọng máy (edge-tts; Gemini TTS nếu đặt `GEMINI_API_KEY`)
+- [ ] Thử 1 lần Clipchamp hoặc CapCut: thêm chữ + giọng lên 1 clip Flow (đường khi BTC cấm script), ghi lại thời gian
 - [ ] Dùng Claude Design dựng bộ nhận diện Mini School + 2 template poster (9:16, 4:5), xuất sang Canva Pro (mục 4.6)
-- [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, tạo Gem trên Gemini, dán file skill này vào phần hướng dẫn của cả 3. Gõ thử `BẮT ĐẦU` với 1 sản phẩm
+- [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, dán file skill này vào phần hướng dẫn, tải `FLOW-VEO-3.1.md` lên phần Kiến thức. Gõ thử `BẮT ĐẦU` rồi `CHỐT` với 1 sản phẩm, kiểm tra có đủ phần C (hướng dẫn Flow)
 - [ ] (Dự phòng) Dựng dự án CapCut mẫu "MAU_9x16" (mục 4.4, phần A), chọn sẵn 1 giọng TTS tiếng Việt miễn phí
-- [ ] Đăng nhập Gemini bằng **đúng tài khoản có gói AI Pro** trên máy thi. Không dùng Veo trong ngày thi trước giờ thi (hạn mức 3 clip/ngày)
+- [ ] Không tạo video Flow trong ngày thi trước giờ thi (giữ credit)
 - [ ] Tải font Be Vietnam Pro vào `scripts/fonts/`. Tắt cập nhật tự động của hệ điều hành
 
 **Thư mục offline (trên desktop và USB):**
 
-- [ ] Thư mục `scripts/` (make_video.py, tao-video.bat, fonts/, mau-thi/)
+- [ ] Thư mục `scripts/` (make_video.py, tao-video.bat, tao-video-anh.bat, fonts/, mau-thi/) và bản in `FLOW-VEO-3.1.md` mục 3 (Bước 0–7)
 - [ ] Template Canva Pro cho poster 1080×1920 và 1080×1350 theo màu Mini School
 - [ ] File `prompts.txt` chứa mục 6, mục 8, kho CTA và danh sách từ cấm
 - [ ] 3–5 bản nhạc miễn phí bản quyền, nhịp nhanh
@@ -989,10 +1003,10 @@ Sản phẩm luyện tập nên đa dạng ngành hàng: đồ gia dụng, đồ
 | Số người | 4–5 | 3 | Bảng phân vai cho 3, 4 và 5 người |
 | Chốt ý tưởng | Phút 2:00 | Phút 2:30 | **Phút 2:30** (tính cả lượt Claude thứ 2) |
 | Số lượt gọi AI | 3–5 prompt riêng | 1 prompt copy | **2 lượt chính** (BẮT ĐẦU, CHỐT) để giảm số lần chờ |
-| Công cụ trả phí | Gợi ý mua CapCut Pro, dùng Photoroom, Canva xóa nền | — | **Chỉ dùng công cụ miễn phí**, cộng 2 gói đội đã có (ChatGPT Plus, Gemini AI Pro). Claude dùng bản Free |
+| Công cụ trả phí | Gợi ý mua CapCut Pro, dùng Photoroom, Canva xóa nền | — | **Chỉ dùng công cụ miễn phí**, cộng các gói đội đã có (Claude Pro, ChatGPT Plus, Google AI Pro cho Flow, Canva Pro) |
 | Tiểu phẩm | — | — | **Kịch bản cố định của Mini School** (mục 9.2), chỉ điền 8 chỗ trống |
 | Thuyết trình | Khung 2 phút, không có tiểu phẩm | Cấu trúc 5 nhịp | **Dòng thời gian mới có tiểu phẩm bọc quanh video** |
-| Cách dựng video | CapCut làm tay | Canva hoặc CapCut làm tay | **Script dựng tự động** từ JSON + ảnh + giọng; CapCut chỉ là dự phòng. Dồn thời gian tiết kiệm được cho tập diễn |
+| Cách dựng video | CapCut làm tay | Canva hoặc CapCut làm tay | **Claude viết → Flow tạo clip (gốc + Extend ×2) → script tự hoàn thiện**; video từ ảnh và CapCut chỉ là dự phòng. Không dùng app Gemini thông thường |
 
 ---
 
@@ -1009,6 +1023,7 @@ Kiểm tra lại các nguồn này trong tuần thi.
 - CapCut, video quảng cáo từ ảnh sản phẩm: https://www.capcut.com/resource/create-ai-video-ads-from-product-images
 - CapCut, giọng AI tiếng Việt: https://www.capcut.com/vi-vn/resource/create-vietnamese-ai-voice-for-video-dubbing
 - Veo 3.1: https://www.usefastlane.ai/models/veo-3-1 · Giá: https://costgoat.com/pricing/google-veo
+- Flow: credit https://support.google.com/flow/answer/16526234 · Veo 3.1 trong Flow (Extend, Frames/Ingredients to Video có âm thanh) https://blog.google/innovation-and-ai/products/veo-updates-flow/ · Nano Banana trong Flow https://www.androidauthority.com/google-flow-nano-banana-redesign-3644398 · Video dọc 9:16 https://techcrunch.com/2026/01/13/googles-update-for-veo-3-1-lets-users-create-vertical-videos-through-reference-images
 - Sora đóng cửa: https://kaopiz.com/en/articles/sora-shutdown-guide/
 - Kling 3.0: https://www.atlascloud.ai/blog/tips/kling-3.0-review-features-pricing-ai-alternatives
 - Giữ nguyên sản phẩm trong video AI: https://www.sume.com/blog/keep-product-exact-in-ai-video · https://primores.org/wiki/marketing/ai-product-video-fidelity/
@@ -1027,7 +1042,6 @@ Kiểm tra lại các nguồn này trong tuần thi.
 - CapCut Free và Pro 2026: https://bigvu.tv/blog/capcut-online-desktop-editor-review/ · https://vidpros.com/capcut-pro-vs-free/ · https://videowizardtools.com/export-capcut-without-pro/ · https://cellphones.com.vn/sforum/capcut-pro
 - CapCut TTS miễn phí: https://www.capcut.com/vi-vn/tools/text-to-speech
 - Canva xóa nền chỉ có ở Pro: https://www.cutout.pro/remove-background/background-remover-canva
-- Hạn mức Veo và Nano Banana Pro trong gói Google AI Pro: https://support.google.com/gemini/answer/16126339
 - Các gói Claude 2026 (model, Project, hạn mức): https://penchan.co/en/ai/claude/claude-free-guide/ · https://freeacademy.ai/blog/claude-free-vs-pro-vs-max-comparison-2026
 - Claude Design: https://www.tweaktown.com/news/111097/anthropic-launches-claude-design-and-its-trying-to-work-with-canva-not-compete-with-it/index.html · https://www.digitalapplied.com/blog/claude-design-anthropic-labs-ai-native-design-tool
 
