@@ -1,0 +1,10 @@
+{"brand_color": "#285A8C", "accent_color": "#FF9F1C", "label": "#QuảngCáo · Có sử dụng AI",
+ "ratio": "9:16", "max_seconds": 20, "outputs": ["video", "poster"],
+ "product_name": "Bình giữ nhiệt 500ml", "tts": false,
+ "background": {"video": "veo.mp4", "fit": "speed", "audio": "mix", "audio_volume": 0.25},
+ "scenes": [
+  {"image": 1, "title": "Trà nguội lúc 10h?", "caption": "Sinh viên ơi, trà sáng nguội ngắt lúc 10 giờ?", "say": "Sinh viên ơi, trà sáng nguội ngắt lúc mười giờ?"},
+  {"image": 1, "fit": "blur", "title": "Mất hứng cả buổi", "caption": "Cả buổi học mất hứng, mệt thật sự."},
+  {"image": 1, "title": "Ấm đến chiều", "caption": "Bình này giữ nóng 12 giờ, nên chiều tan học vẫn ấm.", "say": "Bình này giữ nóng mười hai giờ, nên chiều tan học vẫn ấm."},
+  {"image": 2, "title": "Inox 304 · Giữ nóng 12h", "caption": "Ghi rõ trên nhãn: inox 304, giữ nóng 12 giờ.", "say": "Ghi rõ trên nhãn: inox ba lẻ tư, giữ nóng mười hai giờ."},
+  {"type": "cta", "image": 1, "title": "Giữ nóng 12 giờ", "cta": "Bình luận 'NÓNG'", "caption": "Bình luận 'NÓNG' để nhận link!"}]}

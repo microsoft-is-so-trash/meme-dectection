@@ -10,6 +10,12 @@
     "carousel"
   ],
   "product_name": "OILCARE – Bình lọc dầu ăn 1,2L",
+  "background": {
+    "video": "veo.mp4",
+    "fit": "speed",
+    "audio": "mix",
+    "audio_volume": 0.25
+  },
   "scenes": [
     {
       "image": 1,
