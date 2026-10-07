@@ -238,6 +238,8 @@ def build_base(img: Image.Image, mode: str, brand, is_cta: bool) -> Image.Image:
         paste_card(base, img, *L["cta_card"], int(L["cta_cy"] * s), s)
     elif mode == "cover":
         base = cover(img, bw, bh).convert("RGBA")
+    elif mode == "blur":   # cảnh nói về nỗi đau: không khoe sản phẩm, chỉ nền mờ + chữ
+        base.alpha_composite(Image.new("RGBA", base.size, (0, 0, 0, 150)))
     else:
         base.alpha_composite(Image.new("RGBA", base.size, (0, 0, 0, 95)))
         paste_card(base, img, *L["card"], int(L["card_cy"] * s), s)   # vùng giữa tiêu đề và phụ đề
