@@ -1,6 +1,6 @@
 ---
-name: ptit-yes-quang-cao-ai-10-phut
-description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Video được dựng tự động bằng scripts/make_video.py từ video.json do chatbot viết, ảnh BTC đưa và giọng tự thu. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lệnh nhanh là "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA" và "CỨU".
+name: ptit-yes-quang-cao-ai
+description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Video được dựng tự động bằng scripts/make_video.py từ video.json do chatbot viết, ảnh BTC đưa và giọng tự thu. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lần đầu dùng (hoặc khi người dùng gõ "THIẾT LẬP"), hỏi người dùng 1 lần duy nhất mọi thông tin cần thiết rồi đưa danh sách cài đặt (mục 0.3). Lệnh thi gồm "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA", "CỨU".
 ---
 
 # Quảng cáo AI trong 10 phút: video ≤20s + tiểu phẩm 2 phút
@@ -13,7 +13,7 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 
 ### 0.1. Với đội thi
 
-1. **Trước ngày thi:** nạp file này vào Claude Pro trên **đúng chiếc laptop thi**: tải cả thư mục `ptit-yes-quang-cao-ai/` (nén zip) lên làm Skill, hoặc tạo 1 Project "PTIT YES Vòng 2" rồi dán toàn bộ file này vào phần hướng dẫn (instructions). Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, dán file vào phần hướng dẫn) và Gemini AI Pro (một Gem). Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
+1. **Trước ngày thi:** nạp file này vào Claude Pro trên **đúng chiếc laptop thi**: tải cả thư mục `ptit-yes-quang-cao-ai/` (nén zip) lên làm Skill, hoặc tạo 1 Project "PTIT YES Vòng 2" rồi dán toàn bộ file này vào phần hướng dẫn (instructions). Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, dán file vào phần hướng dẫn) và Gemini AI Pro (một Gem). Gửi 1 tin bất kỳ (ví dụ `THIẾT LẬP`): Claude hỏi **1 lần duy nhất** mọi thông tin cần thiết, rồi trả về `HỒ SƠ ĐỘI` và danh sách việc cần làm (mục 0.3). Dán `HỒ SƠ ĐỘI` vào cuối phần hướng dẫn của Project. Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
 2. **Trong phòng thi:** chỉ cần gõ 2 lệnh.
    - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
    - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc, tiểu phẩm, bài nói, bảng đối chiếu và **file `video.json`** cho script dựng video tự động (Bước 2).
@@ -40,7 +40,7 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 
 **Cách làm (Claude):**
 
-1. Gửi **đúng 1 tin nhắn** gồm toàn bộ câu hỏi dưới đây, đánh số, mỗi câu có sẵn **giá trị mặc định trong ngoặc**. Viết ở đầu tin: "Trả lời 1 lần trong 1 tin nhắn, theo số thứ tự. Câu nào đồng ý mặc định thì ghi `mặc định` hoặc bỏ qua." Không hỏi thêm lượt thứ hai, kể cả khi người dùng bỏ trống: câu bỏ trống dùng mặc định.
+1. Gửi **đúng 1 tin nhắn** gồm toàn bộ câu hỏi dưới đây, đánh số, mỗi câu có sẵn **giá trị mặc định trong ngoặc**. Gửi nguyên khối câu hỏi, không thêm lời mở đầu lặp lại dòng hướng dẫn của khối. Không hỏi thêm lượt thứ hai, kể cả khi người dùng bỏ trống: câu bỏ trống dùng mặc định.
 2. Khi người dùng trả lời, gửi lại **1 tin nhắn** gồm 3 phần:
    - **`HỒ SƠ ĐỘI`**: khối tóm tắt mọi câu trả lời (đã điền mặc định cho câu bỏ trống), kèm dòng: "Dán khối này vào cuối phần hướng dẫn của Project (hoặc gửi lại ở đầu mỗi cuộc trò chuyện mới) để không phải hỏi lại."
    - **`VIỆC CẦN LÀM TRƯỚC NGÀY THI`**: checklist **chỉ gồm việc phù hợp với câu trả lời**, theo thứ tự làm, mỗi việc 1 dòng có thời gian ước tính. Lấy từ mục 13 và các ghi chú cài đặt ở mục 4.0, 4.6, 4.7; ví dụ: máy macOS thì bỏ bước `tao-video.bat` và dùng `tao-video.sh`; BTC không cho chạy script thì thay bằng tập Google Vids/Clipchamp; chưa có Claude Pro thì bỏ Claude Design.
