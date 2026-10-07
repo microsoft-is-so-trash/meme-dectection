@@ -54,6 +54,7 @@ LAYOUTS = {
 L = LAYOUTS["9:16"]
 W, H = L["W"], L["H"]
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+VIDEO_EXT = {".mp4", ".mov", ".webm", ".m4v"}   # clip Veo/Gemini đặt chung trong anh/
 AUDIO_EXT = {".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac", ".webm", ".mp4", ".3gp", ".amr"}
 
 
@@ -343,6 +344,75 @@ def split_points(path: Path, total: float, weights: list[int]) -> list[float]:
     return [bounds[i + 1] - bounds[i] for i in range(n)]
 
 
+def gemini_tts_scenes(texts: list[str], folder: Path, spec: dict) -> list[Path]:
+    """Giọng máy bằng Gemini TTS (cần biến môi trường GEMINI_API_KEY lấy miễn phí ở aistudio.google.com).
+    Lỗi gì cũng trả về [] để chuyển sang phương án sau."""
+    import base64
+    import os
+    import urllib.request
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return []
+    model = spec.get("gemini_tts_model", "gemini-2.5-flash-preview-tts")
+    voice = spec.get("gemini_voice", "Kore")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+    out: list[Path] = []
+    try:
+        for i, t in enumerate(texts, 1):
+            body = {"contents": [{"parts": [{"text": t}]}],
+                    "generationConfig": {"responseModalities": ["AUDIO"],
+                                         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+            req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            pcm = base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+            p = folder / f"gem_{i}.wav"
+            with wave.open(str(p), "wb") as w:          # Gemini trả PCM 16-bit, 24 kHz, mono
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(24000)
+                w.writeframes(pcm)
+            out.append(p)
+    except Exception as e:
+        print(f"  [CẢNH BÁO] Gemini TTS lỗi ({e.__class__.__name__}) -> thử edge-tts.")
+        return []
+    return out
+
+
+FORBIDDEN = ["nhất", "số 1", "số một", "duy nhất", "100%", "chữa", "trị", "khỏi bệnh", "no.1", "best",
+             "tốt hơn", "hơn hẳn", "đỉnh nhất"]
+
+
+def check_spec(spec: dict) -> int:
+    """Tự soát kịch bản trước khi dựng. Trả về số cảnh báo (không chặn việc dựng)."""
+    warns = []
+    scenes = spec.get("scenes", [])
+    max_sec = float(spec.get("max_seconds", 20))
+    label = spec.get("label") or "#QuảngCáo"
+    if "quảngcáo" not in label.lower().replace(" ", "") and "#ad" not in label.lower():
+        warns.append("Nhãn thiếu '#QuảngCáo' (Luật Quảng cáo sửa đổi 2025).")
+    if not any(sc.get("type") == "cta" for sc in scenes):
+        warns.append("Không có cảnh CTA (\"type\": \"cta\"). Script sẽ coi cảnh cuối là CTA.")
+    spoken = 0
+    for i, sc in enumerate(scenes, 1):
+        title = nfc(sc.get("title", ""))
+        if len(title.split()) > 7:
+            warns.append(f"Cảnh {i}: tiêu đề {len(title.split())} từ (nên ≤7).")
+        spoken += syllables(sc.get("say") or sc.get("caption", ""))
+        blob = " ".join(nfc(sc.get(k, "")) for k in ("title", "caption", "say", "cta")).lower()
+        for w_ in FORBIDDEN:
+            if re.search(r"(?<!\w)" + re.escape(w_) + r"(?!\w)", blob):
+                warns.append(f"Cảnh {i}: có từ cần kiểm tra '{w_}' (từ cấm nếu không có tài liệu chứng minh).")
+    budget = int(max_sec * 2.8)
+    if "video" in {o.lower() for o in spec.get("outputs", ["video"])} and spoken > budget:
+        warns.append(f"Lời đọc {spoken} tiếng > ~{budget} tiếng cho {max_sec:.0f}s: dễ phải tăng tốc giọng.")
+    print("KIỂM TRA TỰ ĐỘNG: " + ("OK" if not warns else f"{len(warns)} cảnh báo"))
+    for w_ in warns:
+        print("  - " + w_)
+    return len(warns)
+
+
 def tts_scenes(texts: list[str], folder: Path, voice: str) -> list[Path]:
     """Giọng máy dự phòng. Lỗi (chưa cài, mất mạng) thì trả về [] để vẫn ra video có nhạc + phụ đề."""
     try:
@@ -372,8 +442,8 @@ def prepare_audio(root: Path, scenes: list[dict], spec: dict, tmp: Path, max_sec
     texts = [nfc(s.get("say") or s.get("caption", "")) for s in scenes]
     n = len(scenes)
     if not files and spec.get("tts", True):
-        print("  Chưa có file giọng -> thử đọc tự động bằng edge-tts (cần mạng)...")
-        files = tts_scenes(texts, tmp, spec.get("tts_voice", "vi-VN-HoaiMyNeural"))
+        print("  Chưa có file giọng -> thử giọng máy: Gemini TTS (nếu có GEMINI_API_KEY), rồi edge-tts...")
+        files = gemini_tts_scenes(texts, tmp, spec) or tts_scenes(texts, tmp, spec.get("tts_voice", "vi-VN-HoaiMyNeural"))
 
     if len(files) == n:
         wavs, durs = [], []
@@ -450,10 +520,12 @@ def load_spec(root: Path) -> dict:
 def render(root: Path) -> None:
     global FFMPEG
     spec = load_spec(root)
+    check_spec(spec)
     set_layout(spec.get("ratio", "9:16"))
+    FFMPEG = ffmpeg_bin()
     outputs = {o.lower() for o in spec.get("outputs", ["video", "poster"])}
     scenes = spec.get("scenes") or die("video.json thiếu 'scenes'")
-    images = list_files(root / "anh", IMG_EXT)
+    images = list_files(root / "anh", IMG_EXT | VIDEO_EXT)
     brand = hex_rgb(spec.get("brand_color", ""), (15, 118, 110))
     accent = hex_rgb(spec.get("accent_color", ""), (250, 204, 21))
     max_sec = float(spec.get("max_seconds", 20))
@@ -465,7 +537,6 @@ def render(root: Path) -> None:
     tmp = Path(tempfile.mkdtemp(prefix="ptityes_"))
     print(f"Khung {W}x{H} | Ảnh: {len(images)} | Cảnh: {len(scenes)} | Xuất: {', '.join(sorted(outputs))}")
     if "video" in outputs:
-        FFMPEG = ffmpeg_bin()
         voice, durs, mode = prepare_audio(root, scenes, spec, tmp, max_sec)
         print(f"  Giọng: {mode}")
     else:
@@ -483,14 +554,20 @@ def render(root: Path) -> None:
                 img_path = root / "anh" / str(ref)
                 if not img_path.is_file():
                     img_path = images[min(i, len(images) - 1)]
-            img, name = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB"), img_path.name
+            name = img_path.name
+            if img_path.suffix.lower() in VIDEO_EXT:      # clip: chạy tràn khung, chữ đè lên
+                ov = build_overlay(sc, spec, brand, accent, False, "cover")
+                prepared.append((img_path, ov))
+                print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  clip={name}")
+                continue
+            img = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB")
         is_cta = sc.get("type") == "cta" or i == len(scenes) - 1
         base = build_base(img, sc.get("fit", "card"), brand, is_cta)
         ov = build_overlay(sc, spec, brand, accent, is_cta, sc.get("fit", "card"))
         prepared.append((base, ov))
         print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  ảnh={name}  {'[CTA]' if is_cta else ''}")
 
-    thumbs = [frame_at(base, ov, 0.0) for base, ov in prepared]
+    thumbs = [clip_thumb(b, ov, tmp) if isinstance(b, Path) else frame_at(b, ov, 0.0) for b, ov in prepared]
     if "video" in outputs:
         write_video(prepared, durs, voice, root, out_dir)
     if "poster" in outputs:
@@ -511,6 +588,35 @@ def render(root: Path) -> None:
     for f in sorted(out_dir.rglob("*")):
         if f.is_file():
             print(f"  - {f.relative_to(out_dir)}")
+
+
+def clip_filter() -> str:
+    return f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}"
+
+
+def clip_frames(path: Path, n: int):
+    """Đọc n khung hình từ clip (lặp lại nếu clip ngắn hơn cảnh), đã cắt vừa khung."""
+    cmd = [FFMPEG, "-v", "error", "-stream_loop", "-1", "-i", str(path), "-vf", clip_filter(),
+           "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    size, last = W * H * 3, None
+    for _ in range(n):
+        buf = p.stdout.read(size)
+        if len(buf) == size:
+            last = Image.frombytes("RGB", (W, H), buf)
+        if last is None:
+            die(f"Không đọc được clip {path.name}.")
+        yield last.copy()
+    p.stdout.close()
+    p.wait()
+
+
+def clip_thumb(path: Path, ov: Image.Image, tmp: Path) -> Image.Image:
+    png = tmp / f"thumb_{path.stem}.png"
+    run_ff(["-ss", "0.3", "-i", str(path), "-vf", clip_filter(), "-frames:v", "1", str(png)])
+    fr = Image.open(png).convert("RGB")
+    fr.paste(ov, (0, 0), ov)
+    return fr
 
 
 def write_video(prepared, durs, voice, root: Path, out_dir: Path) -> None:
@@ -548,6 +654,11 @@ def write_video(prepared, durs, voice, root: Path, out_dir: Path) -> None:
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         for (base, ov), nf in zip(prepared, frames_per):
+            if isinstance(base, Path):
+                for fr in clip_frames(base, nf):
+                    fr.paste(ov, (0, 0), ov)
+                    proc.stdin.write(fr.tobytes())
+                continue
             for k in range(nf):
                 proc.stdin.write(frame_at(base, ov, k / max(1, nf - 1)).tobytes())
         proc.stdin.close()
