@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Dựng tự động video quảng cáo 9:16 (<=20 giây) cho PTIT YES Vòng 2.
+"""Dựng tự động ấn phẩm quảng cáo (video, poster, carousel) cho PTIT YES Vòng 2.
+
+Các khóa định dạng trong video.json (đều tùy chọn):
+    "ratio": "9:16" | "4:5" | "1:1" | "16:9"           (mặc định 9:16)
+    "max_seconds": 20                                  (độ dài tối đa video)
+    "outputs": ["video", "poster", "carousel"]         (mặc định ["video", "poster"])
+    "product_name": "..."                              (dùng khi không có ảnh)
 
 Đầu vào: một thư mục thi, ví dụ Desktop/thi/
     video.json      kịch bản do chatbot xuất ra (phần H của gói CHỐT)
@@ -28,15 +34,39 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-W, H, FPS = 1080, 1920, 30
+FPS = 30
 ZOOM = 0.08                 # phóng to chậm 8% mỗi cảnh
-SAFE_TOP, SAFE_BOTTOM = 120, 380
-SAFE_RIGHT = int(W * 0.10)
+# Bố cục theo tỉ lệ khung. top/bottom/left/right = vùng an toàn (giao diện nền tảng che).
+LAYOUTS = {
+    "9:16": dict(W=1080, H=1920, top=120, bottom=380, left=48, right=108, title_top=210,
+                 card=(880, 860), card_cy=900, cta_card=(700, 560), cta_cy=650, cta_top=990,
+                 title_size=76, cap_size=50, cta_size=66, label_size=30, cap_lines=3),
+    "4:5": dict(W=1080, H=1350, top=50, bottom=60, left=48, right=60, title_top=120,
+                card=(820, 600), card_cy=620, cta_card=(560, 380), cta_cy=480, cta_top=730,
+                title_size=68, cap_size=44, cta_size=58, label_size=26, cap_lines=2),
+    "1:1": dict(W=1080, H=1080, top=40, bottom=50, left=40, right=60, title_top=100,
+                card=(760, 440), card_cy=500, cta_card=(480, 300), cta_cy=390, cta_top=580,
+                title_size=62, cap_size=40, cta_size=54, label_size=24, cap_lines=2),
+    "16:9": dict(W=1920, H=1080, top=40, bottom=50, left=40, right=60, title_top=100,
+                 card=(900, 520), card_cy=520, cta_card=(560, 360), cta_cy=430, cta_top=640,
+                 title_size=64, cap_size=44, cta_size=56, label_size=26, cap_lines=2),
+}
+L = LAYOUTS["9:16"]
+W, H = L["W"], L["H"]
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 AUDIO_EXT = {".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac", ".webm", ".mp4", ".3gp", ".amr"}
 
 
 # ---------------------------------------------------------------- tiện ích
+
+def set_layout(ratio: str) -> None:
+    global L, W, H
+    key = str(ratio or "9:16").replace("x", ":").replace("/", ":").strip()
+    if key not in LAYOUTS:
+        print(f"  [CẢNH BÁO] Tỉ lệ '{ratio}' chưa hỗ trợ, dùng 9:16. Hỗ trợ: {', '.join(LAYOUTS)}")
+        key = "9:16"
+    L = LAYOUTS[key]
+    W, H = L["W"], L["H"]
 
 def die(msg: str) -> None:
     print(f"\n[LỖI] {msg}")
@@ -205,12 +235,12 @@ def build_base(img: Image.Image, mode: str, brand, is_cta: bool) -> Image.Image:
     base = small.resize((bw, bh), Image.BILINEAR).convert("RGBA")
     if is_cta:
         base.alpha_composite(Image.new("RGBA", base.size, (*brand, 215)))
-        paste_card(base, img, 700, 560, int(650 * s), s)
+        paste_card(base, img, *L["cta_card"], int(L["cta_cy"] * s), s)
     elif mode == "cover":
         base = cover(img, bw, bh).convert("RGBA")
     else:
         base.alpha_composite(Image.new("RGBA", base.size, (0, 0, 0, 95)))
-        paste_card(base, img, 880, 860, int(900 * s), s)   # vùng giữa tiêu đề và phụ đề
+        paste_card(base, img, *L["card"], int(L["card_cy"] * s), s)   # vùng giữa tiêu đề và phụ đề
     if mode == "cover" and not is_cta:
         grad = Image.new("L", (1, bh))
         for yy in range(bh):
@@ -225,33 +255,34 @@ def build_base(img: Image.Image, mode: str, brand, is_cta: bool) -> Image.Image:
 def build_overlay(scene: dict, spec: dict, brand, accent, is_cta: bool) -> Image.Image:
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    cx = (W - SAFE_RIGHT) // 2 + 24
+    cx = (L["left"] + W - L["right"]) // 2
+    inner = W - L["left"] - L["right"]
     label = nfc(spec.get("label") or "#QuảngCáo · Có sử dụng AI")
-    lf = font("semi", 30)
-    text_block(d, [label], lf, 48 + int(lf.getlength(label) / 2) + 20, SAFE_TOP + 10, (255, 255, 255),
+    lf = font("semi", L["label_size"])
+    text_block(d, [label], lf, L["left"] + int(lf.getlength(label) / 2) + 20, L["top"] + 10, (255, 255, 255),
                box=(0, 0, 0, 120), pad=(20, 10), radius=18)
 
     title = nfc(scene.get("title", ""))
     if title:
-        tf = font("bold", 76)
-        lines = wrap(title, tf, W - SAFE_RIGHT - 160, 2)
+        tf = font("bold", L["title_size"])
+        lines = wrap(title, tf, inner - 112, 2)
         tcol = (20, 20, 20) if luminance(accent) > 140 else (255, 255, 255)
-        text_block(d, lines, tf, cx, SAFE_TOP + 90, tcol, box=(*accent, 245), pad=(34, 18), radius=28)
+        text_block(d, lines, tf, cx, L["title_top"], tcol, box=(*accent, 245), pad=(34, 18), radius=28)
 
     if is_cta:
         cta = nfc(scene.get("cta") or scene.get("title") or "")
-        cf = font("bold", 66)
-        lines = wrap(cta, cf, W - SAFE_RIGHT - 170, 2)
+        cf = font("bold", L["cta_size"])
+        lines = wrap(cta, cf, inner - 122, 2)
         ccol = (20, 20, 20) if luminance(accent) > 140 else (255, 255, 255)
-        text_block(d, lines, cf, cx, 990, ccol, box=(*accent, 255), pad=(44, 30), radius=60)
+        text_block(d, lines, cf, cx, L["cta_top"], ccol, box=(*accent, 255), pad=(44, 30), radius=60)
 
     cap = nfc(scene.get("caption", ""))
     if cap:
-        capf = font("semi", 50)
-        lines = wrap(cap, capf, W - SAFE_RIGHT - 140, 3)
+        capf = font("semi", L["cap_size"])
+        lines = wrap(cap, capf, inner - 92, L["cap_lines"])
         asc, desc = capf.getmetrics()
         bh = (asc + desc) * len(lines) + 10 * (len(lines) - 1) + 36
-        top = H - SAFE_BOTTOM - 20 - bh
+        top = H - L["bottom"] - 20 - bh
         text_block(d, lines, capf, cx, top, (255, 255, 255), box=(0, 0, 0, 165), pad=(30, 18), radius=22)
     return ov
 
@@ -387,50 +418,97 @@ def prepare_audio(root: Path, scenes: list[dict], spec: dict, tmp: Path, max_sec
 
 # ---------------------------------------------------------------- dựng
 
-def render(root: Path) -> None:
-    global FFMPEG
-    FFMPEG = ffmpeg_bin()
+def placeholder_image(spec: dict, brand) -> Image.Image:
+    """Không có ảnh: tạo thẻ chữ tên sản phẩm trên nền màu thương hiệu."""
+    im = Image.new("RGB", (1000, 1000), brand)
+    d = ImageDraw.Draw(im)
+    name = nfc(spec.get("product_name") or "Sản phẩm")
+    f = font("bold", 84)
+    lines = wrap(name, f, 860, 3)
+    text_block(d, lines, f, 500, 500 - 60 * len(lines), (255, 255, 255))
+    return im
+
+
+def load_spec(root: Path) -> dict:
     spec_path = root / "video.json"
     if not spec_path.is_file():
         die(f"Không thấy {spec_path}. Dán phần H (JSON) của gói CHỐT vào file này.")
     raw = spec_path.read_text(encoding="utf-8-sig")
     m = re.search(r"\{.*\}", raw, re.S)  # chấp nhận cả khi dán kèm ```json ... ```
     try:
-        spec = json.loads(m.group(0) if m else raw)
+        return json.loads(m.group(0) if m else raw)
     except json.JSONDecodeError as e:
         die(f"video.json sai định dạng JSON: {e}")
+    return {}
+
+
+def render(root: Path) -> None:
+    global FFMPEG
+    spec = load_spec(root)
+    set_layout(spec.get("ratio", "9:16"))
+    outputs = {o.lower() for o in spec.get("outputs", ["video", "poster"])}
     scenes = spec.get("scenes") or die("video.json thiếu 'scenes'")
     images = list_files(root / "anh", IMG_EXT)
-    if not images:
-        die("Thư mục anh/ chưa có ảnh sản phẩm.")
     brand = hex_rgb(spec.get("brand_color", ""), (15, 118, 110))
     accent = hex_rgb(spec.get("accent_color", ""), (250, 204, 21))
     max_sec = float(spec.get("max_seconds", 20))
+    if not images:
+        print("  [CẢNH BÁO] anh/ chưa có ảnh -> dùng thẻ chữ tên sản phẩm. Nên có ảnh thật!")
 
     out_dir = root / "out"
     out_dir.mkdir(exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="ptityes_"))
-    print(f"Ảnh: {len(images)} | Cảnh: {len(scenes)}")
-    voice, durs, mode = prepare_audio(root, scenes, spec, tmp, max_sec)
-    print(f"  Giọng: {mode}")
+    print(f"Khung {W}x{H} | Ảnh: {len(images)} | Cảnh: {len(scenes)} | Xuất: {', '.join(sorted(outputs))}")
+    if "video" in outputs:
+        FFMPEG = ffmpeg_bin()
+        voice, durs, mode = prepare_audio(root, scenes, spec, tmp, max_sec)
+        print(f"  Giọng: {mode}")
+    else:
+        voice, durs = None, [3.0] * len(scenes)
 
     prepared = []
     for i, sc in enumerate(scenes):
         ref = sc.get("image", i + 1)
-        if isinstance(ref, int) or str(ref).isdigit():
-            idx = min(max(int(ref), 1), len(images)) - 1
-            img_path = images[idx]
+        if not images:
+            img, name = placeholder_image(spec, brand), "(thẻ chữ)"
         else:
-            img_path = root / "anh" / str(ref)
-            if not img_path.is_file():
-                img_path = images[min(i, len(images) - 1)]
-        img = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB")
+            if isinstance(ref, int) or str(ref).isdigit():
+                img_path = images[min(max(int(ref), 1), len(images)) - 1]
+            else:
+                img_path = root / "anh" / str(ref)
+                if not img_path.is_file():
+                    img_path = images[min(i, len(images) - 1)]
+            img, name = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB"), img_path.name
         is_cta = sc.get("type") == "cta" or i == len(scenes) - 1
         base = build_base(img, sc.get("fit", "card"), brand, is_cta)
         ov = build_overlay(sc, spec, brand, accent, is_cta)
         prepared.append((base, ov))
-        print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  ảnh={img_path.name}  {'[CTA]' if is_cta else ''}")
+        print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  ảnh={name}  {'[CTA]' if is_cta else ''}")
 
+    thumbs = [frame_at(base, ov, 0.0) for base, ov in prepared]
+    if "video" in outputs:
+        write_video(prepared, durs, voice, root, out_dir)
+    if "poster" in outputs:
+        thumbs[-1].save(out_dir / "poster.png")
+    if "carousel" in outputs:
+        cdir = out_dir / "carousel"
+        cdir.mkdir(exist_ok=True)
+        for i, t in enumerate(thumbs, 1):
+            t.save(cdir / f"{i:02d}.png")
+    tw = 270
+    th = int(tw * H / W)
+    sheet = Image.new("RGB", (tw * len(thumbs) + 20 * (len(thumbs) + 1), th + 40), (240, 240, 240))
+    for i, t in enumerate(thumbs):
+        sheet.paste(t.resize((tw, th)), (20 + i * (tw + 20), 20))
+    sheet.save(out_dir / "storyboard.png")
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f"\nXONG. Kết quả trong {out_dir}:")
+    for f in sorted(out_dir.rglob("*")):
+        if f.is_file():
+            print(f"  - {f.relative_to(out_dir)}")
+
+
+def write_video(prepared, durs, voice, root: Path, out_dir: Path) -> None:
     total = sum(durs)
     frames_per = [round(d_ * FPS) for d_ in durs]
     music = list_files(root / "nhac", AUDIO_EXT)
@@ -461,32 +539,19 @@ def render(root: Path) -> None:
     cmd += ["-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]", "-t", f"{sum(frames_per) / FPS:.3f}",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", str(out_mp4)]
-
     print(f"Đang dựng {total:.1f}s video...")
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    thumbs = []
     try:
         for (base, ov), nf in zip(prepared, frames_per):
             for k in range(nf):
-                fr = frame_at(base, ov, k / max(1, nf - 1))
-                proc.stdin.write(fr.tobytes())
-            thumbs.append(fr)
+                proc.stdin.write(frame_at(base, ov, k / max(1, nf - 1)).tobytes())
         proc.stdin.close()
     except BrokenPipeError:
         pass
     err = proc.stderr.read().decode("utf-8", "replace")
     if proc.wait() != 0:
         die("ffmpeg lỗi khi ghi video:\n" + err[-1500:])
-
-    thumbs[-1].save(out_dir / "poster.png")
-    tw, th = 270, 480
-    sheet = Image.new("RGB", (tw * len(thumbs) + 20 * (len(thumbs) + 1), th + 40), (240, 240, 240))
-    for i, t in enumerate(thumbs):
-        sheet.paste(t.resize((tw, th)), (20 + i * (tw + 20), 20))
-    sheet.save(out_dir / "storyboard.png")
-    shutil.rmtree(tmp, ignore_errors=True)
-    print(f"\nXONG: {out_mp4}  ({sum(frames_per) / FPS:.1f}s, 1080x1920)")
-    print(f"      {out_dir / 'poster.png'} (dự phòng poster)\n      {out_dir / 'storyboard.png'} (in ra làm phao)")
+    print(f"  Video: {sum(frames_per) / FPS:.1f}s, {W}x{H}")
 
 
 def main() -> None:
