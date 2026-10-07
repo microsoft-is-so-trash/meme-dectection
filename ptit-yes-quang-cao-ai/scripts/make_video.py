@@ -48,7 +48,7 @@ LAYOUTS = {
                 card=(760, 440), card_cy=500, cta_card=(480, 300), cta_cy=390, cta_top=580,
                 title_size=62, cap_size=40, cta_size=54, label_size=24, cap_lines=2),
     "16:9": dict(W=1920, H=1080, top=40, bottom=50, left=40, right=60, title_top=100,
-                 card=(900, 520), card_cy=520, cta_card=(560, 360), cta_cy=430, cta_top=640,
+                 card=(900, 620), card_cy=545, cta_card=(560, 400), cta_cy=450, cta_top=680,
                  title_size=64, cap_size=44, cta_size=56, label_size=26, cap_lines=2),
 }
 L = LAYOUTS["9:16"]
@@ -254,7 +254,7 @@ def build_base(img: Image.Image, mode: str, brand, is_cta: bool) -> Image.Image:
     return base.convert("RGB")
 
 
-def build_overlay(scene: dict, spec: dict, brand, accent, is_cta: bool) -> Image.Image:
+def build_overlay(scene: dict, spec: dict, brand, accent, is_cta: bool, mode: str = "card") -> Image.Image:
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     cx = (L["left"] + W - L["right"]) // 2
@@ -266,10 +266,12 @@ def build_overlay(scene: dict, spec: dict, brand, accent, is_cta: bool) -> Image
 
     title = nfc(scene.get("title", ""))
     if title:
-        tf = font("bold", L["title_size"])
-        lines = wrap(title, tf, inner - 112, 2)
+        big = mode == "blur" and not is_cta   # cảnh nền mờ: tiêu đề to, đặt giữa khung
+        tf = font("bold", int(L["title_size"] * (1.35 if big else 1)))
+        lines = wrap(title, tf, inner - 112, 3 if big else 2)
         tcol = (20, 20, 20) if luminance(accent) > 140 else (255, 255, 255)
-        text_block(d, lines, tf, cx, L["title_top"], tcol, box=(*accent, 245), pad=(34, 18), radius=28)
+        ttop = L["card_cy"] - 140 if big else L["title_top"]
+        text_block(d, lines, tf, cx, ttop, tcol, box=(*accent, 245), pad=(34, 18), radius=28)
 
     if is_cta:
         cta = nfc(scene.get("cta") or scene.get("title") or "")
@@ -293,8 +295,8 @@ def frame_at(base: Image.Image, overlay: Image.Image, p: float) -> Image.Image:
     bw, bh = base.size
     # cửa sổ cắt thu nhỏ dần theo p (0 -> 1) => hiệu ứng phóng to chậm ZOOM%
     scale_now = (1.0 + ZOOM + 0.02) / (1.0 + ZOOM * p)
-    cw, ch = W * scale_now, H * scale_now
-    x0, y0 = (bw - cw) / 2, (bh - ch) / 2
+    cw, ch = min(W * scale_now, bw), min(H * scale_now, bh)
+    x0, y0 = max(0.0, (bw - cw) / 2), max(0.0, (bh - ch) / 2)   # chặn sai số làm tròn
     fr = base.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
     fr.paste(overlay, (0, 0), overlay)
     return fr
@@ -484,7 +486,7 @@ def render(root: Path) -> None:
             img, name = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB"), img_path.name
         is_cta = sc.get("type") == "cta" or i == len(scenes) - 1
         base = build_base(img, sc.get("fit", "card"), brand, is_cta)
-        ov = build_overlay(sc, spec, brand, accent, is_cta)
+        ov = build_overlay(sc, spec, brand, accent, is_cta, sc.get("fit", "card"))
         prepared.append((base, ov))
         print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  ảnh={name}  {'[CTA]' if is_cta else ''}")
 

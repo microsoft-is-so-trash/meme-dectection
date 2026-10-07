@@ -13,7 +13,7 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 
 ### 0.1. Với đội thi
 
-1. **Trước ngày thi:** nạp file này vào chatbot trên **đúng chiếc laptop thi**. Gói Claude Free hiện cho tạo tối đa 5 Project, nên cách chắc nhất là tạo 1 Project "PTIT YES Vòng 2" rồi dán toàn bộ file này vào phần hướng dẫn (instructions). Nếu tài khoản có mục tải Skill thì tải lên làm Skill cũng được. Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, dán file vào phần hướng dẫn) và Gemini AI Pro (một Gem). Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
+1. **Trước ngày thi:** nạp file này vào Claude Pro trên **đúng chiếc laptop thi**: tải cả thư mục `ptit-yes-quang-cao-ai/` (nén zip) lên làm Skill, hoặc tạo 1 Project "PTIT YES Vòng 2" rồi dán toàn bộ file này vào phần hướng dẫn (instructions). Làm thêm **bản sao dự phòng** trên ChatGPT Plus (một Project, dán file vào phần hướng dẫn) và Gemini AI Pro (một Gem). Sau đó chạy thử 1 vòng trọn vẹn (mục 14).
 2. **Trong phòng thi:** chỉ cần gõ 2 lệnh.
    - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
    - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc, tiểu phẩm, bài nói, bảng đối chiếu và **file `video.json`** cho script dựng video tự động (Bước 2).
@@ -24,6 +24,7 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
 ### 0.2. Quy tắc cho Claude khi skill này được kích hoạt
 
 - **Đang thi (có lệnh BẮT ĐẦU, CHỐT, SỬA hoặc CỨU):** trả lời **ngắn, đúng định dạng đầu ra đã quy định, không giải thích, không hỏi lại**. Thiếu thông tin thì tự chọn phương án an toàn nhất và ghi `[giả định]`. Chỉ hỏi lại khi không có ảnh hoặc thông tin sản phẩm nào.
+- **Luôn chuẩn hóa đề bài trước** (mục 6.0): câu trả lời cho BẮT ĐẦU mở đầu bằng bảng BRIEF CHUẨN HÓA. Mọi thứ phía sau (khung, JSON, tiểu phẩm) lấy giá trị từ bảng này.
 - **Nhãn là chân lý:** chỉ dùng thông tin đọc được trên ảnh nhãn hoặc do BTC cung cấp. Chữ không đọc rõ thì ghi `[không rõ]`. Không bịa công dụng, giá, khuyến mãi, số liệu, đánh giá hay chứng nhận.
 - Luôn tự soát danh sách từ cấm (mục 11.1) trước khi trả kết quả.
 - Viết tiếng Việt có dấu chuẩn. Prompt cho công cụ tạo ảnh hoặc video viết bằng tiếng Anh.
@@ -94,31 +95,33 @@ Kênh và CTA lấy từ kinh nghiệm ECOllect: khách hàng trung niên hoặc
 
 ---
 
-## 2. Chatbot, model và mức effort (đội dùng Claude Free + ChatGPT Plus + Gemini AI Pro)
+## 2. Chatbot, model và mức effort (đội dùng Claude Pro + ChatGPT Plus + Gemini AI Pro + Canva Pro)
 
 ### 2.1. Đội đang có gì
 
-| Tài khoản | Model dùng được | Hạn mức đáng chú ý |
+| Tài khoản | Dùng được | Hạn mức đáng chú ý |
 |---|---|---|
-| **Claude Free** | Chỉ dòng **Sonnet** (và Haiku). Opus và Fable chỉ có ở gói trả phí, **đội không dùng được** | Khoảng 15–40 tin nhắn mỗi 5 giờ (cửa sổ trượt), giảm vào giờ cao điểm 5–11 giờ sáng theo giờ Mỹ (khoảng 19:00–01:00 giờ Việt Nam). Có Project (tối đa 5), tải ảnh và file |
-| **ChatGPT Plus** (đã trả phí) | Model chính của gói Plus, có chế độ suy nghĩ sâu, tạo ảnh ChatGPT Images 2.0 | Hạn mức rộng hơn Claude Free nhiều |
-| **Gemini AI Pro** (đã trả phí) | Gemini Pro, **Nano Banana Pro** (khoảng 100 ảnh/ngày), **Veo 3.1 Fast** (3 video 8 giây/ngày) | Veo tính theo ngày: **không dùng Veo trước giờ thi trong ngày thi** |
-| **Canva Pro** (đã trả phí) | Template Pro, Brand Kit, xóa nền, Bulk Create (điền hàng loạt từ bảng dữ liệu) | Dùng cho bộ nhận diện Mini School và poster dự phòng. API tự điền template (Autofill) chỉ mở cho Canva Enterprise, nên **không tự động hóa Canva từ chatbot được** |
+| **Claude Pro** | Sonnet 5.5, Opus 5.5, Haiku 4.5 (và Fable 5.1 nếu có trong danh sách chọn model); Projects; tải Skill; **Claude Design** (research preview) | Hạn mức theo cửa sổ 5 giờ, rộng hơn bản Free nhiều; Claude Design và model lớn tiêu hạn mức nhanh hơn |
+| **ChatGPT Plus** | Model chính của gói Plus, chế độ suy nghĩ sâu, ChatGPT Images 2.0 | Dự phòng nóng cho chatbot |
+| **Gemini AI Pro** | Gemini Pro, **Nano Banana Pro** (khoảng 100 ảnh/ngày), **Veo 3.1 Fast** (3 video 8 giây/ngày) | Veo tính theo ngày: **không dùng Veo trước giờ thi trong ngày thi** |
+| **Canva Pro** | Template Pro, Brand Kit, xóa nền, Bulk Create | API tự điền template (Autofill) chỉ mở cho Canva Enterprise, nên **không tự động hóa Canva từ chatbot được** |
 
 ### 2.2. Bảng chọn
 
-| Giai đoạn | Dùng gì | Mức suy nghĩ | Lý do |
+| Giai đoạn | Dùng gì | Mức suy nghĩ (effort) | Lý do |
 |---|---|---|---|
-| **Trong phòng thi**: BẮT ĐẦU, CHỐT, SỬA | **Claude Free, model Sonnet mới nhất trong danh sách, trong Project đã nạp skill** | **Tắt hoặc thấp nhất** (nếu có nút extended thinking/effort) | Skill viết cho Claude, đọc được ảnh nhãn, tiếng Việt tốt. Chỉ cần 3–4 tin nhắn nên hạn mức Free đủ dùng |
-| Trong phòng thi, dự phòng nóng | **ChatGPT Plus** (Project chứa cùng file), chế độ trả lời nhanh, không bật suy nghĩ sâu | Thấp | Không lo hết lượt. Mở sẵn ở tab 2 |
-| Trong phòng thi, dự phòng 2 | Gemini AI Pro (Gem chứa cùng file) | Thấp | Đã mở sẵn vì cần Gemini để chỉnh ảnh |
-| **Trước ngày thi**: dựng template, sửa prompt, chấm video tập | ChatGPT Plus (suy nghĩ sâu) hoặc Claude Free (bật extended thinking) | Cao | Không bị giới hạn thời gian. Dùng ChatGPT Plus để không tiêu lượt Claude |
+| **Trong phòng thi**: BẮT ĐẦU, CHỐT, SỬA | **Claude Sonnet 5.5**, trong Project (hoặc Skill) đã nạp file này | **Thấp nhất** / tắt extended thinking | Nhanh, đọc ảnh nhãn tốt, tiếng Việt tốt. Mục tiêu mỗi lượt ≤45 giây |
+| Trong phòng thi, phương án B | Claude Opus 5.5 | **low** (mặc định của Opus 5.5 là medium, phải hạ xuống) | Dùng nếu khi tập thấy Sonnet đọc nhãn chưa chuẩn. Chậm hơn Sonnet |
+| Trong phòng thi, dự phòng nóng | ChatGPT Plus (Project chứa cùng file), trả lời nhanh | Thấp | Khi Claude chậm/hết lượt |
+| Trong phòng thi, ấn phẩm tĩnh đẹp (tùy chọn) | **Claude Design** ở tab riêng, chạy song song với script | — | Chỉ khi BTC yêu cầu poster/ấn phẩm tĩnh, hoặc muốn thêm poster đẹp hơn `poster.png`. Xem mục 4.6 |
+| **Trước ngày thi**: chiến lược, sửa skill, chấm video tập | **Claude Opus 5.5, effort high** (Fable 5.1 nếu có, cho phần review sâu) | Cao | Không bị giới hạn thời gian |
+| **Trước ngày thi**: bộ nhận diện, template poster | **Claude Design** → xuất sang Canva Pro | — | Làm 1 lần, dùng lại trong phòng thi |
 
 ### 2.3. Quy tắc dùng trong phòng thi
 
-- **Giữ lượt Claude:** không dùng Claude trong khoảng 5 giờ trước giờ thi để cửa sổ hạn mức còn đầy.
-- **Không bật suy nghĩ sâu trong 10 phút thi.** Suy nghĩ lâu hơn không làm kịch bản 20 giây hay hơn đáng kể. Phần sáng tạo đã nằm sẵn trong template của skill.
-- Tên nút chỉnh model và suy nghĩ trên claude.ai, ChatGPT, Gemini có thể đổi. **Kiểm tra trên đúng tài khoản thi trước ngày thi.**
+- **Giữ hạn mức:** hạn chế dùng Claude (nhất là Claude Design và Opus) trong khoảng 5 giờ trước giờ thi.
+- **Không bật suy nghĩ sâu / effort cao trong 10 phút thi.** Phần sáng tạo đã nằm sẵn trong template của skill.
+- Tên nút chỉnh model và effort trên claude.ai có thể đổi. **Kiểm tra trên đúng tài khoản thi trước ngày thi.**
 - **Quy tắc 60 giây:** một lượt chạy quá 60 giây thì bấm dừng và dán đúng prompt đó sang ChatGPT Plus.
 - **Chỉ dùng 1 chatbot chính đã tập.** Đổi chatbot giữa chừng làm định dạng đầu ra thay đổi và gây chậm.
 - Prompt ở mục 6 dùng được cho mọi chatbot.
@@ -165,6 +168,7 @@ Con người chỉ đưa **dữ liệu**: ảnh sản phẩm BTC đưa và giọ
 - **Tự giữ ≤20 giây:** lời đọc dài hơn thì tự tăng tốc giọng tối đa 1,35 lần; dài quá mức đó thì báo lỗi để rút lời.
 - Trộn nhạc nền (nếu có) ở âm lượng thấp, làm mờ cuối.
 - Xuất thêm `poster.png` (khung CTA, làm poster dự phòng) và `storyboard.png` (5 khung hình, in ra làm phao).
+- **Theo BRIEF (mục 6.0):** 4 tỉ lệ khung `9:16`, `4:5`, `1:1`, `16:9`; đầu ra `video`, `poster`, `carousel` (mỗi cảnh 1 ảnh PNG); độ dài tối đa tùy chỉnh; cảnh `blur` cho nỗi đau; `say` cho câu đọc khác chữ hiển thị; không có ảnh thì tự làm thẻ chữ tên sản phẩm. Chỉ xuất poster/carousel (không có `video`) thì xong trong khoảng 1–2 giây.
 - Chưa có giọng: thử đọc bằng giọng máy tiếng Việt (edge-tts, miễn phí, cần mạng). Không được thì vẫn ra video có nhạc và phụ đề, kèm cảnh báo.
 
 **Thư mục thi** (đặt trên Desktop, đã có mẫu ở `scripts/mau-thi/`):
@@ -195,7 +199,7 @@ thi/
 | **C. Clip AI (tùy chọn)** | **Veo 3.1 Fast trong app Gemini** | 1 clip 8 giây | Gói AI Pro: **3 clip/ngày**. Script hiện chỉ nhận ảnh, nên clip Veo chỉ dùng được ở đường CapCut thủ công |
 | **Giọng đọc** | **Thành viên tự thu** (máy ghi âm của laptop hoặc điện thoại) → giọng máy edge-tts → TTS của CapCut | Lời đọc tiếng Việt | Tự thu giọng là cách "thật" nhất, hợp trend |
 | **Dự phòng đầu ra** | `poster.png` do script xuất; **Canva Pro** | Poster/carousel | Canva Pro có xóa nền và template Pro, dựng sẵn template Mini School trước ngày thi |
-| Viết chữ | Claude Free (Project), ChatGPT Plus, Gemini AI Pro | Fact sheet, kịch bản, JSON | Không phải nút thắt thời gian |
+| Viết chữ | Claude Pro (Project/Skill), ChatGPT Plus, Gemini AI Pro | Fact sheet, kịch bản, JSON | Không phải nút thắt thời gian |
 | Nhạc, font | YouTube Audio Library, thư viện nhạc miễn phí của CapCut; font Be Vietnam Pro (Google Fonts) | Âm thanh, chữ | Đều miễn phí |
 
 ### 4.2. Không dùng trong 10 phút
@@ -267,21 +271,40 @@ Quyết định ở mốc 5:00 và 7:30:
 
 Ở bậc nào cũng phải đủ 4 tiêu chí và phải dùng ít nhất 1 công cụ AI.
 
-### 4.6. Claude Design có dùng được cho dự án này không?
+### 4.6. Claude Design: kết quả làm thử và cách dùng
 
-**Claude Design** là không gian thiết kế của Anthropic Labs (ra mắt 17/4/2026, đang ở dạng research preview): mô tả bằng lời để tạo slide, prototype, one-pager, poster; xuất sang Canva, PDF, PPTX, HTML.
+**Claude Design** là không gian thiết kế của Anthropic Labs (ra mắt 17/4/2026, research preview): mô tả bằng lời để tạo poster, bài đăng mạng xã hội, slide, prototype; xuất sang Canva, PDF, PPTX, HTML. Đội có Claude Pro nên dùng được.
 
-| Tiêu chí | Đánh giá |
-|---|---|
-| Gói tài khoản | Chỉ có ở Claude **Pro, Max, Team, Enterprise**. Đội đang dùng **Claude Free nên chưa dùng được**. Muốn dùng phải nâng ít nhất 1 tài khoản lên Pro |
-| Làm ra video quảng cáo MP4 | **Chưa chắc chắn.** Có nguồn nói Claude Design xuất được MP4 cho hoạt ảnh, có nguồn nói phải dùng công cụ bên thứ ba. Không tìm thấy nguồn nào nói nó ghép được giọng đọc tự thu theo cảnh và giữ ≤20 giây |
-| Tốc độ trong 10 phút | Không phù hợp: tạo thiết kế chạy model lớn, mỗi lượt có thể mất vài phút và tốn nhiều hạn mức. Mỗi lần sửa lại phải chờ tiếp |
-| Kiểm soát độ chính xác | Thấp hơn script: bố cục và chữ do model sinh lại mỗi lần, khó bảo đảm đúng từng chữ trên nhãn |
-| Dùng **trước ngày thi** | **Khả thi nếu nâng Pro:** thiết kế bộ nhận diện Mini School (màu, end card, poster mẫu, slide), rồi đẩy sang Canva Pro để chỉnh. Màu đã chọn đưa vào `brand_color`/`accent_color` của JSON |
+**Làm thử ngày 7/10/2026** với cùng 1 sản phẩm giả lập (bình lọc dầu OILCARE, thư mục `thu-nghiem/`), cùng kịch bản, đo thời gian thực:
 
-**Kết luận:** **không dùng Claude Design trong phòng thi.** Nó chưa có ở gói Free, chậm hơn và kém kiểm soát hơn script tự động. Chỉ nên cân nhắc trước ngày thi, nếu đội muốn bỏ tiền nâng Pro để làm bộ nhận diện, và việc này không bắt buộc.
+| Bước | Script `make_video.py` | Canvas thiết kế của Claude (cùng loại ấn phẩm Claude Design làm) |
+|---|---|---|
+| Viết nội dung (BẮT ĐẦU + CHỐT) | Dùng chung: khoảng 40 giây trong môi trường thử | Dùng chung |
+| Tạo ấn phẩm | **32 giây**: video 9:16 16,8 giây + poster + 5 slide carousel | **52 giây**: 2 artboard (poster TikTok 9:16, bài đăng Facebook 4:5) kể cả tải 2 ảnh lên |
+| Đổi sang carousel 4:5 | **~1 giây** (đổi 2 khóa JSON, chạy lại) | Phải nhờ AI làm lại bố cục |
+| Có video MP4 + giọng đọc khớp cảnh | **Có** | **Không** (chỉ ấn phẩm tĩnh; xuất MP4 cho hoạt ảnh chưa kiểm chứng) |
+| Độ đẹp, kiểu chữ | Bố cục cố định, sạch, đồng nhất | **Đẹp và linh hoạt hơn** (font Be Vietnam Pro, phân cấp chữ, bố cục riêng cho từng khổ) |
+| Kiểm soát chữ đúng nhãn | Cao: chữ lấy nguyên văn từ JSON | Trung bình: AI sinh bố cục và có thể diễn đạt lại, phải soát |
 
----
+**Lưu ý khi đọc số liệu:** thời gian trên đo trong phiên làm việc của Claude Code bằng canvas thiết kế cùng loại, **chưa gồm thời gian người gõ prompt, tải ảnh bằng tay và chờ giao diện claude.ai**. Trên claude.ai thật, mỗi lượt Claude Design dùng model lớn và có thể mất vài phút. Ước lượng thực tế trong phòng thi: **3–6 phút cho 1 poster**, cộng thời gian soát và xuất. Đội phải bấm giờ lại trên tài khoản Pro của mình (mục 14, buổi 2).
+
+**Kết luận và cách dùng:**
+
+1. **Video vẫn làm bằng script.** Claude Design không thay được phần video có giọng đọc ≤20 giây.
+2. **Trước ngày thi (nên làm):** dùng Claude Design dựng bộ nhận diện Mini School và 2 template poster (9:16 và 4:5), xuất sang Canva Pro. Lấy 2 mã màu đưa vào `brand_color`/`accent_color` mặc định.
+3. **Trong phòng thi (tùy chọn, chạy song song):** ngay sau CHỐT (2:15), mở tab Claude Design, tải ảnh 1, dán prompt mẫu dưới đây. Trong lúc nó chạy, operator làm tiếp script. Nếu đến 6:00 chưa có poster ưng ý thì bỏ, dùng `poster.png`.
+4. **Bắt buộc dùng Claude Design khi** BTC chỉ yêu cầu ấn phẩm tĩnh (poster, banner) và muốn đánh giá thiết kế. Khi đó script vẫn chạy với `"outputs": ["poster", "carousel"]` làm bản an toàn.
+
+**Prompt mẫu cho Claude Design** (dán sau khi CHỐT; thay phần trong ngoặc bằng phần A/F của gói CHỐT):
+
+```
+Thiết kế 1 poster quảng cáo [9:16 1080x1920 | 4:5 1080x1350] tiếng Việt cho [tên sản phẩm], dùng ảnh đính kèm làm ảnh sản phẩm chính, không vẽ lại sản phẩm.
+Khách hàng: [persona 1 dòng]. Câu gọi khách: "[hook]". Tiêu đề lợi ích ≤10 từ: "[lợi ích chính]".
+Đúng 2 gạch đầu dòng, giữ NGUYÊN VĂN: "[thông số 1 từ nhãn]", "[thông số 2 từ nhãn]".
+Nút CTA nổi bật: "[CTA]". Góc trên ghi nhỏ "#QuảngCáo · Hình ảnh có sử dụng AI".
+Màu nền [brand_color], màu nhấn [accent_color], font Be Vietnam Pro. Không thêm số liệu, giá, đánh giá hay chữ nào khác.
+Chữ quan trọng tránh 120px trên cùng và 380px dưới cùng (vùng giao diện TikTok che).
+```
 
 ## 5. Run-sheet 10 phút trên 1 máy tính
 
@@ -317,7 +340,51 @@ Nguyên tắc: Operator vẫn có thể là diễn viên vì máy đã xong ở 
 
 ---
 
-## 6. Hai prompt trong phòng thi
+## 6. Chuẩn hóa đề bài và hai prompt trong phòng thi
+
+### 6.0. Quy tắc chuẩn hóa đề bài (BRIEF): áp cho mọi đồ vật, mọi yêu cầu của BTC
+
+Mục tiêu: dù BTC đưa đồ vật gì và yêu cầu gì, đội luôn chạy **cùng một quy trình**, chỉ thay vài giá trị. Chatbot làm việc này ở đầu lệnh BẮT ĐẦU.
+
+**Bước 1. Phân loại đồ vật** (chọn 1, ghi vào BRIEF):
+
+| Loại | Nhận biết | Cách xử lý |
+|---|---|---|
+| **A. Sản phẩm có nhãn** | Có bao bì, nhãn, thông số in sẵn | Quy trình chuẩn. Fact sheet đọc từ nhãn |
+| **B. Đồ vật không nhãn** | Đồ gia dụng trần, mẫu thử, đồ thủ công | Fact sheet chỉ gồm **điều quan sát được** (màu, chất liệu nhìn thấy, kích thước đo được) và **lời BTC nói**. Không nêu con số không đo được. Lợi ích dựa trên công dụng hiển nhiên |
+| **C. Dịch vụ, app, sản phẩm số** | BTC đưa ảnh màn hình, tờ giới thiệu | Ảnh màn hình làm ảnh cảnh. Lợi ích = tính năng thấy trên màn hình. CTA kiểu "Tải app/Đăng ký dùng thử" |
+| **D. Đồ vật gắn với dự án ECOllect** | Can 30L, dầu ăn, phễu/bình lọc, cân, mã QR… | Như A hoặc B. Câu cầu nối ECOllect (mục 1.4) được dùng mạnh hơn, nhưng **quảng cáo vẫn cho đồ vật được giao**, không quảng cáo ECOllect |
+| **E. Ngành nhạy cảm** | Thực phẩm bảo vệ sức khỏe, mỹ phẩm, thực phẩm, thuốc, đồ cho trẻ em | Thêm luật mục 11.2: khuyến cáo bắt buộc, không "chữa/trị/khỏi", không dùng hình bác sĩ |
+
+**Bước 2. Đọc yêu cầu BTC thành các trường BRIEF.** Trường nào BTC không nói thì dùng **mặc định**:
+
+| Trường | Mặc định | Ví dụ BTC yêu cầu khác → giá trị |
+|---|---|---|
+| Đầu ra (`outputs`) | `["video", "poster"]` | "làm poster" → `["poster", "carousel"]`; "bài đăng nhiều ảnh" → `["carousel"]`; "video + poster" → giữ mặc định |
+| Tỉ lệ (`ratio`) | `9:16` (TikTok/Reels) | Facebook/Instagram feed → `4:5`; Zalo/ô vuông → `1:1`; YouTube/màn hình ngang → `16:9` |
+| Độ dài (`max_seconds`) | `20` | "video 30 giây" → `30` và 6–7 cảnh; "15 giây" → `15` và 4 cảnh (biến thể mục 7.4) |
+| Số cảnh | 5 | Lời đọc ≈ 2,8 tiếng/giây: **số tiếng tối đa ≈ max_seconds × 2,8**; mỗi cảnh 3–4 giây |
+| Kênh | TikTok | Theo khách hàng (mục 6.1, câu 5) nếu BTC không chỉ định |
+| Khách hàng | Đội chọn (mục 6.1) | BTC chỉ định → dùng đúng, không đổi |
+| Thông điệp/CTA bắt buộc | Không | Có → đặt nguyên văn vào cảnh CTA và [S8] tiểu phẩm |
+| Ngôn ngữ | Tiếng Việt | Tiếng Anh → mọi chữ trên video và lời đọc bằng tiếng Anh; nhãn "#Ad · AI-assisted" |
+| Thông tin bắt buộc (logo, slogan, hotline) | Không | Đưa vào `title` cảnh CTA hoặc `cta` |
+| Điều cấm thêm | Không | Thêm vào bước tự soát (phần G) |
+
+**Bước 3. Thứ tự ưu tiên khi mâu thuẫn:** **Luật** (mục 11) > **yêu cầu BTC** > **mặc định của skill** > lời khuyên về trend. Ví dụ: BTC muốn video 60 giây thì làm 60 giây dù skill mặc định 20; BTC muốn dùng chữ "tốt nhất" mà không có tài liệu chứng minh thì vẫn không dùng, và nói lý do khi thuyết trình.
+
+**Bước 4. Xử lý các tình huống ảnh** (ghi vào `image`/`fit` của JSON):
+
+| Tình huống | Xử lý |
+|---|---|
+| Chỉ có 1 ảnh | Dùng lại ảnh đó cho mọi cảnh, đổi `fit`: cảnh 1 và 5 `card`, cảnh nỗi đau `blur`, cảnh bằng chứng `card` |
+| Không có ảnh | Để trống `anh/`, điền `product_name`: script tự làm thẻ chữ trên nền màu thương hiệu. Báo BTC/giám khảo là chưa có ảnh |
+| Ảnh xấu, nền lộn xộn | Mặc định `card` (nền tự làm mờ) là đủ. Chỉ khi quá xấu mới chỉnh bằng Gemini (mục 8.1) |
+| Có ảnh bối cảnh đẹp | `cover` cho cảnh đó |
+| Cảnh nói về nỗi đau, cách làm cũ | `blur`: **không chiếu sản phẩm** khi đang nói về vấn đề, tiêu đề to giữa khung |
+| Con số đọc khác cách viết ("304", "1,2 lít") | `caption` viết số, `say` viết cách đọc ("ba lẻ tư", "một phẩy hai lít") |
+
+**Bước 5. Kiểm tra BRIEF trước khi CHỐT:** đội đọc to bảng BRIEF trong 10 giây. Sai trường nào thì sửa trong lệnh CHỐT (ví dụ `CHỐT: ... ; ratio 4:5`).
 
 ### 6.1. Thẻ WHO–WHEN–PAIN–WIN (đội điền tay trong 1 phút)
 
@@ -357,6 +424,9 @@ Nếu skill đã được cài, chỉ cần gõ `BẮT ĐẦU` và đính kèm �
 ```
 BẮT ĐẦU. Bạn là trợ lý kiểm chứng và chiến lược quảng cáo. Trả lời NGẮN, đúng định dạng, không giải thích.
 Dựa CHỈ vào ảnh nhãn/bao bì đính kèm [và thông tin BTC: <dán nếu có>]:
+
+## BRIEF CHUẨN HÓA (mục 6.0 của skill): loại đồ vật A–E · đầu ra · tỉ lệ · độ dài · số cảnh · kênh · khách hàng/CTA/thông tin bắt buộc của BTC · ngôn ngữ · ngành nhạy cảm
+[Yêu cầu BTC: <dán nguyên văn nếu có, không có thì ghi "không">]
 
 ## ẢNH (Ảnh 1, Ảnh 2… theo đúng thứ tự gửi, mỗi ảnh 1 dòng: chụp gì, có thấy rõ sản phẩm không)
 
@@ -399,14 +469,16 @@ F. BẢNG ĐỐI CHIẾU: mọi tuyên bố trong A, B, D → dòng Fx tương �
 
 G. TỰ SOÁT: có/không dùng từ cấm (nhất, số 1, duy nhất, tốt nhất, 100%, chữa, trị, khỏi, No.1, best); có/không so sánh với thương hiệu khác; có/không cần dòng khuyến cáo bắt buộc (thực phẩm bảo vệ sức khỏe).
 
-H. VIDEO.JSON cho script dựng tự động: 1 khối ```json duy nhất, đúng khóa sau, không thêm khóa khác:
+H. VIDEO.JSON cho script dựng tự động: 1 khối ```json duy nhất, đúng khóa sau, không thêm khóa khác. Các giá trị ratio, max_seconds, outputs, số cảnh lấy từ BRIEF:
 {"brand_color": "#RRGGBB lấy từ màu chủ đạo của bao bì", "accent_color": "#RRGGBB màu tương phản cho tiêu đề và nút CTA",
- "label": "#QuảngCáo · Có sử dụng AI", "max_seconds": 20,
+ "label": "#QuảngCáo · Có sử dụng AI", "ratio": "9:16", "max_seconds": 20, "outputs": ["video", "poster"],
+ "product_name": "tên sản phẩm (dùng khi không có ảnh)",
  "scenes": [ đúng 5 cảnh theo kịch bản A:
    {"image": <số thứ tự ảnh đã gửi, 1 = ảnh đầu tiên; cảnh 1 phải là ảnh thấy rõ sản phẩm>,
-    "fit": "card" (mặc định) hoặc "cover" (chỉ khi ảnh đã là bối cảnh đẹp, không cần thấy toàn bộ sản phẩm),
+    "fit": "card" (mặc định) | "cover" (ảnh bối cảnh đẹp) | "blur" (cảnh nói về nỗi đau/cách làm cũ: không chiếu sản phẩm),
     "title": "chữ trên màn hình ≤7 từ",
-    "caption": "lời đọc của cảnh, trùng nguyên văn đoạn tương ứng ở phần B"},
+    "caption": "phụ đề hiện trên màn hình, trùng ý đoạn tương ứng ở phần B",
+    "say": "(chỉ khi cách đọc khác cách viết, vd số) câu đọc nguyên văn"},
    ...,
    {"type": "cta", "image": <ảnh sản phẩm rõ nhất>, "title": "lợi ích chính ≤5 từ", "cta": "CTA ≤6 từ", "caption": "lời đọc CTA"} ]}
 ```
@@ -415,7 +487,8 @@ H. VIDEO.JSON cho script dựng tự động: 1 khối ```json duy nhất, đún
 
 - `SỬA: <vấn đề>`: Claude chỉ sửa đúng phần được nêu, giữ nguyên các phần khác, trả về phần đã sửa.
 - `CỨU: rút 15s`: rút kịch bản về biến thể 15 giây (mục 7.4).
-- `CỨU: poster`: chuyển gói sản xuất thành nội dung poster hoặc carousel (mục 8.3).
+- `CỨU: poster`: trả lại JSON với `"outputs": ["poster", "carousel"]` (script ra poster trong 1–2 giây), kèm nội dung poster cho Claude Design/Canva (mục 4.6, 8.3).
+- `SỬA: BRIEF <trường> = <giá trị>` (vd `SỬA: BRIEF ratio = 4:5`): cập nhật BRIEF và trả lại cả khối JSON.
 - `CỨU: hết mạng`: Claude không dùng được, chuyển sang kịch bản điền tay ở mục 7 và kho CTA ở mục 7.6.
 
 ---
@@ -764,7 +837,8 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 
 - [ ] Cài Python 3.10+ (tick "Add to PATH"), chạy `pip install pillow imageio-ffmpeg edge-tts`, chép thư mục `scripts/` ra Desktop, chạy thử `tao-video.bat` với `mau-thi/`
 - [ ] Tạo sẵn thư mục `thi/` rỗng (anh/, giong/, nhac/) trên Desktop, bỏ 1 bài nhạc vào `nhac/`. Thử đường thu âm: ghi âm trên laptop rồi lưu vào `giong/`
-- [ ] Đăng nhập sẵn Claude Free, ChatGPT Plus, Gemini AI Pro, Canva Pro, CapCut desktop (dự phòng)
+- [ ] Đăng nhập sẵn Claude Pro, ChatGPT Plus, Gemini AI Pro, Canva Pro, CapCut desktop (dự phòng)
+- [ ] Dùng Claude Design dựng bộ nhận diện Mini School + 2 template poster (9:16, 4:5), xuất sang Canva Pro (mục 4.6)
 - [ ] Tạo Project "PTIT YES Vòng 2" trên Claude và ChatGPT, tạo Gem trên Gemini, dán file skill này vào phần hướng dẫn của cả 3. Gõ thử `BẮT ĐẦU` với 1 sản phẩm
 - [ ] (Dự phòng) Dựng dự án CapCut mẫu "MAU_9x16" (mục 4.4, phần A), chọn sẵn 1 giọng TTS tiếng Việt miễn phí
 - [ ] Đăng nhập Gemini bằng **đúng tài khoản có gói AI Pro** trên máy thi. Không dùng Veo trong ngày thi trước giờ thi (hạn mức 3 clip/ngày)
@@ -787,8 +861,9 @@ Giám khảo đánh giá cao sự điềm tĩnh. **Tiểu phẩm là "phao cứu
 | Buổi | Mục tiêu | Cách làm |
 |---|---|---|
 | 1 | Làm quen công cụ | Mỗi người tự chạy trọn 1 vòng: BẮT ĐẦU → CHỐT → dán JSON → thu giọng → `tao-video.bat`. Ghi thời gian từng bước. **Bấm giờ để biết đọc 55 tiếng mất bao lâu** |
-| 2 | Chốt vai, template, model | Chạy 2 vòng 15 phút. So sánh Claude Free và ChatGPT Plus về tốc độ và độ chính xác khi đọc nhãn. **Chốt 1 chatbot chính** |
+| 2 | Chốt vai, template, model | Chạy 2 vòng 15 phút. So sánh Sonnet 5.5 và Opus 5.5 (effort thấp) về tốc độ và độ chính xác khi đọc nhãn. **Bấm giờ 1 poster bằng Claude Design trên claude.ai.** Chốt 1 model chính |
 | 3 | Đạt 10 phút | 3 vòng 10 phút liên tiếp: 1 sản phẩm có vấn đề rõ (PAS), 1 sản phẩm có thay đổi thấy được (BAB), 1 sản phẩm nhiều thông số (3 lý do) |
+| 3b | Luyện BRIEF | 5 phút mỗi lượt: 1 người đóng BTC, rút ngẫu nhiên 1 đồ vật (loại A–E) và 1 yêu cầu (poster 4:5, video 30 giây, tiếng Anh, CTA bắt buộc…). Đội chạy BẮT ĐẦU → kiểm bảng BRIEF → CHỐT → script. Đạt khi ra đúng định dạng BTC yêu cầu ở lần chạy đầu |
 | 4 | Sự cố giả lập | Vòng 10 phút có "tắt mạng" ở phút 4, "Claude hết quota" hoặc "script lỗi" (tập đường CapCut thủ công). Tập hạ cấp đầu ra |
 | 5 | Tiểu phẩm + thuyết trình | Mỗi vòng xong thì diễn trọn 2:00 và trả lời Q&A. Đội khác đóng vai giám khảo, chấm theo 4 tiêu chí. Dùng ChatGPT Plus (suy nghĩ sâu) để phân tích video và gợi ý sửa. **Bấm giờ tiểu phẩm: 2 phần cộng lại ≤60 giây** |
 | 6 (hôm trước) | Tổng duyệt | 1 vòng trọn vẹn trên **đúng laptop và đúng mạng** sẽ dùng. Kiểm tra lại toàn bộ checklist |
@@ -845,6 +920,7 @@ Kiểm tra lại các nguồn này trong tuần thi.
 - CapCut TTS miễn phí: https://www.capcut.com/vi-vn/tools/text-to-speech
 - Canva xóa nền chỉ có ở Pro: https://www.cutout.pro/remove-background/background-remover-canva
 - Hạn mức Veo và Nano Banana Pro trong gói Google AI Pro: https://support.google.com/gemini/answer/16126339
-- Claude Free 2026 (model, Project, hạn mức): https://penchan.co/en/ai/claude/claude-free-guide/ · https://freeacademy.ai/blog/claude-free-vs-pro-vs-max-comparison-2026
+- Các gói Claude 2026 (model, Project, hạn mức): https://penchan.co/en/ai/claude/claude-free-guide/ · https://freeacademy.ai/blog/claude-free-vs-pro-vs-max-comparison-2026
+- Claude Design: https://www.tweaktown.com/news/111097/anthropic-launches-claude-design-and-its-trying-to-work-with-canva-not-compete-with-it/index.html · https://www.digitalapplied.com/blog/claude-design-anthropic-labs-ai-native-design-tool
 
 **Lưu ý:** PTIT YES không công bố rubric chi tiết. Phần "giám khảo đánh giá cao" là suy luận từ 4 tiêu chí của đề bài. Các con số trong mục 2 (≤45 giây, quy tắc 60 giây), mục 7 (≤55 tiếng) và bảng tỷ lệ thời gian ở mục 3 là khuyến nghị cần **kiểm chứng bằng bấm giờ khi luyện tập**.
