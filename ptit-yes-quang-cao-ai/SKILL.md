@@ -1,6 +1,6 @@
 ---
 name: ptit-yes-quang-cao-ai
-description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Video được dựng tự động bằng scripts/make_video.py từ video.json do chatbot viết, ảnh BTC đưa và giọng tự thu. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lần đầu dùng (hoặc khi người dùng gõ "THIẾT LẬP"), hỏi người dùng 1 lần duy nhất mọi thông tin cần thiết rồi đưa danh sách cài đặt (mục 0.3). Lệnh thi gồm "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA", "CỨU".
+description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YES. Đội nhận 1 sản phẩm ngẫu nhiên, có 10 phút để dùng AI làm video quảng cáo dọc 9:16 dài tối đa 20 giây (dự phòng là poster hoặc carousel), rồi trình bày 2 phút có tiểu phẩm. Video được dựng tự động bằng scripts/make_video.py từ video.json do chatbot viết, ảnh BTC đưa và giọng tự thu. Dùng skill này khi người dùng gửi ảnh, nhãn hoặc thông tin sản phẩm và cần fact sheet, chân dung khách hàng, kịch bản video ≤20s, lời đọc TTS, prompt ảnh/video, kịch bản tiểu phẩm, bài nói 2 phút, CTA hoặc kiểm tra luật quảng cáo. Cũng dùng khi luyện tập, chọn công cụ tạo video, hoặc chọn model và mức effort của Claude cho bài thi này. Lần đầu dùng (hoặc khi người dùng gõ "THIẾT LẬP"), hỏi người dùng 1 lần duy nhất mọi thông tin cần thiết rồi đưa danh sách cài đặt (mục 0.3). Lệnh thi gồm "BẮT ĐẦU" (kèm ảnh sản phẩm), "CHỐT", "SỬA", "CỨU"; "CHỐT VEO" và "VEO" bật chế độ Veo 3.1 (clip gốc 8 giây + tự extend) theo file VEO-3.1.md.
 ---
 
 # Quảng cáo AI trong 10 phút: video ≤20s + tiểu phẩm 2 phút
@@ -18,12 +18,14 @@ description: Quy trình chuẩn cho Vòng 2 "Kỹ năng kinh doanh số" PTIT YE
    - `BẮT ĐẦU` kèm ảnh mặt trước và mặt sau sản phẩm. Claude đọc nhãn và đề xuất khách hàng (Bước 1).
    - `CHỐT: khách hàng số _, lợi ích _, CTA _, khung _` (đã có sẵn chỗ để điền). Claude trả về **gói sản xuất**: kịch bản video, lời đọc, tiểu phẩm, bài nói, bảng đối chiếu và **file `video.json`** cho script dựng video tự động (Bước 2).
    - Lệnh phụ: `SỬA: ...` để sửa nhanh, `CỨU: ...` để hạ cấp đầu ra khi gặp sự cố.
+   - **Chế độ Veo 3.1:** gõ `CHỐT VEO: ...` thay cho `CHỐT` (hoặc `VEO` sau khi đã CHỐT). Chatbot làm theo file **`VEO-3.1.md`**: kế hoạch 3 đoạn, 3 prompt Veo (gốc + 2 lần extend), `veo.json`, `video.json` dùng clip Veo làm nền.
    - Con người chỉ đưa dữ liệu (ảnh BTC đưa, giọng tự thu). **Video do `scripts/make_video.py` dựng tự động** (mục 4.0).
 3. **Sau mỗi vòng tập:** gửi video và kịch bản cho chatbot (Claude, hoặc ChatGPT Plus ở chế độ suy nghĩ sâu) để chấm theo checklist ở mục 11.4.
 
 ### 0.2. Quy tắc cho Claude khi skill này được kích hoạt
 
 - **Đang thi (có lệnh BẮT ĐẦU, CHỐT, SỬA hoặc CỨU):** trả lời **ngắn, đúng định dạng đầu ra đã quy định, không giải thích, không hỏi lại**. Thiếu thông tin thì tự chọn phương án an toàn nhất và ghi `[giả định]`. Chỉ hỏi lại khi không có ảnh hoặc thông tin sản phẩm nào.
+- **Lệnh `CHỐT VEO`, `VEO`, `VEO SỬA`, `VEO BỎ`:** đọc và làm đúng file `VEO-3.1.md` (cùng thư mục với file này, hoặc trong phần Kiến thức). Không thấy file đó thì nói rõ và trả gói CHỐT thường.
 - **Luôn chuẩn hóa đề bài trước** (mục 6.0): câu trả lời cho BẮT ĐẦU mở đầu bằng bảng BRIEF CHUẨN HÓA. Mọi thứ phía sau (khung, JSON, tiểu phẩm) lấy giá trị từ bảng này.
 - **Nhãn là chân lý:** chỉ dùng thông tin đọc được trên ảnh nhãn hoặc do BTC cung cấp. Chữ không đọc rõ thì ghi `[không rõ]`. Không bịa công dụng, giá, khuyến mãi, số liệu, đánh giá hay chứng nhận.
 - Luôn tự soát danh sách từ cấm (mục 11.1) trước khi trả kết quả.
@@ -247,6 +249,7 @@ Con người chỉ đưa **dữ liệu**: ảnh sản phẩm BTC đưa và giọ
 - Xuất thêm `poster.png` (khung CTA, làm poster dự phòng) và `storyboard.png` (5 khung hình, in ra làm phao).
 - **Theo BRIEF (mục 6.0):** 4 tỉ lệ khung `9:16`, `4:5`, `1:1`, `16:9`; đầu ra `video`, `poster`, `carousel` (mỗi cảnh 1 ảnh PNG); độ dài tối đa tùy chỉnh; cảnh `blur` cho nỗi đau; `say` cho câu đọc khác chữ hiển thị; không có ảnh thì tự làm thẻ chữ tên sản phẩm. Chỉ xuất poster/carousel (không có `video`) thì xong trong khoảng 1–2 giây.
 - Chưa có giọng: thử giọng máy theo thứ tự **Gemini TTS** (nếu đã đặt `GEMINI_API_KEY`, lấy miễn phí ở aistudio.google.com) → **edge-tts**. Không được thì vẫn ra video có nhạc và phụ đề, kèm cảnh báo.
+- **Nền Veo liên tục:** `"background": {"video": "veo.mp4", ...}` trong `video.json` → cả video chạy trên 1 clip Veo dài (gốc + extend), tự tăng tốc tối đa 1,3 lần để vừa giọng đọc/`max_seconds`, cảnh `fit: blur` làm mờ chính clip, tiếng Veo trộn nhỏ dưới giọng đọc. `--anh` (hoặc `tao-video-anh.bat`) bỏ qua clip để dựng bản nháp từ ảnh. Clip tạo tự động bằng `scripts/veo_extend.py` / `tao-veo.bat` (tốn phí API) hoặc bấm tay trong Flow: xem `VEO-3.1.md`.
 - **Clip Veo/Gemini:** file `.mp4/.mov/.webm` trong `anh/` được dùng như ảnh; cảnh trỏ tới clip sẽ chạy clip tràn khung (lặp lại nếu clip ngắn hơn cảnh), chữ đè lên.
 - **Tự soát trước khi dựng** (dòng `KIỂM TRA TỰ ĐỘNG`): từ cấm, tiêu đề quá 7 từ, lời đọc quá dài so với `max_seconds`, thiếu nhãn #QuảngCáo, thiếu cảnh CTA. Chỉ cảnh báo, không chặn.
 - Tiêu đề và nút CTA tự thu nhỏ chữ (tối đa còn 70%) cho vừa 1 dòng, không đè lên ảnh sản phẩm.
@@ -392,8 +395,9 @@ Chữ quan trọng tránh 120px trên cùng và 380px dưới cùng (vùng giao 
 |---|---|---|---|
 | **App Gemini, Gem chứa skill** | Chatbot dự phòng nóng: dán cùng prompt BẮT ĐẦU/CHỐT | Có trong AI Pro | **Dùng** (dự phòng) |
 | **Nano Banana Pro** (trong app Gemini) | Đổi nền ảnh thật, tách sản phẩm | Khoảng 100 ảnh/ngày với AI Pro | **Dùng khi ảnh BTC xấu**, tối đa 1 lần sửa |
-| **Veo 3.1 Fast** (app Gemini) | 1 clip 8 giây từ ảnh thật, bỏ vào `anh/` để script chèn | 3 clip/ngày với AI Pro | **Tùy chọn**: khởi chạy ở tab riêng ngay sau CHỐT; soát nhãn trong clip, méo thì bỏ |
-| **Flow** (Google) | Dựng/nối clip Veo dài hơn | 1.000 credit/tháng với AI Pro; một nguồn ước tính ~125 credit cho 10 giây Veo 3.1 | **Không cần** trong 10 phút |
+| **Veo 3.1 Fast** (app Gemini) | 1 clip 8 giây từ ảnh thật | 3 clip/ngày với AI Pro | App Gemini **không có Extend**: chỉ dùng khi cần 1 clip lẻ |
+| **Flow + Veo 3.1 (Extend)** | **Chế độ Veo đầy đủ**: clip gốc 8s + 2 lần Extend (+7s mỗi lần) ≈ 22s, làm nền cho cả video. Xem **`VEO-3.1.md`** | Theo các nguồn 2026: ~20 credit/clip Fast 8s + ~10 credit/Extend ≈ 40 credit/video trên 1.000 credit/tháng của AI Pro | **Dùng khi muốn video động hoàn chỉnh**; có mốc bỏ 4:30 |
+| **Veo 3.1 qua Gemini API** (`tao-veo.bat`) | Như trên nhưng **tự động hoàn toàn** | **Tốn phí**, không có bản miễn phí, không nằm trong AI Pro: Fast 720p ≈ $0,10/giây (~$2,20/video) | Dùng nếu đội chấp nhận trả phí; phải thử 1 lần trước ngày thi |
 | **Google AI Studio – tạo giọng (Gemini TTS)** | Giọng máy tiếng Việt khi không thu được giọng: tạo trên web rồi tải về `giong/`, hoặc script tự gọi qua `GEMINI_API_KEY` | Miễn phí | **Dùng làm giọng dự phòng số 1**. Đường tự gọi qua API **chưa kiểm chứng** (môi trường thử chặn mạng): phải thử trên laptop |
 | **Google Vids** | Tạo video từ prompt, giọng AI có tiếng Việt (từ 4/2026), 10 lượt tạo clip Veo/tháng miễn phí; AI Pro có thêm nhạc Lyria, avatar | Miễn phí với tài khoản Google | **Phương án dự phòng "tất cả trong Google"** khi BTC không cho chạy script. Chưa kiểm chứng tốc độ và chất lượng tiếng Việt: tập thử 1 lần trước ngày thi |
 | **Clipchamp** (có sẵn trên Windows 11) | Dựng tay: ảnh + TTS + phụ đề | Miễn phí: xuất 1080p **không watermark**, TTS 80+ ngôn ngữ (cần kiểm tra giọng tiếng Việt trên máy) | **Dự phòng thủ công số 1**, ít bẫy tài nguyên trả phí hơn CapCut |
@@ -589,6 +593,7 @@ H. VIDEO.JSON cho script dựng tự động: 1 khối ```json duy nhất, đún
 - `SỬA: <vấn đề>`: Claude chỉ sửa đúng phần được nêu, giữ nguyên các phần khác, trả về phần đã sửa.
 - `CỨU: rút 15s`: rút kịch bản về biến thể 15 giây (mục 7.4).
 - `CỨU: poster`: trả lại JSON với `"outputs": ["poster", "carousel"]` (script ra poster trong 1–2 giây), kèm nội dung poster cho Claude Design/Canva (mục 4.6, 8.3).
+- `CHỐT VEO: ...` / `VEO` / `VEO SỬA: ...` / `VEO BỎ`: chế độ Veo 3.1, xem `VEO-3.1.md`.
 - `SỬA: BRIEF <trường> = <giá trị>` (vd `SỬA: BRIEF ratio = 4:5`): cập nhật BRIEF và trả lại cả khối JSON.
 - `CỨU: hết mạng`: Claude không dùng được, chuyển sang kịch bản điền tay ở mục 7 và kho CTA ở mục 7.6.
 

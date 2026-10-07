@@ -450,7 +450,8 @@ def tts_scenes(texts: list[str], folder: Path, voice: str) -> list[Path]:
     return out
 
 
-def prepare_audio(root: Path, scenes: list[dict], spec: dict, tmp: Path, max_sec: float):
+def prepare_audio(root: Path, scenes: list[dict], spec: dict, tmp: Path, max_sec: float,
+                  allow_silent_bg: bool = False):
     files = list_files(root / "giong", AUDIO_EXT)
     # "say" = câu đọc (vd "ba lẻ tư"), "caption" = chữ hiện trên màn hình (vd "304")
     texts = [nfc(s.get("say") or s.get("caption", "")) for s in scenes]
@@ -485,7 +486,8 @@ def prepare_audio(root: Path, scenes: list[dict], spec: dict, tmp: Path, max_sec
     elif not files:
         voice = None
         durs = [max(2.0, syllables(t) / 3.0) for t in texts]
-        mode = "KHÔNG có giọng đọc (chỉ nhạc) - TikTok yêu cầu có âm thanh, nên thu giọng!"
+        mode = ("KHÔNG có giọng đọc: dùng âm thanh của clip Veo" if allow_silent_bg
+                else "KHÔNG có giọng đọc (chỉ nhạc) - TikTok yêu cầu có âm thanh, nên thu giọng!")
     else:
         die(f"giong/ có {len(files)} file nhưng kịch bản có {n} cảnh. Để 1 file, hoặc đúng {n} file.")
 
@@ -531,9 +533,44 @@ def load_spec(root: Path) -> dict:
     return {}
 
 
-def render(root: Path) -> None:
+def media_duration(path: Path) -> float:
+    p = subprocess.run([FFMPEG, "-hide_banner", "-i", str(path)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", p.stderr)
+    if not m:
+        die(f"Không đọc được thời lượng của {path.name}.")
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+
+
+def resolve_media(root: Path, images: list[Path], ref, fallback_idx: int) -> Path:
+    if isinstance(ref, int) or str(ref).isdigit():
+        return images[min(max(int(ref), 1), len(images)) - 1]
+    p = root / "anh" / str(ref)
+    return p if p.is_file() else images[min(fallback_idx, len(images) - 1)]
+
+
+def background_cfg(spec: dict, root: Path, images: list[Path]):
+    """Chế độ nền liên tục (clip Veo dài): "background": 5 | "veo.mp4" | {"video": ..., "fit": "speed"|"trim",
+    "audio": "mix"|"off"|"main", "audio_volume": 0.25}."""
+    bg = spec.get("background")
+    if not bg:
+        return None
+    if not isinstance(bg, dict):
+        bg = {"video": bg}
+    if not images:
+        die("Có 'background' nhưng anh/ trống.")
+    path = resolve_media(root, images, bg.get("video", "veo.mp4"), len(images) - 1)
+    if path.suffix.lower() not in VIDEO_EXT:
+        die(f"'background' phải là clip video, đang trỏ tới {path.name}.")
+    return {"path": path, "fit": bg.get("fit", "speed"), "audio": bg.get("audio", "mix"),
+            "audio_volume": float(bg.get("audio_volume", 0.25))}
+
+
+def render(root: Path, ignore_background: bool = False) -> None:
     global FFMPEG
     spec = load_spec(root)
+    if ignore_background and spec.pop("background", None):
+        print("  --anh: bỏ qua nền Veo, dựng từ ảnh (bản nháp an toàn).")
     check_spec(spec)
     set_layout(spec.get("ratio", "9:16"))
     FFMPEG = ffmpeg_bin()
@@ -545,45 +582,71 @@ def render(root: Path) -> None:
     max_sec = float(spec.get("max_seconds", 20))
     if not images:
         print("  [CẢNH BÁO] anh/ chưa có ảnh -> dùng thẻ chữ tên sản phẩm. Nên có ảnh thật!")
+    bg = background_cfg(spec, root, images)
 
     out_dir = root / "out"
     out_dir.mkdir(exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="ptityes_"))
     print(f"Khung {W}x{H} | Ảnh: {len(images)} | Cảnh: {len(scenes)} | Xuất: {', '.join(sorted(outputs))}")
+    voice = None
     if "video" in outputs:
-        voice, durs, mode = prepare_audio(root, scenes, spec, tmp, max_sec)
+        voice, durs, mode = prepare_audio(root, scenes, spec, tmp, max_sec, allow_silent_bg=bool(bg))
         print(f"  Giọng: {mode}")
     else:
-        voice, durs = None, [3.0] * len(scenes)
+        durs = [3.0] * len(scenes)
+
+    if bg:   # nền là 1 clip Veo dài: tính tốc độ phát để clip vừa với giọng đọc
+        clip_len = media_duration(bg["path"])
+        if voice is None and "video" in outputs:   # không giọng: độ dài theo clip, chia cảnh theo số tiếng
+            total = min(clip_len, max_sec - 0.1)
+            w_ = [syllables(s.get("say") or s.get("caption", "")) for s in scenes]
+            durs = [total * x / sum(w_) for x in w_]
+        total = sum(durs)
+        speed = 1.0
+        if bg["fit"] == "speed" and clip_len > total:
+            speed = min(clip_len / total, 1.3)
+        bg["speed"] = speed
+        bg["starts"] = [sum(durs[:i]) for i in range(len(durs))]
+        used = total * speed
+        print(f"  Nền Veo: {bg['path'].name} {clip_len:.1f}s, phát x{speed:.2f}, dùng {min(used, clip_len):.1f}s"
+              + ("" if used <= clip_len + 0.05 else " (giữ khung cuối phần thiếu)"))
 
     prepared = []
     for i, sc in enumerate(scenes):
-        ref = sc.get("image", i + 1)
+        is_cta = sc.get("type") == "cta" or i == len(scenes) - 1
+        if bg:
+            blur = sc.get("fit") == "blur" and not is_cta     # cảnh nỗi đau: làm mờ chính clip Veo
+            ov = build_overlay(sc, spec, brand, accent, is_cta, "blur" if blur else "cover")
+            prepared.append(("BGBLUR" if blur else "BG", ov))
+            print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  nền Veo {'[CTA]' if is_cta else ''}")
+            continue
         if not images:
             img, name = placeholder_image(spec, brand), "(thẻ chữ)"
         else:
-            if isinstance(ref, int) or str(ref).isdigit():
-                img_path = images[min(max(int(ref), 1), len(images)) - 1]
-            else:
-                img_path = root / "anh" / str(ref)
-                if not img_path.is_file():
-                    img_path = images[min(i, len(images) - 1)]
+            img_path = resolve_media(root, images, sc.get("image", i + 1), i)
             name = img_path.name
             if img_path.suffix.lower() in VIDEO_EXT:      # clip: chạy tràn khung, chữ đè lên
-                ov = build_overlay(sc, spec, brand, accent, False, "cover")
+                ov = build_overlay(sc, spec, brand, accent, is_cta, "cover")
                 prepared.append((img_path, ov))
                 print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  clip={name}")
                 continue
             img = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB")
-        is_cta = sc.get("type") == "cta" or i == len(scenes) - 1
         base = build_base(img, sc.get("fit", "card"), brand, is_cta)
         ov = build_overlay(sc, spec, brand, accent, is_cta, sc.get("fit", "card"))
         prepared.append((base, ov))
         print(f"  Cảnh {i + 1}: {durs[i]:.2f}s  ảnh={name}  {'[CTA]' if is_cta else ''}")
 
-    thumbs = [clip_thumb(b, ov, tmp) if isinstance(b, Path) else frame_at(b, ov, 0.0) for b, ov in prepared]
+    thumbs = []
+    for i, (b, ov) in enumerate(prepared):
+        if b in ("BG", "BGBLUR"):
+            thumbs.append(clip_thumb(bg["path"], ov, tmp, (bg["starts"][i] + 0.3) * bg["speed"], f"bg{i}",
+                                     blur=b == "BGBLUR"))
+        elif isinstance(b, Path):
+            thumbs.append(clip_thumb(b, ov, tmp, 0.3, f"c{i}"))
+        else:
+            thumbs.append(frame_at(b, ov, 0.0))
     if "video" in outputs:
-        write_video(prepared, durs, voice, root, out_dir)
+        write_video(prepared, durs, voice, root, out_dir, bg)
     if "poster" in outputs:
         thumbs[-1].save(out_dir / "poster.png")
     if "carousel" in outputs:
@@ -604,14 +667,15 @@ def render(root: Path) -> None:
             print(f"  - {f.relative_to(out_dir)}")
 
 
-def clip_filter() -> str:
-    return f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}"
+def clip_filter(speed: float = 1.0) -> str:
+    pre = f"setpts=PTS/{speed:.4f}," if abs(speed - 1.0) > 1e-3 else ""
+    return f"{pre}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}"
 
 
-def clip_frames(path: Path, n: int):
-    """Đọc n khung hình từ clip (lặp lại nếu clip ngắn hơn cảnh), đã cắt vừa khung."""
-    cmd = [FFMPEG, "-v", "error", "-stream_loop", "-1", "-i", str(path), "-vf", clip_filter(),
-           "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+def clip_frames(path: Path, n: int, loop: bool = True, speed: float = 1.0):
+    """Đọc n khung hình từ clip đã cắt vừa khung. loop=True: lặp clip; False: hết clip thì giữ khung cuối."""
+    cmd = [FFMPEG, "-v", "error", *(["-stream_loop", "-1"] if loop else []), "-i", str(path),
+           "-vf", clip_filter(speed), "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     size, last = W * H * 3, None
     for _ in range(n):
@@ -625,15 +689,26 @@ def clip_frames(path: Path, n: int):
     p.wait()
 
 
-def clip_thumb(path: Path, ov: Image.Image, tmp: Path) -> Image.Image:
-    png = tmp / f"thumb_{path.stem}.png"
-    run_ff(["-ss", "0.3", "-i", str(path), "-vf", clip_filter(), "-frames:v", "1", str(png)])
+def blur_frame(fr: Image.Image) -> Image.Image:
+    small = fr.resize((W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(6))
+    out = small.resize((W, H), Image.BILINEAR)
+    return Image.blend(out, Image.new("RGB", (W, H), (0, 0, 0)), 0.45)
+
+
+def clip_thumb(path: Path, ov: Image.Image, tmp: Path, at: float = 0.3, tag: str = "t",
+               blur: bool = False) -> Image.Image:
+    png = tmp / f"thumb_{tag}.png"
+    dur = media_duration(path)
+    run_ff(["-ss", f"{max(0.0, min(at, dur - 0.1)):.2f}", "-i", str(path), "-vf", clip_filter(),
+            "-frames:v", "1", str(png)])
     fr = Image.open(png).convert("RGB")
+    if blur:
+        fr = blur_frame(fr)
     fr.paste(ov, (0, 0), ov)
     return fr
 
 
-def write_video(prepared, durs, voice, root: Path, out_dir: Path) -> None:
+def write_video(prepared, durs, voice, root: Path, out_dir: Path, bg=None) -> None:
     total = sum(durs)
     frames_per = [round(d_ * FPS) for d_ in durs]
     music = list_files(root / "nhac", AUDIO_EXT)
@@ -646,18 +721,24 @@ def write_video(prepared, durs, voice, root: Path, out_dir: Path) -> None:
         fc.append(f"[{idx}:a]apad[va]")
         amap.append("[va]")
         idx += 1
-    if music:
+    if music and not (bg and bg["audio"] == "main"):
         cmd += ["-stream_loop", "-1", "-i", str(music[0])]
         vol = 0.13 if voice else 0.6
         fc.append(f"[{idx}:a]volume={vol},afade=t=out:st={max(0, total - 1.2):.2f}:d=1.2[ma]")
         amap.append("[ma]")
         idx += 1
+    if bg and bg["audio"] != "off" and has_audio(bg["path"]):
+        vol = 1.0 if bg["audio"] == "main" or not voice else bg["audio_volume"]
+        cmd += ["-i", str(bg["path"])]
+        fc.append(f"[{idx}:a]atempo={bg['speed']:.4f},volume={vol},apad[ba]")
+        amap.append("[ba]")
+        idx += 1
     if not amap:
         cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
         fc.append(f"[{idx}:a]anull[sa]")
         amap.append("[sa]")
-    if len(amap) == 2:
-        fc.append(f"{amap[0]}{amap[1]}amix=inputs=2:duration=longest:normalize=0[a]")
+    if len(amap) >= 2:
+        fc.append(f"{''.join(amap)}amix=inputs={len(amap)}:duration=longest:normalize=0[a]")
     else:
         fc[-1] = fc[-1].rsplit("[", 1)[0] + "[a]"
     out_mp4 = out_dir / "quang-cao.mp4"
@@ -667,14 +748,24 @@ def write_video(prepared, durs, voice, root: Path, out_dir: Path) -> None:
     print(f"Đang dựng {total:.1f}s video...")
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
-        for (base, ov), nf in zip(prepared, frames_per):
-            if isinstance(base, Path):
-                for fr in clip_frames(base, nf):
+        if bg:   # 1 luồng khung hình liên tục cho cả video, đổi lớp chữ theo cảnh
+            frames = clip_frames(bg["path"], sum(frames_per), loop=False, speed=bg["speed"])
+            for (kind, ov), nf in zip(prepared, frames_per):
+                for _ in range(nf):
+                    fr = next(frames)
+                    if kind == "BGBLUR":
+                        fr = blur_frame(fr)
                     fr.paste(ov, (0, 0), ov)
                     proc.stdin.write(fr.tobytes())
-                continue
-            for k in range(nf):
-                proc.stdin.write(frame_at(base, ov, k / max(1, nf - 1)).tobytes())
+        else:
+            for (base, ov), nf in zip(prepared, frames_per):
+                if isinstance(base, Path):
+                    for fr in clip_frames(base, nf):
+                        fr.paste(ov, (0, 0), ov)
+                        proc.stdin.write(fr.tobytes())
+                    continue
+                for k in range(nf):
+                    proc.stdin.write(frame_at(base, ov, k / max(1, nf - 1)).tobytes())
         proc.stdin.close()
     except BrokenPipeError:
         pass
@@ -684,11 +775,18 @@ def write_video(prepared, durs, voice, root: Path, out_dir: Path) -> None:
     print(f"  Video: {sum(frames_per) / FPS:.1f}s, {W}x{H}")
 
 
+def has_audio(path: Path) -> bool:
+    p = subprocess.run([FFMPEG, "-hide_banner", "-i", str(path)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return "Audio:" in p.stderr
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", nargs="?", default=".", help="thư mục thi (chứa video.json, anh/, giong/)")
-    root = Path(ap.parse_args().folder).expanduser().resolve()
-    render(root)
+    ap.add_argument("--anh", action="store_true", help="bỏ qua 'background' (clip Veo), dựng từ ảnh")
+    args = ap.parse_args()
+    render(Path(args.folder).expanduser().resolve(), ignore_background=args.anh)
 
 
 if __name__ == "__main__":

@@ -137,7 +137,7 @@ Tên nút trong Flow có thể đổi theo phiên bản: **tập trên đúng t�
 |---|---|---|
 | 0:00–2:15 | BẮT ĐẦU → `CHỐT VEO: …` (như `SKILL.md` mục 5) | Fact sheet, chọn persona |
 | 2:15–2:30 | Đường A: tạo đoạn gốc trong Flow. Đường B: dán V3/V4, chạy `tao-veo.bat` | Nhận tiểu phẩm [S1]–[S8] |
-| 2:30–3:00 | Chạy `tao-video.bat` **không có `background`** (đổi tạm tên `veo.json`/xóa khóa) để có **bản nháp an toàn từ ảnh** | |
+| 2:30–3:00 | Chạy `tao-video-anh.bat` (macOS: `python3 make_video.py thi --anh`): **bản nháp an toàn từ ảnh**, bỏ qua clip Veo | |
 | 3:00–4:15 | Đường A: Extend 1 rồi Extend 2 (mỗi lần chờ ~1–2 phút) | Thu giọng 5 câu vào `giong/` |
 | **4:30** | **Mốc bỏ:** chưa có đoạn gốc → `VEO BỎ`, đi đường ảnh | Timekeeper hô |
 | 4:30–5:30 | Tải `veo.mp4`, soát V5, chạy `tao-video.bat` | Tập tiểu phẩm |
