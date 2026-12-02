@@ -17,7 +17,7 @@
 | R5 | Chọn `skip` hay quyết định `is_meme = no`. Claude chỉ được **đề xuất** | Quyết định có hệ quả lớn cho cặp |
 | R6 | Gọi API ngoài 4 endpoint ở mục 3, hoặc gọi các endpoint submit, delete, logout, đổi tài khoản | Giới hạn phạm vi |
 | R7 | Ghi nội dung thread, cookie, CSRF token hay dữ liệu thô vào repo. Hook tự push mỗi lần Write/Edit | Riêng tư, an toàn |
-| R8 | Làm quá **1 lô/ngày** (khoảng 22 cặp), trừ khi người dùng yêu cầu rõ | Đề cấm dồn nhãn vào 1 ngày (Slide 18) |
+| R8 | Tự ý mở rộng lô ngoài dải cặp người dùng đã giao | Người dùng quyết định khối lượng. Không giới hạn số cặp/ngày; có thể làm cả 200 cặp trong 1 ngày. Mỗi lô vẫn phải dừng ở Bước D để duyệt. Nếu lô lớn thì chia thành các đợt duyệt khoảng 20–25 cặp cho dễ đọc |
 
 **Gặp trường hợp mơ hồ thì dừng lại và hỏi.** Phiên hết hạn, API trả lỗi 401/403/419, hoặc trang chuyển về login: **dừng ngay**, báo người dùng tự đăng nhập lại, không thử cách khác.
 
