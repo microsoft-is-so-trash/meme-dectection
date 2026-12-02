@@ -1,6 +1,6 @@
 # ROADMAP – ViMemeRec (Context-Aware Meme Reply Recommendation)
 
-> **Guideline chính cho Claude.** Đầu mỗi phiên: đọc file này, tìm bước đầu tiên còn `[ ]`, làm bước đó, tick `[x]` và ghi một dòng vào mục 9 (Nhật ký).
+> **Guideline chính cho Claude.** Đầu mỗi phiên: đọc file này, tìm bước đầu tiên còn `[ ]`, làm bước đó, tick `[x]` và ghi một dòng vào mục 10 (Nhật ký).
 > Nguồn gốc mọi quy định: `Detail_Final_KHDL.pdf` (gọi tắt **Đề**), `KHDL_Final.pdf` (**Slide**), `Hướng dẫn verify nhãn.pdf` (**HD**), `summary_log.md` (**Log**), `quy_trinh_gan_nhan_va_buoc0.md` (**QT**).
 > Cập nhật: 02/12/2026.
 
