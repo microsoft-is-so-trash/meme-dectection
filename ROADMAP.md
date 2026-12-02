@@ -63,6 +63,8 @@
 - Bước 5: viết 1–2 câu giải thích vì sao cùng meme mà A và B giống hoặc khác nhau (xem ví dụ "Gửi tạm cái thứ 3" trong HD).
 
 ### Các bước
+> Claude làm giai đoạn này **bắt buộc theo [`HUONG_DAN_GIAI_DOAN_1.md`](HUONG_DAN_GIAI_DOAN_1.md)**: chỉ đọc và soạn nháp, không nhập mật khẩu, không xác nhận. Người dùng tự kiểm tra và tự xác nhận.
+
 - [ ] **1.1** Người dùng chốt quy ước (mục 2). Claude cập nhật bảng quy ước trong QT nếu có thay đổi.
 - [ ] **1.2** Gán nhãn khoảng 20–22 cặp/ngày, theo mốc cộng dồn: 22 (2/12) · 44 · 66 · 90 · 115 · 130 · 135 (8/12, thi TOEIC) · 160 · 185 · **200 (11/12)**. (Log)
 - [ ] **1.3** Ưu tiên review các cặp tô vàng ("Chưa chắc chắn", 159 cặp) và các cặp đặc biệt: **1** (sửa bước 1, Luna nhầm chó thành ngựa), **79** (spam, nên skip), **131** (ảnh chụp lại bài gốc), **32B** (unclear). (QT)
