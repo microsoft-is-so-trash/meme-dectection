@@ -91,7 +91,7 @@ Kèm evidence, referent_note, context_note và giải thích bước 5 của t�
 1. Danh sách cặp đã lưu nháp, danh sách cặp bị bỏ qua hoặc lỗi, và lý do.
 2. Danh sách cặp có cờ ⚠️, ưu tiên người dùng xem trước.
 3. Nhắc: *"Bạn mở từng cặp trên Meme Lab, kiểm tra rồi tự bấm Xác nhận theo thứ tự candidates → A → B → shift → giải thích."*
-4. Tiến độ: đã nháp N/200, người dùng đã xác nhận M/200 (theo dữ liệu GET), mốc hôm nay theo ROADMAP 1.2.
+4. Tiến độ: đã nháp N/200, người dùng đã xác nhận M/200 (theo dữ liệu GET), số ngày còn lại tới hạn 19:06 11/12.
 
 **Bước G – Ghi nhật ký.** Thêm 1 dòng vào ROADMAP §10, chỉ ghi số liệu: ngày, dải cặp, số cặp nháp, số cờ. **Không chép nội dung thread.** Quan sát cho report thì ghi dạng khái quát vào `notes/annotation_observations.md` (ROADMAP 1.5), không trích nguyên văn bài đăng.
 
