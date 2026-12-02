@@ -54,9 +54,9 @@ Request chạy trong phiên trình duyệt mà người dùng đã đăng nhập
 
 ---
 
-## 4. Quy trình một lô (khoảng 22 cặp/ngày)
+## 4. Quy trình một lô (số cặp tuỳ người dùng, có thể là cả 200)
 
-**Bước A – Mở phiên.** Người dùng nói: *"Làm lô hôm nay, cặp X–Y, đã đăng nhập, task = N."* Thiếu bất kỳ thông tin nào thì Claude hỏi lại, không tự đoán.
+**Bước A – Mở phiên.** Người dùng nói: *"Làm cặp X–Y (hoặc tất cả), đã đăng nhập, task = N."* Thiếu bất kỳ thông tin nào thì Claude hỏi lại, không tự đoán.
 
 **Bước B – Đọc (chỉ GET).** Với mỗi cặp:
 - Đọc root, parent, reply của A và B, nhãn Luna, bản nháp hiện có và trạng thái confirmations.
