@@ -188,3 +188,11 @@ Checklist (Log, Đề §5.4):
 | Ngày | Bước | Kết quả / ghi chú |
 |---|---|---|
 | 02/12 | — | Tạo ROADMAP.md từ 5 tài liệu |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 3–25 (23 cặp; bỏ qua 1, 2 vì đã có sửa/xác nhận của người dùng), 15 cặp có cờ ⚠️, 0 cặp xác nhận bởi Claude |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 26–50 (25 cặp), 21 cặp có cờ ⚠️ (confidence 1 hoặc nhạy cảm), 0 cặp xác nhận bởi Claude |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 51–75 (25 cặp), 23 cặp có cờ ⚠️ (confidence 1 hoặc nhạy cảm), 0 cặp xác nhận bởi Claude |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 76–100 (25 cặp), 18 cặp có cờ ⚠️ (confidence 1 hoặc nhạy cảm), 0 cặp xác nhận bởi Claude |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 101–125 (25 cặp), 21 cặp có cờ ⚠️ (confidence 1 hoặc nhạy cảm), 0 cặp xác nhận bởi Claude |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 126–150 (25 cặp), 21 cặp có cờ ⚠️ (confidence 1 hoặc nhạy cảm), 0 cặp xác nhận bởi Claude |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 151–175 (25 cặp), 22 cặp có cờ ⚠️ (confidence 1 hoặc nhạy cảm), 0 cặp xác nhận bởi Claude |
+| 02/12 | 1.2 | Task 143: lưu nháp qua giao diện cặp 176–200 (25 cặp), 25 cặp có cờ ⚠️ (confidence 1 hoặc nhạy cảm), 0 cặp xác nhận bởi Claude. Tổng: nháp 200/200 (cặp 1–2 là nháp cũ của người dùng), xác nhận 0/200 |
