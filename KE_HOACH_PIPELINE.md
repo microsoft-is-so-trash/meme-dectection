@@ -184,3 +184,82 @@ Cách ghép input:
 - `transformers` trên máy là 5.18, còn tài liệu viết cho 4.57. API có thể khác: ghim phiên bản trong `requirements-kaggle.txt` và kiểm tra bằng bước 7.4.1.
 - Lớp `Qwen3VLEmbedder` nằm trong repo GitHub, không có trên pip. Cần chép phần pooling vào `src/encoders.py`, ghi rõ nguồn và giấy phép.
 - Hạn mức GPU Kaggle theo tuần: encode một lần, lưu thành Kaggle Dataset.
+
+## 8. Quy trình train trên Kaggle
+
+> Chỉ chạy khi đã có data chính thức. Trước đó chỉ dựng sẵn notebook và chạy thử bằng data giả.
+
+### 8.1 Ý tưởng chính: tách phần nặng và phần nhẹ
+
+| Phần | Tốn gì | Chạy mấy lần | Ở đâu |
+|---|---|---|---|
+| **Encode** bằng Qwen3-VL-Embedding-2B (encoder đóng băng) | GPU, vài chục phút (phải đo) | **1 lần** cho thư viện + context train | Kaggle T4×2 |
+| **Train** 2 projection head bằng InfoNCE trên embedding đã cache | Rất nhẹ (ma trận ~10k × 2048) | Nhiều lần (CV, tune, seed) | Kaggle, có thể cả CPU máy bạn |
+| **Rank + nộp bài** | Encode 100 context + phép nhân ma trận | Diễn tập 1–2 lần + ngày thi | Kaggle T4 |
+
+Vì encoder đóng băng, "train trên Kaggle" thực chất là: encode một lần, sau đó mọi lần train chỉ đọc file `.npy` nên không tốn hạn mức GPU.
+
+### 8.2 Các Kaggle Dataset (đều để private)
+
+| Dataset | Nội dung | Ai tạo |
+|---|---|---|
+| `vimemerec-data` | Data chính thức (occurrence + thư viện ảnh), sau này thêm 100 context test | Bạn tải lên |
+| `vimemerec-code` | Thư mục `src/`, `configs/`, `requirements-kaggle.txt` | Script `scripts/push_code.sh` đẩy từ repo |
+| `qwen3-vl-emb-2b` | Trọng số model, tải từ Hugging Face 1 lần | Notebook 00, để ngày thi không phụ thuộc mạng |
+| `vimemerec-emb` | `meme_emb.npy`, `ctx_emb.npy`, `manifest.json` (model, cấu hình, SHA của input) | Tạo từ output của notebook 01 |
+| `vimemerec-model` | Trọng số projection head, trọng số gộp điểm, file popularity dự phòng | Tạo từ output của notebook 02 |
+
+Thư mục trên Kaggle: input chỉ đọc ở `/kaggle/input/<dataset>`, output ghi vào `/kaggle/working` và được giữ lại khi chạy bằng "Save & Run All".
+
+### 8.3 Bốn notebook
+
+**00_download_model** (bật Internet, không cần GPU)
+- Tải `Qwen/Qwen3-VL-Embedding-2B` về `/kaggle/working`, lưu thành dataset `qwen3-vl-emb-2b`.
+
+**01_encode** (GPU T4×2, tắt Internet)
+- Chạy 3 kiểm tra ở mục 7.4: pooling đúng, fp16 khớp fp32, đo bộ nhớ và tốc độ.
+- Mỗi GPU chạy một process, mỗi process encode một nửa danh sách input.
+- Ghi theo từng shard (ví dụ 1.000 mẫu/file) và bỏ qua shard đã có, để nếu session bị ngắt thì chạy tiếp được.
+- Encode: toàn bộ meme theo SHA (ảnh + `ocr_text`), toàn bộ context train (root + parent + ảnh).
+- Output thành dataset `vimemerec-emb`.
+
+**02_train** (GPU tuỳ chọn; có CPU vẫn chạy)
+- Đọc `vimemerec-emb`, chia **GroupKFold 5 fold theo `thread_id`**.
+- Phần mô tả meme từ `reply_text` tính lại **trong từng fold**, chỉ từ occurrence train.
+- Chạy baseline B1–B4, sau đó dual-encoder, rồi tune trọng số gộp điểm trên validation.
+- Ablation: có/không contrastive, có/không ảnh, có/không popularity, có/không kNN.
+- Chạy 3 seed, báo cáo trung bình ± độ lệch và CI bootstrap.
+- Train lại trên toàn bộ data với số epoch tốt nhất, lưu thành dataset `vimemerec-model`.
+
+**03_exam_day** (GPU T4, tắt Internet)
+- Input: `vimemerec-data` (có test), `vimemerec-code`, `qwen3-vl-emb-2b`, `vimemerec-emb`, `vimemerec-model`.
+- Encode 100 context test → rank → `submission.csv` → `submission.zip` → validator.
+- Mục tiêu dưới 30 phút. Diễn tập ngày 20/12.
+- Lỗi GPU: nộp file popularity dự phòng có sẵn trong `vimemerec-model`.
+
+### 8.4 Cấu hình train projection head (khởi điểm)
+
+| Tham số | Giá trị đầu | Ghi chú |
+|---|---|---|
+| Kiến trúc | Context: Linear(2048→256); Meme: Linear(2048→256); L2-normalize | Có thể thử thêm 1 lớp ẩn + dropout |
+| Loss | InfoNCE hai chiều, τ học được (khởi tạo 0,05) | Mask negative trùng SHA với positive |
+| Batch | 512 | Batch lớn thì nhiều negative hơn; vừa sức GPU dư thừa |
+| Optimizer | AdamW, lr 1e-3, weight decay 1e-4 | |
+| Epoch | tối đa 50, early stopping patience 5 theo Recall@20 trên fold val | |
+| Hard negative | Tuỳ chọn: 8 meme điểm cao nhất của B4 mà sai | Bật sau khi bản cơ bản chạy ổn |
+| Khởi tạo | Gần ma trận đơn vị (hoặc residual), để mô hình bắt đầu bằng zero-shot | Giảm rủi ro kém hơn B2 khi data ít |
+| Seed | 3 seed cố định | |
+
+### 8.5 Kỷ luật vận hành
+
+- **Hạn mức GPU:** xem số giờ còn lại ở trang Settings của Kaggle trước khi chạy. Chỉ notebook 01 và 03 cần GPU thật.
+- **Chạy nền:** dùng "Save Version → Save & Run All" để không phải mở tab; output được lưu kể cả khi bạn tắt máy.
+- **Tái lập:** ghi seed, phiên bản từng dataset và `manifest.json` vào output; ghim thư viện trong `requirements-kaggle.txt`. Mô hình nộp ngày thi phải đúng phiên bản mô tả trong report.
+- **Điều khiển từ máy (tuỳ chọn):** cài `kaggle` CLI. Bạn tự tạo token ở Settings của Kaggle và đặt vào `~/.kaggle/kaggle.json`; Claude không đọc hay lưu token. Khi đó có thể đẩy code (`kaggle datasets version`), chạy notebook (`kaggle kernels push`) và tải kết quả (`kaggle kernels output`) mà không cần mở trình duyệt.
+- Tài khoản phải xác minh số điện thoại mới bật được Internet và GPU trong notebook.
+
+### 8.6 Việc chuẩn bị được ngay (trước khi có data)
+
+1. Viết code theo P0–P6, chạy thử trên data giả.
+2. Viết sẵn 4 notebook, chạy thử notebook 02 và 03 trên data giả **với encoder hashing** (không tốn GPU).
+3. Chạy notebook 00 (tải model) và các kiểm tra 7.4.1–7.4.3 trên vài ảnh trong data giả: tốn ít GPU và trả lời được câu hỏi tràn bộ nhớ trước khi có data thật.
