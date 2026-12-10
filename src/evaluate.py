@@ -20,6 +20,7 @@ import numpy as np
 
 from src.baselines import BASELINES, FoldData, Scorer, knn_scores, top_k_indices
 from src.data_io import Fold, group_kfold, thread_keys
+from src.dual_encoder import DualEncoderConfig, dual_encoder_scores
 from src.encode import Embeddings, Prepared, encode_prepared, prepare
 from src.metrics import PairedResult, bootstrap_ci, paired_bootstrap
 
