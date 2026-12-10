@@ -74,9 +74,11 @@ def _components(cfg, weights: FusionWeights, fold: FoldData) -> dict[str, np.nda
 
 def _score_answers(path: Path, table, rankings) -> float:
     answers = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    by_name = {Path(p).name: sha for p, sha in table.sha_by_path.items()}
-    hits = np.array([int(table.sha_of(a["meme_image"]) in {by_name[Path(f).name] for f in rankings[a["context_id"]]})
-                     for a in answers])
+    sha_of_name = library_by_filename(table.sha_by_path)
+    hits = np.array([
+        int(table.sha_of(a["meme_image"]) in {sha_of_name[Path(f).name] for f in rankings[a["context_id"]]})
+        for a in answers
+    ])
     low, high = bootstrap_ci(hits)
     print(f"[TỰ CHẤM – chỉ có trên data giả] Recall@20 = {hits.mean():.3f} (CI95 {low:.3f}–{high:.3f})")
     return float(hits.mean())
