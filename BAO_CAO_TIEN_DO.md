@@ -1,0 +1,156 @@
+# Báo cáo tiến độ ViMemeRec – xây dựng pipeline
+
+> Cập nhật: 10/12/2026. Nhánh `claude/festive-pasteur-su7e1y`.
+> Phạm vi giai đoạn này: **chỉ dựng pipeline và chạy thử trên data giả, chưa train mô hình thật**. Mọi số liệu trong báo cáo này lấy từ data giả, chỉ chứng minh code chạy đúng và **không dùng cho report môn học**.
+
+---
+
+## 1. Bài toán (nhắc lại)
+
+| Mục | Nội dung |
+|---|---|
+| Input | Context hội thoại: root post, parent comment, ảnh đi kèm, metadata thread |
+| Output | Top-20 meme trong thư viện cho mỗi context, không trùng ảnh (kể cả khác tên nhưng cùng SHA-256) |
+| Metric | Recall@20 = Hit@20 trên 100 context ẩn |
+| Điểm | 0,3 Annotation + 0,4 Hidden test + 0,3 Vấn đáp |
+| File nộp | `submission.zip` chứa `submission.csv` (`context_id,rank,meme_filename`, đúng 2.000 dòng) |
+| Mốc | Annotation đã xong · Report nộp trước 14/12 · Thi và vấn đáp 21/12 |
+
+## 2. Hiện trạng dữ liệu
+
+`context_A.zip` (05/12) **chưa phải** dataset chính thức của giai đoạn 2:
+
+| Đề hứa (§4.1) | Thực tế trong `context_A` |
+|---|---|
+| occurrence_id, meme_id (SHA-256), thread_depth, ocr_text | Chỉ có `a_id`, `context`, `labels`, `meme`; không có SHA, OCR, thread_depth |
+| Cấp sau verification | Ra ngày 05/12, trước hạn gán nhãn 11/12 |
+| Nhãn đã xác minh | 21.098 dòng nhưng chỉ **9.330 occurrence** khác nhau: nhãn của nhiều người gán, lặp tới 136 lần |
+
+README của chính file này mô tả nó là "tập tra cứu chung". Vì vậy context_A chỉ được dùng để kiểm tra adapter đọc đúng định dạng thật.
+
+**Quyết định đã chốt:** dùng PyTorch; data chính thức sẽ có `thread_id`; chưa train gì cho tới khi có data chính thức.
+
+## 3. Kiến trúc pipeline
+
+```
+Nguồn dữ liệu ─► adapter ─► schema chung ─► data_io (SHA-256, bảng meme, khoá thread, GroupKFold)
+                                                │
+                                                ▼
+                     inputs (ghép context / meme) ─► encoder + cache .npy
+                                                │
+              ┌─────────────────────────────────┼───────────────────────────────┐
+              ▼                                 ▼                               ▼
+   4 baseline (popularity, zero-shot,     dual-encoder (adapter residual,   fusion (z-score,
+   centroid, kNN)                         InfoNCE, mask SHA)                trọng số lồng nhau)
+              └─────────────────────────────────┬───────────────────────────────┘
+                                                ▼
+                       Top-20 không trùng SHA ─► submission.zip ─► validator
+```
+
+| Module | Vai trò |
+|---|---|
+| `src/schema.py` | Dataclass bất biến `Context`, `Labels`, `Occurrence`, `Dataset` theo Đề §4.1. `Context` không chứa reply |
+| `src/adapters/` | `fake`, `context_a` (gộp 21.098 → 9.330 occurrence, nhãn theo đa số), `official` (khung trống) |
+| `src/data_io.py` | SHA-256 có cache, bảng meme theo SHA, khoá thread, GroupKFold dừng ngay nếu rò thread |
+| `src/inputs.py` | Context = "Bài đăng/Bình luận" + tối đa 2 ảnh (bỏ trùng SHA); meme = ảnh + OCR; không dùng `reply_text` |
+| `src/encoders.py`, `src/qwen_embedder.py` | Interface chung; HashingEncoder để test; wrapper Qwen3-VL-Embedding-2B nạp lười |
+| `src/embedding_cache.py` | Cache `.npy` theo (encoder, vai trò, text, SHA ảnh) |
+| `src/baselines.py` | popularity, zero-shot, centroid, kNN (50 hàng xóm, vote sim²) |
+| `src/dual_encoder.py` | Mô hình chính: adapter residual hạng thấp + InfoNCE hai chiều |
+| `src/rank.py` | Gộp điểm z-score, lưới trọng số, chọn trọng số lồng nhau |
+| `src/metrics.py` | Recall@K, bootstrap CI (theo cụm thread), paired bootstrap |
+| `src/evaluate.py` | CV 5 fold theo thread cho mọi phương pháp + fusion |
+| `src/train_final.py` | Train lại trên toàn bộ data, lưu `model.pt`, `fusion.json`, `manifest.json` |
+| `src/predict.py` | Kiểm tra manifest, gộp điểm, Top-20, zip, validator |
+| `src/validate_submission.py`, `src/submission.py` | Kiểm tra file nộp; file dự phòng popularity |
+
+## 4. Encoder: Qwen3-VL-Embedding-2B
+
+- Nguồn: [model card](https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B), [repo chính thức](https://github.com/QwenLM/Qwen3-VL-Embedding), giấy phép Apache-2.0. Vector 2048 chiều, 33 ngôn ngữ (có tiếng Việt), nhận ảnh + text trong cùng một input.
+- Ràng buộc phần cứng: Kaggle T4 và RTX 2060 đều là Turing (compute 7.5): **không bf16, không FlashAttention-2**. RTX 2060 (6 GB, desktop chiếm ~1,2 GB) không đủ chỗ an toàn → encode bằng Qwen chỉ chạy trên Kaggle.
+- Cấu hình cho T4: `float16` (đường lùi `float32`), `attn_implementation="sdpa"`, `max_pixels=401.408` (~392 token ảnh), `max_length=512`, batch 16 (meme) / 8 (context), tự giảm nửa batch khi tràn bộ nhớ.
+- Wrapper viết lại theo mã nguồn chính thức: instruction ở system prompt, ảnh trước text, pooling token cuối theo attention mask, chuẩn hoá L2. Khác bản gốc: **không giấu lỗi ảnh** (bản gốc thay cả batch bằng "NULL").
+- **Chưa chạy thật lần nào.** Trước khi encode cả thư viện phải qua 3 bước kiểm tra (KE_HOACH_PIPELINE.md §7.4): pooling đúng theo ví dụ model card, fp16 khớp fp32 (cosine > 0,99), đo bộ nhớ và tốc độ.
+
+## 5. Mô hình và cách đánh giá
+
+**Dual-encoder (PyTorch):**
+- Mỗi tháp: adapter residual hạng thấp f(x) = normalize(x + B·A·x), B khởi tạo 0, hạng 256 → lúc chưa train mô hình **đúng bằng zero-shot**, train chỉ học phần hiệu chỉnh.
+- InfoNCE hai chiều, τ học được (khởi tạo 0,05); negative = meme của context khác trong batch + 64 meme ngẫu nhiên; **che cột cùng SHA với positive** (false negative).
+- Early stopping theo Recall@20 trên 15% thread của phần train; mô hình cuối train lại trên toàn bộ data với trung vị epoch tốt nhất.
+
+**Đánh giá trung thực:**
+- CV GroupKFold 5 fold theo thread: không thread nào nằm ở cả train và val.
+- Khoảng tin cậy 95% bằng bootstrap **theo cụm thread** (occurrence cùng thread không độc lập).
+- So cặp với popularity (paired bootstrap).
+- Trọng số fusion chọn **lồng nhau**: fold f dùng trọng số tốt nhất trên các fold khác → điểm fusion không lạc quan giả.
+
+**File nộp:** validator bắt đủ 10 kiểu lỗi cố ý (sai header, thiếu dòng, rank 21, trùng rank, trùng SHA khác tên, sai đuôi file, context lạ, rank không phải số, thừa cột, ô rỗng) và zip sai cấu trúc.
+
+## 6. Tiến độ theo kế hoạch
+
+| Giai đoạn | Nội dung | Trạng thái |
+|---|---|---|
+| P0 | `.gitignore` chặn data, config, pytest | Xong |
+| P1 | Schema, data giả, adapter, SHA, khoá thread, GroupKFold | Xong |
+| P2 | Recall@20 + CI, validator, file dự phòng popularity | Xong |
+| P3 | Encoder, cache `.npy`, wrapper Qwen (chưa chạy thật) | Xong phần code |
+| P4 | 4 baseline + CV theo thread | Xong |
+| P5 | Dual-encoder InfoNCE | Xong phần code, chưa train thật |
+| P6 | Fusion, train_final, predict → submission.zip | Xong |
+| P7 | Notebook Kaggle (00–03), reranker LightGBM (tuỳ chọn) | Chưa làm |
+| P8 | Adapter data chính thức → encode, train, ablation | Chờ data |
+
+Quy mô: 20 module (~2.300 dòng) trong `src/`, 15 file test (~1.060 dòng), **96/96 test pass**.
+
+## 7. Chạy thử trên DATA GIẢ (không dùng cho report)
+
+Data giả: 300 meme (310 file, 10 cặp trùng SHA), 887 occurrence, 400 thread, 100 context test. CV 5 fold theo thread, HashingEncoder (không phải encoder thật):
+
+| Phương pháp | Recall@20 | CI 95% | Hơn popularity |
+|---|---|---|---|
+| popularity | 0,437 | 0,405–0,469 | — |
+| zero-shot | 0,214 | 0,187–0,243 | −0,223 |
+| centroid | 0,641 | 0,609–0,674 | +0,204 |
+| kNN | 0,649 | 0,618–0,680 | +0,212 |
+| dual-encoder | 0,591 | 0,555–0,627 | +0,153 |
+| fusion | 0,710 | 0,680–0,741 | +0,273 |
+
+- Trọng số fusion cuối: gốc dual-encoder, kNN 0,5, popularity 0,1, centroid 0.
+- Cả 3 lệnh `evaluate → train_final → predict` chạy CPU khoảng 12 giây; riêng predict khoảng 3 giây. File nộp qua validator: hợp lệ, 100 context.
+- Zero-shot thấp vì HashingEncoder chỉ khớp chữ thô; với Qwen kết quả sẽ khác.
+
+## 8. Cách chạy
+
+```bash
+~/miniconda3/bin/python -m pytest -q
+~/miniconda3/bin/python scripts/make_fake_data.py --out data/fake
+~/miniconda3/bin/python -m src.evaluate --config configs/fake.yaml
+~/miniconda3/bin/python -m src.train_final --config configs/fake.yaml
+~/miniconda3/bin/python -m src.predict --config configs/fake.yaml --answers data/fake/test_answers.jsonl
+~/miniconda3/bin/python -m src.submission --config configs/fake.yaml   # file dự phòng popularity
+```
+
+Data thật: đổi sang `configs/default.yaml` sau khi viết `src/adapters/official.py`.
+
+## 9. Quy trình trên Kaggle (dự kiến)
+
+| Notebook | Việc | Tài nguyên |
+|---|---|---|
+| 00_download_model | Tải Qwen3-VL-Embedding-2B, lưu thành Kaggle Dataset | Internet, không GPU |
+| 01_encode | 3 bước kiểm tra, encode thư viện + context train, lưu theo shard | T4×2, 1 lần |
+| 02_train | CV, baseline, dual-encoder, ablation, 3 seed, train_final | Nhẹ, có thể CPU |
+| 03_exam_day | Encode 100 context test → predict → validator | T4, mục tiêu < 30 phút |
+
+## 10. Rủi ro và việc tiếp theo
+
+**Rủi ro**
+- Wrapper Qwen chưa chạy thật; API `transformers` 5.x có thể khác 4.57 → ghim phiên bản trên Kaggle.
+- Data chính thức có thể đến sát hạn report 14/12: phần Proposed Method / Experimental Setup viết được ngay từ báo cáo này.
+- Popularity rất mạnh do long-tail: mô hình chính phải thắng vượt ngoài CI.
+
+**Việc tiếp theo**
+1. P7: dựng 4 notebook Kaggle; chạy notebook 00 và bước kiểm tra Qwen trên vài ảnh giả.
+2. Hỏi thầy: định dạng data chính thức và test, thư viện ứng viên ngày thi, có `ocr_text` và tập validation không.
+3. Khi có data: viết `adapters/official.py` → encode → CV → ablation → error analysis → train_final.
+4. Diễn tập ngày thi 20/12; thi và vấn đáp 21/12.
