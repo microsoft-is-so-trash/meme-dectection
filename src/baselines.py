@@ -27,6 +27,7 @@ class FoldData:
     train_meme_idx: np.ndarray  # (n_train,), chỉ số meme trong bảng meme
     val_contexts: np.ndarray  # (n_val, d)
     memes: np.ndarray  # (n_memes, d)
+    train_groups: np.ndarray | None = None  # khoá thread của context train (mô hình có train cần để chia val nội bộ)
 
     @property
     def n_memes(self) -> int:
