@@ -112,16 +112,14 @@ def write_report(report: CVReport, out_dir: Path) -> None:
                            "vs_popularity": vars(r.vs_popularity)} for name, r in report.methods.items()},
     }
     (out_dir / "results.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    (out_dir / "results.md").write_text(_markdown(report, n_threads), encoding="utf-8")
+    (out_dir / "results.md").write_text(to_markdown(report), encoding="utf-8")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="CV theo thread cho các baseline")
     parser.add_argument("--config", required=True)
     args = parser.parse_args()
-    report = run_cv(args.config)
-    out = Path(prepare(args.config).cfg["data"]["out_dir"]) / "eval" / "results.md"
-    print(out.read_text(encoding="utf-8"))
+    print(to_markdown(run_cv(args.config)))
 
 
 if __name__ == "__main__":
