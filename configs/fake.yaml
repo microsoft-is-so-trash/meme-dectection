@@ -21,7 +21,8 @@ retrieval:
   knn_neighbors: 50
 
 dual_encoder:
-  proj_dim: 256
+  proj_dim: 256            # hạng (rank) của adapter residual trong src/dual_encoder.py
+  n_random_negatives: 64
   temperature: 0.05
   learn_temperature: true
   batch_size: 512
