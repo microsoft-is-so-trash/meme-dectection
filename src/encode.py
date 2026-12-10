@@ -37,11 +37,29 @@ class Embeddings:
     encoder_fingerprint: str
 
 
-def encode_all(config_path: str | Path) -> Embeddings:
+@dataclass(frozen=True)
+class Prepared:
+    """Những thứ mọi bước đều cần: config, dataset, bộ băm ảnh, bảng meme theo SHA."""
+
+    cfg: Mapping[str, Any]
+    dataset: Dataset
+    hasher: ImageHasher
+    table: MemeTable
+
+
+def prepare(config_path: str | Path) -> Prepared:
     cfg = load_config(config_path)
     dataset = load_dataset(cfg["data"]["adapter"], cfg["data"]["root"])
     hasher = ImageHasher(dataset.media_root)
-    table = build_meme_table(dataset, hasher)
+    return Prepared(cfg, dataset, hasher, build_meme_table(dataset, hasher))
+
+
+def encode_all(config_path: str | Path) -> Embeddings:
+    return encode_prepared(prepare(config_path))
+
+
+def encode_prepared(prep: Prepared) -> Embeddings:
+    cfg, dataset, hasher, table = prep.cfg, prep.dataset, prep.hasher, prep.table
     encoder = build_encoder(cfg["encoder"])
     cache_dir = Path(cfg["data"]["out_dir"]) / "emb_cache"
 
