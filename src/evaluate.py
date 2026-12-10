@@ -83,7 +83,8 @@ def run_cv(config_path: str | Path, methods: Mapping[str, Scorer] | None = None,
     groups = np.array(thread_keys(prep.dataset, prep.hasher))
     folds = group_kfold(groups, int(cfg["split"]["n_folds"]), int(cfg["seed"]))
 
-    hits = {name: _cv_hits(fn, emb, meme_idx, folds, k) for name, fn in (methods or default_methods(cfg)).items()}
+    methods = methods if methods is not None else default_methods(cfg)
+    hits = {name: _cv_hits(fn, emb, meme_idx, groups, folds, k) for name, fn in methods.items()}
     base = hits.get("popularity", next(iter(hits.values())))
     results = {
         name: MethodResult(h, float(h.mean()), *bootstrap_ci(h, seed=0, groups=groups),
