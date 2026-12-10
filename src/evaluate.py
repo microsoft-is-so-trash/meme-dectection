@@ -103,11 +103,11 @@ def to_markdown(report: CVReport) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_report(report: CVReport, out_dir: Path, n_threads: int) -> None:
+def write_report(report: CVReport, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "warning": report.warning, "k": report.k, "n_folds": len(report.folds),
-        "n_occurrences": report.n_occurrences, "n_threads": n_threads,
+        "n_occurrences": report.n_occurrences, "n_threads": report.n_threads,
         "methods": {name: {"recall": r.recall, "ci": [r.ci_low, r.ci_high],
                            "vs_popularity": vars(r.vs_popularity)} for name, r in report.methods.items()},
     }
