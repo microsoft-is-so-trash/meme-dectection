@@ -59,7 +59,9 @@ def test_has_long_tail_threads_and_missing_fields(fake_root: Path) -> None:
 
 def test_answers_are_in_library_and_test_threads_are_new(fake_root: Path) -> None:
     rows = _read_jsonl(fake_root / "occurrences.jsonl")
-    library_shas = {_sha(fake_root / r["meme_image"]) for r in rows}
+    library = (fake_root / "library.txt").read_text(encoding="utf-8").split()
+    assert {r["meme_image"] for r in rows} <= set(library)
+    library_shas = {_sha(fake_root / p) for p in library}
     answers = _read_jsonl(fake_root / "test_answers.jsonl")
     assert all(_sha(fake_root / a["meme_image"]) in library_shas for a in answers)
     test_threads = {c["thread_id"] for c in _read_jsonl(fake_root / "test_contexts.jsonl")}
