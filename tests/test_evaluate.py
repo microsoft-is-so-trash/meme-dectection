@@ -25,7 +25,9 @@ def _config(tmp_path: Path) -> Path:
 def test_run_cv_reports_all_methods_and_writes_files(tmp_path: Path) -> None:
     report = run_cv(_config(tmp_path))
 
-    assert set(report.methods) == {"popularity", "zero_shot", "centroid", "knn", "dual_encoder"}
+    assert set(report.methods) == {"popularity", "zero_shot", "centroid", "knn", "dual_encoder", "fusion"}
+    assert report.fusion_weights is not None and report.fusion_weights.base == "dual_encoder"
+    assert len(report.dual_best_epochs) == 5 and len(report.fusion_chosen) == 5
     for result in report.methods.values():
         assert result.hits.shape == (report.n_occurrences,)
         assert 0.0 <= result.ci_low <= result.recall <= result.ci_high <= 1.0
