@@ -83,7 +83,10 @@ Mỗi giai đoạn kết thúc khi test của nó pass. Không giai đoạn nào
 - **Xong khi:** encode data giả bằng hashing, cache đọc lại khớp từng giá trị.
 
 ### P4 – Baseline
-- B1 popularity · B2 text retrieval (context ↔ OCR + reply train) · B3 CLIP zero-shot (text/ảnh context ↔ ảnh meme) · B4 kNN context (50 hàng xóm, vote sim²).
+- B1 popularity · B2 zero-shot (cosine context ↔ meme bằng encoder pretrained) · B3 centroid (cosine context ↔ trung bình các context train đã dùng meme) · B4 kNN context (50 hàng xóm, vote sim²).
+- Đổi so với bản đầu: vì Qwen3-VL-Embedding đưa text và ảnh vào cùng một không gian, "text retrieval" và "CLIP zero-shot" gộp thành B2; thay bằng B3 centroid để đo giá trị lịch sử sử dụng.
+- CI bootstrap lấy mẫu theo cụm thread; so cặp với popularity (paired bootstrap).
+- **Đã xong 10/12** (`src/baselines.py`, `src/evaluate.py`).
 - **Xong khi:** `evaluate.py --config configs/fake.yaml` in bảng 4 baseline với CI; popularity trên data giả cao hơn ngẫu nhiên (kiểm tra logic, không phải kết quả).
 
 ### P5 – Dual-encoder (code, chưa train thật)
