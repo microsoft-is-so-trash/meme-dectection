@@ -43,6 +43,7 @@ class CVReport:
     methods: Mapping[str, MethodResult]
     folds: tuple[Fold, ...]
     n_occurrences: int
+    n_threads: int
     k: int
     warning: str
 
