@@ -11,14 +11,17 @@ from __future__ import annotations
 import argparse
 import logging
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 from src.adapters import load_dataset
 from src.config import load_config
-from src.data_io import ImageHasher, build_meme_table
+from src.data_io import ImageHasher, MemeTable, build_meme_table
+from src.schema import Dataset
 from src.embedding_cache import encode_with_cache
 from src.encoders import build_encoder
 from src.inputs import context_input, meme_inputs, ocr_by_sha
