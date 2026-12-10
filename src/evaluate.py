@@ -48,22 +48,29 @@ class CVReport:
     warning: str
 
 
-def _fold_data(emb: Embeddings, meme_idx: np.ndarray, fold: Fold) -> FoldData:
+def _fold_data(emb: Embeddings, meme_idx: np.ndarray, groups: np.ndarray, fold: Fold) -> FoldData:
     return FoldData(emb.train_contexts[fold.train_idx], meme_idx[fold.train_idx],
-                    emb.train_contexts[fold.val_idx], emb.memes)
+                    emb.train_contexts[fold.val_idx], emb.memes, train_groups=groups[fold.train_idx])
 
 
-def _cv_hits(scorer: Scorer, emb: Embeddings, meme_idx: np.ndarray, folds, k: int) -> np.ndarray:
+def _cv_hits(scorer: Scorer, emb: Embeddings, meme_idx: np.ndarray, groups: np.ndarray, folds,
+             k: int) -> np.ndarray:
     hits = np.zeros(len(meme_idx), dtype=np.int8)
     for fold in folds:
-        top = top_k_indices(scorer(_fold_data(emb, meme_idx, fold)), k)
+        top = top_k_indices(scorer(_fold_data(emb, meme_idx, groups, fold)), k)
         hits[fold.val_idx] = (top == meme_idx[fold.val_idx, None]).any(axis=1)
     return hits
 
 
-def default_methods(cfg: Mapping) -> dict[str, Scorer]:
+def default_methods(cfg: Mapping, include_trained: bool = True) -> dict[str, Scorer]:
+    """4 baseline; thêm dual-encoder (seed đầu tiên trong config) nếu include_trained."""
     neighbors = int(cfg["retrieval"]["knn_neighbors"])
-    return {**BASELINES, "knn": functools.partial(knn_scores, n_neighbors=neighbors)}
+    methods: dict[str, Scorer] = {**BASELINES, "knn": functools.partial(knn_scores, n_neighbors=neighbors)}
+    if include_trained:
+        de_cfg = DualEncoderConfig.from_config(cfg["dual_encoder"], seed=int(cfg["dual_encoder"]["seeds"][0]),
+                                               k=int(cfg["retrieval"]["top_k"]))
+        methods["dual_encoder"] = functools.partial(dual_encoder_scores, cfg=de_cfg)
+    return methods
 
 
 def run_cv(config_path: str | Path, methods: Mapping[str, Scorer] | None = None,
