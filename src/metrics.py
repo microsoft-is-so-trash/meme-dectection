@@ -83,7 +83,7 @@ def paired_bootstrap(
     a, b = np.asarray(hits_a, dtype=float), np.asarray(hits_b, dtype=float)
     if a.shape != b.shape:
         raise ValueError(f"hai hệ phải chấm trên cùng tập context: {a.shape} khác {b.shape}")
-    diffs = _bootstrap_means(a - b, n_boot, seed)
+    diffs = _bootstrap_means(a - b, n_boot, seed, groups)
     alpha = (1 - CI_LEVEL) / 2
     return PairedResult(
         diff=float((a - b).mean()),
