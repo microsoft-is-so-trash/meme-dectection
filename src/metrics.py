@@ -38,15 +38,25 @@ def recall_at_k(
     return float(hits_at_k(predictions, truth, k).mean())
 
 
-def _bootstrap_means(values: np.ndarray, n_boot: int, seed: int) -> np.ndarray:
+def _bootstrap_means(values: np.ndarray, n_boot: int, seed: int, groups: np.ndarray | None = None) -> np.ndarray:
+    """Trung bình của các mẫu bootstrap. Có groups thì lấy mẫu lại theo cụm (thread), không theo dòng:
+    các occurrence cùng thread không độc lập, lấy mẫu theo dòng sẽ cho CI hẹp giả tạo."""
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(values), size=(n_boot, len(values)))
-    return values[idx].mean(axis=1)
+    if groups is None:
+        idx = rng.integers(0, len(values), size=(n_boot, len(values)))
+        return values[idx].mean(axis=1)
+    _, inverse = np.unique(np.asarray(groups), return_inverse=True)
+    sums = np.bincount(inverse, weights=values)
+    counts = np.bincount(inverse).astype(float)
+    idx = rng.integers(0, len(sums), size=(n_boot, len(sums)))
+    return sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
 
 
-def bootstrap_ci(hits: np.ndarray, n_boot: int = DEFAULT_N_BOOT, seed: int = 0) -> tuple[float, float]:
-    """Khoảng tin cậy percentile 95% cho trung bình của hits."""
-    means = _bootstrap_means(np.asarray(hits, dtype=float), n_boot, seed)
+def bootstrap_ci(
+    hits: np.ndarray, n_boot: int = DEFAULT_N_BOOT, seed: int = 0, groups: np.ndarray | None = None
+) -> tuple[float, float]:
+    """Khoảng tin cậy percentile 95% cho trung bình của hits (theo cụm nếu có groups)."""
+    means = _bootstrap_means(np.asarray(hits, dtype=float), n_boot, seed, groups)
     alpha = (1 - CI_LEVEL) / 2
     return float(np.quantile(means, alpha)), float(np.quantile(means, 1 - alpha))
 
