@@ -50,9 +50,10 @@ def test_untrained_model_equals_zero_shot() -> None:
 
 
 def test_info_nce_masks_false_negatives_with_same_meme() -> None:
-    ctx = torch.nn.functional.normalize(torch.randn(4, 8), dim=1)
+    ctx = torch.nn.functional.normalize(torch.randn(4, 8, generator=torch.Generator().manual_seed(0)), dim=1)
+    ctx[1] = ctx[0]  # hai context giống nhau, cùng trả lời bằng một meme (cùng SHA)
     memes = ctx.clone()
-    same = torch.tensor([0, 0, 1, 2])  # hai dòng đầu cùng một meme (cùng SHA)
+    same = torch.tensor([0, 0, 1, 2])
     masked = info_nce_loss(ctx, memes, same, same, torch.tensor(0.05))
     unmasked = info_nce_loss(ctx, memes, torch.arange(4), torch.arange(4), torch.tensor(0.05))
     assert torch.isfinite(masked)
