@@ -114,8 +114,73 @@ Mỗi giai đoạn kết thúc khi test của nó pass. Không giai đoạn nào
 
 Report hạn 14/12: phần Proposed Method và Experimental Setup viết được từ kế hoạch này, không cần số liệu.
 
-## 6. Cần chốt trước khi code
+## 6. Quyết định đã chốt (10/12)
 
-1. **Encoder chính:** bộ nhẹ (e5-base + CLIP ViT-B/32, chạy được trên RTX 2060 và CPU) hay Qwen3-VL-Embedding-2B như trong `summary_log.md` (mạnh hơn, chỉ chạy tốt trên Kaggle)? Đề xuất: viết interface chung, chọn bộ nhẹ làm mặc định.
-2. **Dual-encoder bằng PyTorch** thay vì numpy viết tay như `pipeline_tom_tat.md` (gọn hơn, dễ giải thích). Đề xuất: PyTorch.
-3. **Hỏi thầy:** định dạng data chính thức và test; thư viện ứng viên ngày thi gồm những meme nào; có `thread_id`/`ocr_text`/tập validation không.
+1. **Dual-encoder viết bằng PyTorch.**
+2. **Data chính thức có `thread_id`.** Khoá thread lấy trực tiếp từ trường này; cách băm root text + ảnh root chỉ còn dùng cho data giả và context_A.
+3. **Encoder:** đang cân nhắc Qwen3-VL-Embedding-2B, cấu hình ở mục 7. Bộ nhẹ (e5-base + CLIP) giữ làm đường lùi chạy CPU.
+4. **Còn phải hỏi thầy:** định dạng data test; thư viện ứng viên ngày thi gồm những meme nào; có `ocr_text` và tập validation không.
+
+## 7. Cấu hình Qwen3-VL-Embedding-2B
+
+Nguồn: [model card](https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B), [repo QwenLM/Qwen3-VL-Embedding](https://github.com/QwenLM/Qwen3-VL-Embedding), `config.json`. Giấy phép Apache-2.0.
+
+### 7.1 Thông số chính (từ tài liệu)
+
+| Mục | Giá trị |
+|---|---|
+| Tham số | ~2B (LLM 28 lớp, hidden 2048; vision encoder 24 lớp, patch 16, merge 2) |
+| Vector | 2048 chiều, có MRL (cắt còn 64–2048 chiều) |
+| Pooling | hidden state của token [EOS] ở lớp cuối |
+| Ngôn ngữ | 33 ngôn ngữ, có tiếng Việt |
+| Input | text, ảnh, hoặc ảnh + text trong cùng một input; ảnh có thể là đường dẫn hoặc PIL |
+| Instruction | system prompt, mặc định "Represent the user's input."; nên tự viết bằng tiếng Anh (tác giả báo +1–5%) |
+| Ảnh | `min_pixels=4096`, `max_pixels=1843200` (mặc định) |
+| Thư viện | `transformers>=4.57.0`, `qwen-vl-utils>=0.0.14`; mẫu code dùng `torch==2.8.0` |
+| MMEB-V2 (All) | 2B: 73.2 · 8B: 77.8 |
+
+Tài liệu không nêu yêu cầu phần cứng (nằm trong technical report, chưa đọc được).
+
+### 7.2 Ràng buộc phần cứng
+
+| GPU | VRAM | Compute | Hệ quả |
+|---|---|---|---|
+| Kaggle T4 (×2) | 16 GB mỗi card | 7.5 (Turing) | **Không có bf16 gốc, không chạy FlashAttention-2** |
+| RTX 2060 (máy bạn) | 6 GB, desktop đã dùng ~1,2 GB | 7.5 (Turing) | Trọng số fp16 ~4,3 GB (ước tính) + activation → **không đủ chỗ an toàn** |
+
+Vì vậy: **encode bằng Qwen chỉ chạy trên Kaggle.** Máy bạn dùng để viết code, test và train projection head trên embedding đã cache.
+
+### 7.3 Cấu hình đề xuất cho Kaggle T4
+
+| Tham số | Giá trị | Lý do |
+|---|---|---|
+| dtype | `float16`; nếu kiểm tra thấy NaN/lệch thì `float32` | T4 không có bf16. Model 2B ở fp32 chỉ ~8,5 GB nên vẫn vừa 16 GB, dùng làm đường lùi |
+| attention | `attn_implementation="sdpa"` | FlashAttention-2 không hỗ trợ Turing |
+| `max_pixels` | **401.408** (~392 token ảnh, ≈ 633×633) | Ảnh meme trong data nhỏ (đa số 5–80 KB). Mặc định 1,84 triệu pixel (~1.800 token) tốn bộ nhớ gấp ~4,5 lần mà gần như không thêm thông tin |
+| `min_pixels` | 4096 (mặc định) | |
+| `max_length` text | 512 token | Post và comment ngắn; mặc định 8192 lãng phí |
+| batch | 16 (meme), 8 (context có 2 ảnh); tự giảm một nửa khi OOM | Context có tới 2 ảnh nên nặng gấp đôi |
+| Chia 2 GPU | Mỗi GPU một bản model, chia đôi danh sách input | Model 2B vừa 1 card; không cần `device_map="auto"` chia lớp |
+| Số chiều lưu cache | 2048, dạng fp16 | 6.000 meme × 2048 × 2 byte ≈ 24 MB; projection head sẽ giảm chiều sau |
+| Chế độ chạy | `torch.inference_mode()`, model `.eval()`, encoder đóng băng | Không lưu gradient |
+
+Instruction đề xuất (tiếng Anh, theo khuyến nghị của tác giả):
+- **Context (query):** "Given a Vietnamese social media post, its parent comment and attached images, retrieve a meme image that would be a fitting reply."
+- **Meme (document):** "Represent this meme image and its caption for reply retrieval."
+
+Cách ghép input:
+- **Context:** text = root + parent (bỏ parent nếu trùng root); ảnh = ảnh root + ảnh parent (bỏ ảnh trùng SHA, tối đa 2 ảnh).
+- **Meme:** ảnh meme + `ocr_text` nếu có. Không ghép `reply_text` vào ở bước encode; reply được dùng riêng ở phía meme trong lúc train.
+
+### 7.4 Kiểm tra bắt buộc trước khi encode cả thư viện
+
+1. **Đúng cách pooling:** chạy ví dụ trên model card, so ma trận tương đồng với giá trị mẫu (hàng đầu ≈ 0,816 / 0,718 / 0,717). Lệch thì dừng lại.
+2. **fp16 có ổn không:** encode 50 ảnh và 50 context bằng fp16 và fp32, cosine giữa 2 bản phải > 0,99 và không có NaN. Không đạt thì dùng fp32.
+3. **Đo bộ nhớ và tốc độ:** `torch.cuda.max_memory_allocated()` ở batch 16, ghi số ảnh/giây. Dùng số này để ước lượng thời gian thật, không đoán trước.
+4. **Ablation nhỏ cho `max_pixels`** (200.704 / 401.408 / 802.816) trên validation, khi đã có data chính thức.
+
+### 7.5 Rủi ro
+
+- `transformers` trên máy là 5.18, còn tài liệu viết cho 4.57. API có thể khác: ghim phiên bản trong `requirements-kaggle.txt` và kiểm tra bằng bước 7.4.1.
+- Lớp `Qwen3VLEmbedder` nằm trong repo GitHub, không có trên pip. Cần chép phần pooling vào `src/encoders.py`, ghi rõ nguồn và giấy phép.
+- Hạn mức GPU Kaggle theo tuần: encode một lần, lưu thành Kaggle Dataset.
