@@ -49,6 +49,21 @@ def test_paired_bootstrap_detects_clear_improvement() -> None:
     assert result.p_not_better < 0.01
 
 
+def test_cluster_bootstrap_is_wider_when_threads_are_correlated() -> None:
+    hits = np.array([1] * 50 + [0] * 50)
+    groups = np.repeat(np.arange(10), 10)  # 10 thread, mỗi thread toàn trúng hoặc toàn trượt
+    plain = bootstrap_ci(hits, n_boot=2000, seed=0)
+    clustered = bootstrap_ci(hits, n_boot=2000, seed=0, groups=groups)
+    assert clustered[1] - clustered[0] > 1.5 * (plain[1] - plain[0])
+
+
+def test_paired_bootstrap_accepts_groups() -> None:
+    base = np.array([0, 0, 1, 1, 0, 0])
+    better = np.array([1, 1, 1, 1, 1, 0])
+    result = paired_bootstrap(better, base, n_boot=500, seed=0, groups=np.array([0, 0, 1, 1, 2, 2]))
+    assert result.diff == pytest.approx(0.5)
+
+
 def test_paired_bootstrap_requires_same_length() -> None:
     with pytest.raises(ValueError):
         paired_bootstrap(np.array([1, 0]), np.array([1]), n_boot=10, seed=0)
