@@ -39,7 +39,7 @@ def zscore_rows(scores: np.ndarray) -> np.ndarray:
 
 
 def fuse(components: Mapping[str, np.ndarray], weights: FusionWeights) -> np.ndarray:
-    for name in (weights.base, *weights.extras):
+    for name in (weights.base, *(n for n, w in weights.extras.items() if w)):
         if name not in components:
             raise KeyError(f"thiếu nguồn điểm '{name}' để gộp")
     total = zscore_rows(components[weights.base]).astype(np.float32)
