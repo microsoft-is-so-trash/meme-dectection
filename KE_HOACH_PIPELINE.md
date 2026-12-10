@@ -100,6 +100,11 @@ Mỗi giai đoạn kết thúc khi test của nó pass. Không giai đoạn nào
 - `rank.py`: điểm = dual + w₁·popularity + w₂·kNN (hoặc RRF), tune w trên val, khử trùng SHA, Top-20.
 - `predict.py`: context test → `submission.csv` → `submission.zip` → gọi validator.
 - **Xong khi:** một lệnh chạy từ data giả ra `submission.zip` hợp lệ, có đo thời gian.
+- **Đã xong 10/12** (`src/rank.py`, `src/train_final.py`, `src/predict.py`). Quy trình 3 lệnh:
+  `src.evaluate` (CV, chọn trọng số fusion **lồng nhau** theo fold, ghi epoch tốt nhất) →
+  `src.train_final` (train lại trên toàn bộ với trung vị epoch, lưu `model.pt`, `fusion.json`, `manifest.json`) →
+  `src.predict` (kiểm tra manifest khớp encoder + thư viện, gộp điểm, Top-20, zip, validator).
+  Trên data giả cả 3 lệnh chạy CPU khoảng 12 giây; riêng predict khoảng 3 giây.
 
 ### P7 – Tuỳ chọn (chỉ khi P0–P6 xong)
 - `reranker.py` LightGBM LambdaRank, đặc trưng pragmatic từ nhãn (function/stance).
