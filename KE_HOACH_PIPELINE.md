@@ -77,7 +77,7 @@ Mỗi giai đoạn kết thúc khi test của nó pass. Không giai đoạn nào
 
 ### P3 – Encoder và cache
 - Interface `encode_texts(list[str])`, `encode_images(list[path])` → ma trận đã chuẩn hoá L2.
-- `HashingEncoder` (không cần model, dùng cho test). Bản model thật viết sẵn nhưng **chỉ chạy khi được duyệt tải model**: text `intfloat/multilingual-e5-base`, ảnh `openai/clip-vit-base-patch32`, text→không gian CLIP `sentence-transformers/clip-ViT-B-32-multilingual-v1`. Tuỳ chọn thay bằng `Qwen3-VL-Embedding-2B` qua cùng interface.
+- `HashingEncoder` (không cần model, dùng cho test). `QwenVLEmbedder` theo cấu hình ở mục 7, chỉ chạy trên Kaggle. Bộ nhẹ (`intfloat/multilingual-e5-base`, `openai/clip-vit-base-patch32`, `sentence-transformers/clip-ViT-B-32-multilingual-v1`) làm đường lùi CPU. Model thật **chỉ tải khi được duyệt**.
 - Cache `.npy` đặt tên theo hash của (model, danh sách input) để không encode lại.
 - OCR meme: data chính thức có `ocr_text` thì dùng, không có thì để giai đoạn sau quyết định (Qwen3-VL-4B hoặc EasyOCR).
 - **Xong khi:** encode data giả bằng hashing, cache đọc lại khớp từng giá trị.
