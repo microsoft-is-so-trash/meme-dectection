@@ -38,7 +38,12 @@ def test_run_cv_reports_all_methods_and_writes_files(tmp_path: Path) -> None:
 
 
 def test_every_occurrence_is_validated_exactly_once(tmp_path: Path) -> None:
-    report = run_cv(_config(tmp_path))
+    from src.evaluate import default_methods
+    from src.encode import prepare
+
+    cfg_path = _config(tmp_path)
+    report = run_cv(cfg_path, methods=default_methods(prepare(cfg_path).cfg, include_trained=False))
+    assert "dual_encoder" not in report.methods
     counts = np.zeros(report.n_occurrences, dtype=int)
     for fold in report.folds:
         counts[fold.val_idx] += 1
