@@ -70,7 +70,11 @@ class PairedResult:
 
 
 def paired_bootstrap(
-    hits_a: np.ndarray, hits_b: np.ndarray, n_boot: int = DEFAULT_N_BOOT, seed: int = 0
+    hits_a: np.ndarray,
+    hits_b: np.ndarray,
+    n_boot: int = DEFAULT_N_BOOT,
+    seed: int = 0,
+    groups: np.ndarray | None = None,
 ) -> PairedResult:
     """So sánh hệ A với hệ B trên CÙNG tập context: lấy mẫu lại theo context, giữ nguyên cặp.
 
