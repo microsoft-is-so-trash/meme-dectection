@@ -125,10 +125,13 @@ def write_report(report: CVReport, out_dir: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="CV theo thread cho các baseline")
+    parser = argparse.ArgumentParser(description="CV theo thread cho các baseline và dual-encoder")
     parser.add_argument("--config", required=True)
+    parser.add_argument("--baselines-only", action="store_true", help="bỏ qua dual-encoder (không train)")
     args = parser.parse_args()
-    print(to_markdown(run_cv(args.config)))
+    prep = prepare(args.config)
+    methods = default_methods(prep.cfg, include_trained=not args.baselines_only)
+    print(to_markdown(run_cv(args.config, methods=methods, prep=prep)))
 
 
 if __name__ == "__main__":
