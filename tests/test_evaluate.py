@@ -22,10 +22,10 @@ def _config(tmp_path: Path) -> Path:
     return path
 
 
-def test_run_cv_reports_all_baselines_and_writes_files(tmp_path: Path) -> None:
+def test_run_cv_reports_all_methods_and_writes_files(tmp_path: Path) -> None:
     report = run_cv(_config(tmp_path))
 
-    assert set(report.methods) == {"popularity", "zero_shot", "centroid", "knn"}
+    assert set(report.methods) == {"popularity", "zero_shot", "centroid", "knn", "dual_encoder"}
     for result in report.methods.values():
         assert result.hits.shape == (report.n_occurrences,)
         assert 0.0 <= result.ci_low <= result.recall <= result.ci_high <= 1.0
