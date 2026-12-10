@@ -193,9 +193,26 @@ def train_dual_encoder(train_x: np.ndarray, train_y: np.ndarray, groups: np.ndar
     return TrainedDualEncoder(model.cpu().eval(), best_epoch, best_recall, tuple(history), cfg)
 
 
-def dual_encoder_scores(fold: FoldData, cfg: DualEncoderConfig) -> np.ndarray:
-    """Scorer cho evaluate: train trên phần train của fold rồi chấm context val."""
+def _train_on_fold(fold: FoldData, cfg: DualEncoderConfig) -> TrainedDualEncoder:
     if fold.train_groups is None:
         raise ValueError("dual-encoder cần khoá thread của context train (train_groups) để chia val nội bộ")
-    trained = train_dual_encoder(fold.train_contexts, fold.train_meme_idx, fold.train_groups, fold.memes, cfg)
-    return trained.score(fold.val_contexts, fold.memes)
+    return train_dual_encoder(fold.train_contexts, fold.train_meme_idx, fold.train_groups, fold.memes, cfg)
+
+
+def dual_encoder_scores(fold: FoldData, cfg: DualEncoderConfig) -> np.ndarray:
+    """Scorer cho evaluate: train trên phần train của fold rồi chấm context val."""
+    return _train_on_fold(fold, cfg).score(fold.val_contexts, fold.memes)
+
+
+class DualEncoderScorer:
+    """Như dual_encoder_scores nhưng ghi lại epoch tốt nhất của từng fold
+    (train_final dùng trung vị các epoch này để train mô hình cuối trên toàn bộ dữ liệu)."""
+
+    def __init__(self, cfg: DualEncoderConfig) -> None:
+        self.cfg = cfg
+        self.best_epochs: list[int] = []
+
+    def __call__(self, fold: FoldData) -> np.ndarray:
+        trained = _train_on_fold(fold, self.cfg)
+        self.best_epochs.append(trained.best_epoch)
+        return trained.score(fold.val_contexts, fold.memes)
