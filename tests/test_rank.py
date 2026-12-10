@@ -21,6 +21,11 @@ def test_fuse_combines_normalised_components() -> None:
     assert np.argmax(with_knn) == 2
 
 
+def test_fuse_ignores_missing_component_with_zero_weight() -> None:
+    scores = fuse({"base": np.array([[2.0, 1.0]])}, FusionWeights("base", {"centroid": 0.0}))
+    assert np.argmax(scores) == 0
+
+
 def test_fuse_rejects_missing_component() -> None:
     with pytest.raises(KeyError, match="knn"):
         fuse({"base": np.zeros((1, 3))}, FusionWeights("base", {"knn": 1.0}))
