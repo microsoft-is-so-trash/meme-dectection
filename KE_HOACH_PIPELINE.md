@@ -245,7 +245,7 @@ Thư mục trên Kaggle: input chỉ đọc ở `/kaggle/input/<dataset>`, outpu
 
 | Tham số | Giá trị đầu | Ghi chú |
 |---|---|---|
-| Kiến trúc | Context: Linear(2048→256); Meme: Linear(2048→256); L2-normalize | Có thể thử thêm 1 lớp ẩn + dropout |
+| Kiến trúc | Mỗi tháp: adapter residual x + B·A·x, A: 2048→256, B: 256→2048 (khởi tạo 0); L2-normalize | Bắt đầu đúng bằng zero-shot; ablation hạng 64/256 |
 | Loss | InfoNCE hai chiều, τ học được (khởi tạo 0,05) | Mask negative trùng SHA với positive |
 | Batch | 512 | Batch lớn thì nhiều negative hơn; vừa sức GPU dư thừa |
 | Optimizer | AdamW, lr 1e-3, weight decay 1e-4 | |
