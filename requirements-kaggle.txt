@@ -1,0 +1,11 @@
+# Thư viện cho notebook Kaggle (T4). Phiên bản theo model card Qwen3-VL-Embedding-2B;
+# ghim chính xác sau khi chạy kiểm tra KE_HOACH_PIPELINE.md §7.4 thành công.
+transformers>=4.57.0
+qwen-vl-utils>=0.0.14
+accelerate
+numpy
+pandas
+pyyaml
+scikit-learn
+pillow
+lightgbm
