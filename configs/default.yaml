@@ -1,0 +1,42 @@
+# Cấu hình cho DATA CHÍNH THỨC giai đoạn 2 (chạy trên Kaggle T4).
+# Encoder Qwen3-VL-Embedding-2B đóng băng, chỉ train projection head. Lý do từng tham số: KE_HOACH_PIPELINE.md §7–8.
+
+seed: 42
+
+data:
+  adapter: official        # src/adapters/official.py, viết khi có data chính thức
+  root: data/official
+  out_dir: outputs/official
+
+split:
+  n_folds: 5
+  group_key: thread_id     # data chính thức có thread_id
+
+encoder:
+  name: qwen3_vl_embedding
+  model_id: Qwen/Qwen3-VL-Embedding-2B   # https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B (Apache-2.0)
+  dtype: float16           # T4 không có bf16; nếu kiểm tra 7.4.2 không đạt thì đổi sang float32
+  attn_implementation: sdpa  # FlashAttention-2 không chạy trên Turing (T4, RTX 2060)
+  min_pixels: 4096
+  max_pixels: 401408       # ~392 token ảnh, đủ cho ảnh meme nhỏ
+  max_length: 512
+  batch_size_meme: 16
+  batch_size_context: 8
+  dim: 2048
+  query_instruction: "Given a Vietnamese social media post, its parent comment and attached images, retrieve a meme image that would be a fitting reply."
+  doc_instruction: "Represent this meme image and its caption for reply retrieval."
+
+retrieval:
+  top_k: 20
+  knn_neighbors: 50
+
+dual_encoder:
+  proj_dim: 256
+  temperature: 0.05
+  learn_temperature: true
+  batch_size: 512
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  max_epochs: 50
+  patience: 5
+  seeds: [0, 1, 2]
