@@ -93,7 +93,7 @@ def to_markdown(report: CVReport) -> str:
     lines = [f"# Kết quả CV ({len(report.folds)} fold theo thread)", ""]
     if report.warning:
         lines += [f"> **{report.warning}**", ""]
-    lines += [f"{report.n_occurrences} occurrence, {n_threads} thread. CI 95% bootstrap theo cụm thread.", "",
+    lines += [f"{report.n_occurrences} occurrence, {report.n_threads} thread. CI 95% bootstrap theo cụm thread.", "",
               f"| Phương pháp | Recall@{report.k} | CI 95% | Hơn popularity | CI chênh lệch | p(không hơn) |",
               "|---|---|---|---|---|---|"]
     for name, r in report.methods.items():
