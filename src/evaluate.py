@@ -83,12 +83,13 @@ def run_cv(config_path: str | Path, methods: Mapping[str, Scorer] | None = None,
                            paired_bootstrap(h, base, seed=0, groups=groups))
         for name, h in hits.items()
     }
-    report = CVReport(results, folds, len(meme_idx), k, DATA_WARNINGS.get(cfg["data"]["adapter"], ""))
-    write_report(report, Path(cfg["data"]["out_dir"]) / "eval", len(set(groups)))
+    report = CVReport(results, folds, len(meme_idx), len(set(groups)), k,
+                      DATA_WARNINGS.get(cfg["data"]["adapter"], ""))
+    write_report(report, Path(cfg["data"]["out_dir"]) / "eval")
     return report
 
 
-def _markdown(report: CVReport, n_threads: int) -> str:
+def to_markdown(report: CVReport) -> str:
     lines = [f"# Kết quả CV ({len(report.folds)} fold theo thread)", ""]
     if report.warning:
         lines += [f"> **{report.warning}**", ""]
