@@ -94,6 +94,7 @@ Mỗi giai đoạn kết thúc khi test của nó pass. Không giai đoạn nào
 - InfoNCE τ = 0.05, in-batch negatives, **mask negative trùng SHA với positive**, tuỳ chọn hard negatives từ B2/B4.
 - Early stopping theo Recall@20 trên fold val; lưu weights + config.
 - **Xong khi:** trên data giả, loss giảm và chạy hết trong dưới 1 phút trên CPU; test kiểm tra mask SHA.
+- **Đã xong 10/12** (`src/dual_encoder.py`). Thay đổi so với bản đầu: thay vì chiếu thẳng 2048→256, mỗi tháp là **adapter residual hạng thấp** f(x) = normalize(x + B·A·x), B khởi tạo 0, hạng = `proj_dim`. Lúc chưa train mô hình đúng bằng zero-shot (B2), train chỉ học phần hiệu chỉnh. Early stopping dùng 15% thread của phần train (không đụng fold val). CV 5 fold trên data giả chạy CPU mất khoảng 5 giây.
 
 ### P6 – Ranking và nộp bài end-to-end
 - `rank.py`: điểm = dual + w₁·popularity + w₂·kNN (hoặc RRF), tune w trên val, khử trùng SHA, Top-20.
