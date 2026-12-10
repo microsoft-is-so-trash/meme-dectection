@@ -28,7 +28,7 @@ def fake_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_writes_expected_files(fake_root: Path) -> None:
-    for name in ("occurrences.jsonl", "test_contexts.jsonl", "test_answers.jsonl", "README.txt"):
+    for name in ("occurrences.jsonl", "test_contexts.jsonl", "test_answers.jsonl", "library.txt", "README.txt"):
         assert (fake_root / name).is_file()
     assert len(_read_jsonl(fake_root / "test_contexts.jsonl")) == SPEC.n_test
 
