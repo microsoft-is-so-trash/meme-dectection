@@ -46,6 +46,7 @@ def test_every_occurrence_is_validated_exactly_once(tmp_path: Path) -> None:
     cfg_path = _config(tmp_path)
     report = run_cv(cfg_path, methods=default_methods(prepare(cfg_path).cfg, include_trained=False))
     assert "dual_encoder" not in report.methods
+    assert report.fusion_weights.base == "zero_shot"
     counts = np.zeros(report.n_occurrences, dtype=int)
     for fold in report.folds:
         counts[fold.val_idx] += 1
