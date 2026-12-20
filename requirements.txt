@@ -1,0 +1,10 @@
+# Thư viện cho máy local (viết code, test, train projection head trên embedding đã cache).
+# Bản Kaggle (có encoder Qwen) nằm ở requirements-kaggle.txt.
+numpy>=2.0
+pandas>=2.2
+pyyaml>=6.0
+scikit-learn>=1.5
+torch>=2.6
+pillow>=10.0
+lightgbm>=4.0
+pytest>=8.0

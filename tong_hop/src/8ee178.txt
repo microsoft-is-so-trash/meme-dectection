@@ -1,0 +1,115 @@
+
+		AITeamVN/Vietnamese_Embedding · Hugging Face
+","cls_token":"<s>","eos_token":"</s>","mask_token":"<mask>","pad_token":"<pad>","sep_token":"</s>","unk_token":"<unk>"}},"createdAt":"2025-03-17T06:56:47.000Z","discussionsDisabled":false,"discussionsSorting":"recently-created","downloads":8218,"downloadsAllTime":1522092,"id":"AITeamVN/Vietnamese_Embedding","isLikedByUser":false,"availableInferenceProviders":[{"provider":"hf-inference","modelStatus":"live","providerId":"AITeamVN/Vietnamese_Embedding","task":"sentence-similarity","adapterWeightsPath":"model.safetensors","isCheapestPricingOutput":false,"isFastestThroughput":false,"isModelAuthor":false}],"showHuggingChatEntry":false,"inference":"warm","lastModified":"2025-08-25T13:32:21.000Z","likes":70,"pipeline_tag":"sentence-similarity","library_name":"sentence-transformers","librariesOther":[],"trackDownloads":true,"mask_token":"<mask>","model-index":null,"private":false,"repoType":"model","gated":false,"tags":["sentence-transformers","onnx","safetensors","xlm-roberta","Embedding","sentence-similarity","vi","base_model:BAAI/bge-m3","base_model:quantized:BAAI/bge-m3","license:apache-2.0","text-embeddings-inference","endpoints_compatible","region:us"],"tag_objs":[{"id":"sentence-similarity","label":"Sentence Similarity","type":"pipeline_tag","subType":"nlp"},{"id":"sentence-transformers","label":"sentence-transformers","type":"library"},{"id":"onnx","label":"ONNX","type":"library"},{"id":"safetensors","label":"Safetensors","type":"library"},{"id":"vi","label":"Vietnamese","type":"language"},{"id":"xlm-roberta","label":"xlm-roberta","type":"other","clickable":true},{"id":"Embedding","label":"Embedding","type":"other","clickable":true},{"id":"base_model:BAAI/bge-m3","label":"base_model:BAAI/bge-m3","type":"other","clickable":true},{"id":"base_model:quantized:BAAI/bge-m3","label":"base_model:quantized:BAAI/bge-m3","type":"other","clickable":true},{"id":"text-embeddings-inference","label":"text-embeddings-inference","type":"other","clickable":true},{"id":"endpoints_compatible","label":"Inference Endpoints","type":"other","clickable":true},{"id":"license:apache-2.0","label":"apache-2.0","type":"license"},{"type":"region","label":"🇺🇸 Region: US","id":"region:us"}],"safetensors":{"parameters":{"F32":567754752},"total":567754752,"sharded":false,"totalFileSize":2271064456},"hasBlockedOids":false,"region":"us","isQuantized":true},"discussionsStats":{"total":3,"hasOpen":true},"query":{},"inferenceContextData":{"billableEntities":[],"entityName2Providers":{},"defaultProviders":[{"isOriginalProvider":false,"name":"hf-inference","enabled":true,"position":30,"accuratePricing":true}],"openRouterRouting":false,"openRouterProviders":[],"author":{"avatarUrl":"/avatars/4f0ccb2e68260d12360cc658b05d3a2d.svg","name":"AITeamVN","type":"user"}},"hasQuantizations":true,"copyToBucketNamespaces":[]}">     
+		Model Card: Vietnamese_Embedding
+Vietnamese_Embedding is an embedding model fine-tuned from the BGE-M3 model (https://huggingface.co/BAAI/bge-m3) to enhance retrieval capabilities for Vietnamese.
+The model was trained on approximately 300,000 triplets of queries, positive documents, and negative documents for Vietnamese.
+The model was trained with a maximum sequence length of 2048.
+		Model Details
+		Model Description
+Model Type: Sentence Transformer
+Base model: BAAI/bge-m3
+Maximum Sequence Length: 2048 tokens
+Output Dimensionality: 1024 dimensions
+Similarity Function: Dot product Similarity
+Language: Vietnamese
+Licence: Apache 2.0
+		Usage
+from sentence_transformers import SentenceTransformer
+import torch
+model = SentenceTransformer("AITeamVN/Vietnamese_Embedding")
+model.max_seq_length = 2048
+sentences_1 = ["Trí tuệ nhân tạo là gì", "Lợi ích của giấc ngủ"]
+sentences_2 = ["Trí tuệ nhân tạo là công nghệ giúp máy móc suy nghĩ và học hỏi như con người. Nó hoạt động bằng cách thu thập dữ liệu, nhận diện mẫu và đưa ra quyết định.", 
+               "Giấc ngủ giúp cơ thể và não bộ nghỉ ngơi, hồi phục năng lượng và cải thiện trí nhớ. Ngủ đủ giấc giúp tinh thần tỉnh táo và làm việc hiệu quả hơn."]
+query_embedding = model.encode(sentences_1)
+doc_embeddings = model.encode(sentences_2)
+similarity = query_embedding @ doc_embeddings.T
+print(similarity)
+'''
+array([[0.66212064, 0.33066642],
+       [0.25866613, 0.5865289 ]], dtype=float32)
+'''
+		Evaluation:
+Dataset: Entire training dataset of Legal Zalo 2021. Our model was not trained on this dataset.
+Model
+Accuracy@1
+Accuracy@3
+Accuracy@5
+Accuracy@10
+MRR@10
+Vietnamese_Reranker
+0.7944
+0.9324
+0.9537
+0.9740
+0.8672
+Vietnamese_Embedding_v2
+0.7262
+0.8927
+0.9268
+0.9578
+0.8149
+Vietnamese_Embedding  (public)
+0.7274
+0.8992
+0.9305
+0.9568
+0.8181
+Vietnamese-bi-encoder (BKAI)
+0.7109
+0.8680
+0.9014
+0.9299
+0.7951
+BGE-M3
+0.5682
+0.7728
+0.8382
+0.8921
+0.6822
+Vietnamese_Reranker and Vietnamese_Embedding_v2 was trained on 1100000 triplets. 
+Although the score on the legal domain drops a bit on Vietnamese_Embedding_v2, since this phase data is much larger, it is very good for other domains.
+You can access 2 model via link: Vietnamese_Embedding_v2, Vietnamese_Reranker
+You can reproduce the evaluation result by running code python evaluation_model.py (data downloaded from Kaggle).
+		Contact
+Email: nguyennhotrung3004@gmail.com
+Developer
+Member: Nguyễn Nho Trung, Nguyễn Nhật Quang, Nguyen Van Huy
+		Citation
+@misc{Vietnamese_Embedding,
+  title={Vietnamese_Embedding: Embedding model in Vietnamese language.},
+  author={Nguyen Nho Trung, Nguyen Nhat Quang, Nguyen Van Huy},
+  year={2025},
+  publisher={Huggingface},
+} 
+Downloads last month 8,218  
+","cls_token":"<s>","eos_token":"</s>","mask_token":"<mask>","pad_token":"<pad>","sep_token":"</s>","unk_token":"<unk>"}},"createdAt":"2025-03-17T06:56:47.000Z","discussionsDisabled":false,"discussionsSorting":"recently-created","downloads":8218,"downloadsAllTime":1522092,"id":"AITeamVN/Vietnamese_Embedding","isLikedByUser":false,"availableInferenceProviders":[{"provider":"hf-inference","modelStatus":"live","providerId":"AITeamVN/Vietnamese_Embedding","task":"sentence-similarity","adapterWeightsPath":"model.safetensors","isCheapestPricingOutput":false,"isFastestThroughput":false,"isModelAuthor":false}],"showHuggingChatEntry":false,"inference":"warm","lastModified":"2025-08-25T13:32:21.000Z","likes":70,"pipeline_tag":"sentence-similarity","library_name":"sentence-transformers","librariesOther":[],"trackDownloads":true,"mask_token":"<mask>","model-index":null,"private":false,"repoType":"model","gated":false,"tags":["sentence-transformers","onnx","safetensors","xlm-roberta","Embedding","sentence-similarity","vi","base_model:BAAI/bge-m3","base_model:quantized:BAAI/bge-m3","license:apache-2.0","text-embeddings-inference","endpoints_compatible","region:us"],"tag_objs":[{"id":"sentence-similarity","label":"Sentence Similarity","type":"pipeline_tag","subType":"nlp"},{"id":"sentence-transformers","label":"sentence-transformers","type":"library"},{"id":"onnx","label":"ONNX","type":"library"},{"id":"safetensors","label":"Safetensors","type":"library"},{"id":"vi","label":"Vietnamese","type":"language"},{"id":"xlm-roberta","label":"xlm-roberta","type":"other","clickable":true},{"id":"Embedding","label":"Embedding","type":"other","clickable":true},{"id":"base_model:BAAI/bge-m3","label":"base_model:BAAI/bge-m3","type":"other","clickable":true},{"id":"base_model:quantized:BAAI/bge-m3","label":"base_model:quantized:BAAI/bge-m3","type":"other","clickable":true},{"id":"text-embeddings-inference","label":"text-embeddings-inference","type":"other","clickable":true},{"id":"endpoints_compatible","label":"Inference Endpoints","type":"other","clickable":true},{"id":"license:apache-2.0","label":"apache-2.0","type":"license"},{"type":"region","label":"🇺🇸 Region: US","id":"region:us"}],"safetensors":{"parameters":{"F32":567754752},"total":567754752,"sharded":false,"totalFileSize":2271064456},"hasBlockedOids":false,"region":"us","isQuantized":true},"inferenceContextData":{"billableEntities":[],"entityName2Providers":{},"defaultProviders":[{"isOriginalProvider":false,"name":"hf-inference","enabled":true,"position":30,"accuratePricing":true}],"openRouterRouting":false,"openRouterProviders":[],"author":{"avatarUrl":"/avatars/4f0ccb2e68260d12360cc658b05d3a2d.svg","name":"AITeamVN","type":"user"}},"canWrite":false}">
+Safetensors 
+Model size 
+0.6B params 
+Tensor type 
+F32 
+·  
+Files info 
+","cls_token":"<s>","eos_token":"</s>","mask_token":"<mask>","pad_token":"<pad>","sep_token":"</s>","unk_token":"<unk>"}},"createdAt":"2025-03-17T06:56:47.000Z","discussionsDisabled":false,"discussionsSorting":"recently-created","downloads":8218,"downloadsAllTime":1522092,"id":"AITeamVN/Vietnamese_Embedding","isLikedByUser":false,"availableInferenceProviders":[{"provider":"hf-inference","modelStatus":"live","providerId":"AITeamVN/Vietnamese_Embedding","task":"sentence-similarity","adapterWeightsPath":"model.safetensors","isCheapestPricingOutput":false,"isFastestThroughput":false,"isModelAuthor":false}],"showHuggingChatEntry":false,"inference":"warm","lastModified":"2025-08-25T13:32:21.000Z","likes":70,"pipeline_tag":"sentence-similarity","library_name":"sentence-transformers","librariesOther":[],"trackDownloads":true,"mask_token":"<mask>","model-index":null,"private":false,"repoType":"model","gated":false,"tags":["sentence-transformers","onnx","safetensors","xlm-roberta","Embedding","sentence-similarity","vi","base_model:BAAI/bge-m3","base_model:quantized:BAAI/bge-m3","license:apache-2.0","text-embeddings-inference","endpoints_compatible","region:us"],"tag_objs":[{"id":"sentence-similarity","label":"Sentence Similarity","type":"pipeline_tag","subType":"nlp"},{"id":"sentence-transformers","label":"sentence-transformers","type":"library"},{"id":"onnx","label":"ONNX","type":"library"},{"id":"safetensors","label":"Safetensors","type":"library"},{"id":"vi","label":"Vietnamese","type":"language"},{"id":"xlm-roberta","label":"xlm-roberta","type":"other","clickable":true},{"id":"Embedding","label":"Embedding","type":"other","clickable":true},{"id":"base_model:BAAI/bge-m3","label":"base_model:BAAI/bge-m3","type":"other","clickable":true},{"id":"base_model:quantized:BAAI/bge-m3","label":"base_model:quantized:BAAI/bge-m3","type":"other","clickable":true},{"id":"text-embeddings-inference","label":"text-embeddings-inference","type":"other","clickable":true},{"id":"endpoints_compatible","label":"Inference Endpoints","type":"other","clickable":true},{"id":"license:apache-2.0","label":"apache-2.0","type":"license"},{"type":"region","label":"🇺🇸 Region: US","id":"region:us"}],"safetensors":{"parameters":{"F32":567754752},"total":567754752,"sharded":false,"totalFileSize":2271064456},"hasBlockedOids":false,"region":"us","isQuantized":true},"queryParams":{},"inferenceContextData":{"billableEntities":[],"entityName2Providers":{},"defaultProviders":[{"isOriginalProvider":false,"name":"hf-inference","enabled":true,"position":30,"accuratePricing":true}],"openRouterRouting":false,"openRouterProviders":[],"author":{"avatarUrl":"/avatars/4f0ccb2e68260d12360cc658b05d3a2d.svg","name":"AITeamVN","type":"user"}},"isLoggedIn":false,"canWrite":false,"examples":[],"initialSelectedProvider":"hf-inference","widgetType":"sentence-similarity","isMaximized":false,"isMac":false}}"> 
+ Inference Providers NEW 
+ HF Inference API      
+ Sentence Similarity 
+ Source Sentence    Sentences to compare to       Add Sentence Generate   
+View Code Snippets    
+ Maximize      
+ Model tree for AITeamVN/Vietnamese_Embedding  
+Base model 
+ BAAI/bge-m3
+ Quantized (326) 
+this model 
+Finetunes 
+  11 models
+Quantizations 
+  1 model  
+ Spaces using AITeamVN/Vietnamese_Embedding 30 
+ Collection including AITeamVN/Vietnamese_Embedding 
+ 3 items • Updated May 6, 2025  
+","cls_token":"<s>","eos_token":"</s>","mask_token":"<mask>","pad_token":"<pad>","sep_token":"</s>","unk_token":"<unk>"}},"createdAt":"2025-03-17T06:56:47.000Z","discussionsDisabled":false,"discussionsSorting":"recently-created","downloads":8218,"downloadsAllTime":1522092,"id":"AITeamVN/Vietnamese_Embedding","isLikedByUser":false,"availableInferenceProviders":[{"provider":"hf-inference","modelStatus":"live","providerId":"AITeamVN/Vietnamese_Embedding","task":"sentence-similarity","adapterWeightsPath":"model.safetensors","isCheapestPricingOutput":false,"isFastestThroughput":false,"isModelAuthor":false}],"showHuggingChatEntry":false,"inference":"warm","lastModified":"2025-08-25T13:32:21.000Z","likes":70,"pipeline_tag":"sentence-similarity","library_name":"sentence-transformers","librariesOther":[],"trackDownloads":true,"mask_token":"<mask>","model-index":null,"private":false,"repoType":"model","gated":false,"tags":["sentence-transformers","onnx","safetensors","xlm-roberta","Embedding","sentence-similarity","vi","base_model:BAAI/bge-m3","base_model:quantized:BAAI/bge-m3","license:apache-2.0","text-embeddings-inference","endpoints_compatible","region:us"],"tag_objs":[{"id":"sentence-similarity","label":"Sentence Similarity","type":"pipeline_tag","subType":"nlp"},{"id":"sentence-transformers","label":"sentence-transformers","type":"library"},{"id":"onnx","label":"ONNX","type":"library"},{"id":"safetensors","label":"Safetensors","type":"library"},{"id":"vi","label":"Vietnamese","type":"language"},{"id":"xlm-roberta","label":"xlm-roberta","type":"other","clickable":true},{"id":"Embedding","label":"Embedding","type":"other","clickable":true},{"id":"base_model:BAAI/bge-m3","label":"base_model:BAAI/bge-m3","type":"other","clickable":true},{"id":"base_model:quantized:BAAI/bge-m3","label":"base_model:quantized:BAAI/bge-m3","type":"other","clickable":true},{"id":"text-embeddings-inference","label":"text-embeddings-inference","type":"other","clickable":true},{"id":"endpoints_compatible","label":"Inference Endpoints","type":"other","clickable":true},{"id":"license:apache-2.0","label":"apache-2.0","type":"license"},{"type":"region","label":"🇺🇸 Region: US","id":"region:us"}],"safetensors":{"parameters":{"F32":567754752},"total":567754752,"sharded":false,"totalFileSize":2271064456},"hasBlockedOids":false,"region":"us","isQuantized":true}}"> 
+

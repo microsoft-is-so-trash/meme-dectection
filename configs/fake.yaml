@@ -1,0 +1,33 @@
+# Cấu hình chạy thử trên DATA GIẢ: encoder hashing, không cần GPU hay tải model.
+# Dùng để kiểm tra pipeline chạy đúng; mọi số liệu sinh ra từ cấu hình này KHÔNG đưa vào report.
+
+seed: 42
+
+data:
+  adapter: fake            # src/adapters/fake.py
+  root: data/fake          # do scripts/make_fake_data.py sinh ra
+  out_dir: outputs/fake
+
+split:
+  n_folds: 5
+  group_key: thread_id     # data giả có sẵn thread_id, giống data chính thức
+
+encoder:
+  name: hashing            # không cần model, chạy vài giây trên CPU
+  dim: 256
+
+retrieval:
+  top_k: 20
+  knn_neighbors: 50
+
+dual_encoder:
+  proj_dim: 256            # hạng (rank) của adapter residual trong src/dual_encoder.py
+  n_random_negatives: 64
+  temperature: 0.05
+  learn_temperature: true
+  batch_size: 512
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  max_epochs: 50
+  patience: 5
+  seeds: [0, 1, 2]
