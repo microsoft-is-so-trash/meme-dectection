@@ -1,0 +1,1084 @@
+Memes-as-Replies: Can Models Select Humorous Manga Panel Responses?
+
+
+                          Ryosuke Kohita                                           Seiichiro Yoshioka
+                           CyberAgent                                                  CyberAgent
+              kohita_ryosuke@cyberagent.co.jp                   yoshioka_seiichiro@cyberagent.co.jp
+
+
+
+
+                          Abstract                                    SNS Post                       (a) Memes-as-Replies
+                                                                        Osamu
+                                                                                                                   Meme reply on SNS
+
+                                                                        @0sa6hand2ka                                 Budao
+        Memes are widely used not only as static ar-                                                                 @dubaduba0
+                                                                     Goodbye, holey socks!
+        tifacts but also as interactive replies in online            You've served me well but
+        conversations. While computational research                  it's time to let go 👋
+                                                                                                                        (YOU‘RE GIVING UP ON HER?)
+        has focused on analyzing intrinsic properties
+                                                                     (b) Meme Reply Selection                     (c) MAME-RE Benchmark
+        of memes, the dynamic and contextual use of
+                                                                             Given a context,                    Exhaustive humor annotations
+        memes to create humor remains largely unad-                  select the funniest meme reply                for all context-meme pairs
+        dressed. We introduce the Meme Reply Selec-                    Context
+                                                                                                                        via crowdsourcing
+
+        tion task and present M A M E -R E,1 a bench-
+        mark of 100,000 human-annotated context–
+        meme pairs built from openly licensed Japanese
+        manga panels. Our analysis reveals three key                   Candidate memes
+        findings: (1) although large language mod-                     (multiple possible replies)
+
+
+        els and embedding methods exhibit different
+        selection strategies, neither reliably outper-
+        forms a simple meme-prior baseline in the full-
+        candidate setting; (2) visual information does
+        not consistently improve performance, reveal-
+        ing a gap between understanding visual content                 Selected meme
+
+        and effectively using it for contextual humor;
+        (3) while models approach the human selec-
+        tion baseline in a simplified setting with clearly
+        distinguishable candidates, they struggle to dis-       Figure 1: Overview of memes-as-replies. (a) Example of
+        tinguish subtle differences in wit among se-            meme use on SNS. (b) Visualization of the Meme Reply Se-
+        mantically similar candidates. These findings           lection task. (c) M A M E -R E benchmark with crowdsourced
+        establish contextually humorous reply selection         humor labels.
+        as a challenge that current models have yet to
+        solve.
+                                                                knowledge (Sharma et al., 2022). While humans
+1       Introduction                                            can intuitively grasp the social cues required for
+Memes are popular in modern web communica-                      such humor, current computational approaches re-
+tion (Joshi et al., 2024), used not just as static con-         main limited (Nguyen and Ng, 2024). This gap
+tent but as interactive conversational replies (Wang            between widespread human practice and limited
+et al., 2019), enabling creative expressions difficult          computational understanding motivates our work.
+to convey through text alone (Grundlingh, 2018).                   Most computational research treats memes as
+For example, in Figure 1(a), a user posts about their           static content for analyzing intrinsic properties
+worn-out socks. Another user replies with a manga               such as harmfulness detection or humorous cap-
+panel: “YOU’RE GIVING UP ON HER?” The hu-                       tioning (Sharma et al., 2020; Loakman et al., 2025).
+mor arises from treating the socks as a person. Such            We instead focus on the interactive function: in
+replies span playful teasing to irony, relying on a             Figure 1(b), we define the Meme Reply Selection
+deep understanding of context and implicit cultural             task, where the goal is to choose the funniest meme
+    1
+    https://github.com/CyberAgentAILab/mame-re.                 given a conversational context. Humor here is not
+Pronounced as /meIm ri:/ (Maym-Re).                             intrinsic to the meme but emerges from its interac-
+                                                             44207
+                  Findings of the Association for Computational Linguistics: EMNLP 2026, pages 44207–44222
+                              October 24-29, 2026 ©2026 Association for Computational Linguistics
+tion with context. This distinguishes our task from     2   Related Work
+dialogue media selection for emojis or stickers,
+which typically prioritize semantic relevance (Lu       Web Communication and Multimodal Signals.
+et al., 2023). We argue that modeling this dynamic      Early studies explored how users adapt text-based
+and interactive use is essential to fully understand    media to convey socioemotional information de-
+the role of memes in online communication.              spite the lack of non-verbal cues (Walther, 1992,
+   We lay the foundation by formalizing the Meme        1996; Dresner and Herring, 2010). With social me-
+Reply Selection task, making humorous reply se-         dia, non-textual elements became integral to digi-
+lection computationally tractable. To support this      tal conversations (Highfield and Leaver, 2016; Hu
+task, we introduce the M A M E -R E benchmark illus-    et al., 2017; Jiang et al., 2018). Memes represent
+trated in Figure 1(c). Quality and scale are ensured    a more advanced form of this practice (Fei et al.,
+through a rigorous crowdsourcing process, yield-        2021), used for purposes ranging from humor (Wu
+ing annotations from five workers for each of the       et al., 2025; Zhong et al., 2024) to political com-
+100,000 pairs. Its exhaustive pairing design, where     mentary (Kulkarni, 2017) and hate speech detec-
+every context is matched with every meme, allows        tion (Kiela et al., 2020). Of particular interest to
+for a unique analysis of how a single image’s hu-       our work is their use as humorous conversational
+morous potential changes with context. Its openly       replies, which remains computationally understud-
+licensed foundation ensures free redistribution and     ied.
+modification, fostering future research.
+   Our experiments reveal that current models fall      From Static Content to Interactive Replies.
+short on this task. Although LLMs and embedding         Computational research has predominantly treated
+methods exhibit different selection strategies, no      memes as static artifacts for content analysis (Pra-
+model reliably outperforms a simple meme-prior          manick et al., 2021; Hossain et al., 2022; Hwang
+baseline that always picks the single most popular      and Shwartz, 2023). This paradigm has ad-
+meme. Visual information does not consistently          vanced harmful content detection (Zhuang et al.,
+help, with performance sometimes degrading when         2025), meme context understanding (Sharma et al.,
+it was provided. In a simplified setting with clearly   2023b), and humorous captioning (Zhang et al.,
+distinguishable candidates, models approach the         2024). However, this focus overlooks how memes
+human selection baseline, but they struggle with        function as interactive replies (Davison, 2012; Yus,
+the more realistic task of selecting the best reply     2018). The meaning and humorous effect are not
+from semantically similar candidates. These re-         contained within the meme itself, but are gener-
+sults indicate that selecting contextually humorous     ated by the interaction between the meme and its
+replies remains beyond the reach of current models.     conversational context.
+   The main contributions of this paper are as fol-
+lows:                                                   Humor Mechanisms in Memes and Dialogue.
+                                                        Memes range from reaction GIFs (Wang and Jur-
+   • We propose treating memes as a form of in-         gens, 2021) to photographic templates with user-
+     teractive web communication, broadening the        generated captions (Davison, 2012). A central the-
+     scope from the analysis of static artifacts to     ory in humor studies is incongruity resolution (Suls,
+     the dynamics of online conversation.               1972; Attardo and Raskin, 1991; Mihalcea et al.,
+                                                        2010): humor arises when an unexpected element
+   • We provide the foundational infrastructure for     is resolved through reinterpretation. In interac-
+     this paradigm: the formal Meme Reply Selec-        tive replies, this maps to recontextualization (Bau-
+     tion task and M A M E -R E, a benchmark featur-    man and Briggs, 1990) — placing a fixed-meaning
+     ing 100,000 human-annotated context–meme           medium in a new context to create surprising juxta-
+     pairs, built entirely with openly licensed ma-     position. LLM evaluations show that models can
+     terials to ensure broad reusability.               identify broad humor categories but fine-grained
+                                                        funniness prediction remains challenging (Hessel
+   • We present the first comprehensive analysis of     et al., 2023; Jentzsch and Kersting, 2023). Dia-
+     this benchmark, identifying fundamental chal-      logue systems for selecting visual replies like stick-
+     lenges for current models in understanding         ers have focused on semantic relevance (Wang and
+     nuanced, multimodal humor.                         Jurgens, 2021) rather than humor.
+                                                   44208
+3       Problem Formulation                                         Funniness Annotation. 2,325 annotators on Ya-
+                                                                    hoo! Crowdsourcing3 each judged context–meme
+Task Definition. Let the context be a natural-                      pairs as funny or not funny. Quality-control ques-
+language utterance c ∈ C, where C is the set of                     tions filtered unreliable submissions; no personal
+arbitrary contexts in natural language. Given a                     information was collected. The funniness score
+set of memes M = {m1 , . . . , m|M| }, the task is                  for each pair is the proportion of annotators who
+to select the funniest meme for a given context:                    judged it funny. We adopted the binary format
+m̂(c) = arg maxm∈M s(c, m), where s(c, m) is                        after preliminary experiments showed that fine-
+a scoring function that measures the funniness of                   grained scales degraded annotation quality (see
+meme m given the context c.                                         Appendix A for interface, ethics, compensation,
+                                                                    and scale comparison details).
+Dataset Requirements. We require a dataset D
+consisting of contexts CD = {c1 , . . . , c|CD | } ⊂ C,             Dataset Statistics. The dataset comprises
+a finite set of memes MD = {m1 , . . . , m|MD | } ⊂                 100,000 context-meme pairs with five annotations
+M, and a real-valued scoring function r : CD ×                      each (500,000 total). Overall Fleiss’ κ is −0.022;
+MD → R, which assigns a funniness score to                          because genuinely funny pairs are rare, agreement
+each context–meme pair. Thus, the dataset is                        is dominated by negative cases, which deflates
+represented as a set of annotated triples D =                       κ despite 65.1% of pairs reaching high raw
+{(c, m, r(c, m)) | c ∈ CD , m ∈ MD }.                               consensus (≥4 of 5 raters agreeing). The vote
+                                                                    distribution nonetheless provides a useful graded
+Evaluation Metric. We define Score@1 as the                         signal for evaluating how often selected replies are
+average reference funniness P
+                            score of selected                       perceived as funny (Appendix A).
+                         1
+memes: Score@1 = |CD | c∈CD r(c, m̂(c)),
+where r(c, m) denotes the reference funniness                       5       Reply Selection Methods
+score from the dataset.
+                                                                    We investigate two strategies: (i) similarity-based
+                                                                    selection, which relies on indirect semantic match-
+4       M A M E -R E: Manga Meme Reply
+                                                                    ing, and (ii) preference-based selection, which di-
+        Benchmark
+                                                                    rectly models funniness given the context.
+To ensure data consistency and reusability, we fo-                  Similarity-based Selection (sim-select). This
+cused on a single meme domain: Japanese manga                       approach selects memes by cosine similar-
+panels from Black Jack ni Yoroshiku.2 The bench-                    ity in embedding space, using a text en-
+mark comprises 250 synthetic social media con-                      coder fc for the context and text or multi-
+texts and 400 manga panels, forming 100,000                         modal encoders fm for the memes:       m̂(c) =
+unique context-meme pairs. Each pair was evalu-                                                     
+                                                                    arg maxm∈M cos fc (c), fm (m) . We implement
+ated by five independent crowdworkers on a binary                   fm with four model types: text embeddings (Text-
+funniness scale, yielding 500,000 annotations.                      Emb), LLM embeddings (LLM-Emb), multimodal
+                                                                    embeddings (Multi-Emb), and vision-language
+Content Collection and Curation. We extracted
+                                                                    model embeddings (VLM-Emb). Text inputs use
+400 panels covering diverse characters and scenes
+                                                                    speech text alone or with the panel description;
+from Black Jack ni Yoroshiku by Shuho Sato, pro-
+                                                                    Multi-Emb uses only the image; VLM-Emb uses
+vided under a free-use license (Appendix A). For
+                                                                    both speech text and panel image.
+each panel, in-panel speech text was transcribed
+and a visual description was generated by GPT-                      Preference-based Selection (pref-select).
+4.1. We also prepared 250 synthetic social media                    This approach directly estimates funniness via
+contexts via GPT-4.1 to mimic posts on X (for-                      a preference function fp that selects the meme
+merly Twitter); synthetic contexts ensure privacy                   judged funniest: m̂(c) = fp (c, M). We implement
+and open licensing. We chose manga because                          fp using LLMs prompted to choose the funniest
+its humor arises from recontextualizing original                    meme in a multiple-choice format (Hendrycks
+scenes without alteration, enabling focused study                   et al., 2021; Robinson and Wingate, 2023)
+of emergent meme–context humor.                                     (Figure 9), using either speech text alone or with
+    2
+                                                                    the panel description.
+     https://densho810.com/free/. All data and annota-
+                                                                        3
+tions are in Japanese; English translations provided for clarity.           https://crowdsourcing.yahoo.co.jp/
+
+                                                               44209
+6   Experiments                                         of 0.325 with panel descriptions.             Among
+                                                        sim-select methods,            text-based models
+Our experiments form a sequential investigation of      (Sarashina-Text-Emb: 0.320, Calm2-LLM-Emb:
+the core challenges. We begin in Exp1 with a broad      0.306) outperformed multimodal ones (Jina-CLIP:
+comparison of sim-select and pref-select                0.282, EvoVLM: 0.263), indicating that visual
+methods to establish baseline performance. Find-        information does not consistently help. Notably,
+ing pref-select promising but limited, we test          all evaluated configurations remain below Prior
+a retrieve-and-rerank architecture in Exp2, which       (0.344) and above Random (0.255), far below
+fails to improve performance. To understand this        the Oracle upper bound (0.871), indicating that
+failure, Exp3 simplifies the task to test if models     no model reliably exploits context beyond global
+can select a clearly humorous meme from a set           meme-level popularity. The top models from each
+of non-humorous ones. After confirming that the         family—GPT-5 and Sarashina-Text-Emb—achieve
+models can, Exp4 directly tests our final hypothesis:   near-identical scores despite being fundamentally
+that performance drops when models must choose          different approaches.
+from a pool of semantically similar candidates. A          Figure 2b confirms this pattern: adding panel
+case study qualitatively analyzes model strategies.     descriptions did not help pref-select or Text-
+                                                        Emb (scores slightly decreased), only LLM-Emb
+6.1 Overall Settings
+                                                        showed minor benefit, and score ranges largely
+We used Score@1 as our primary metric, which            overlapped. Among pref-select LLMs (Fig-
+measures the average proportion of annotators           ure 2c), GPT-5 and GPT-5-mini avoided zero-score
+who judged the selected context–meme pair as            memes (<10% selection rate) and selected funny
+funny. We also report nDCG for ranking evalu-           ones (>0.6) more often, while Claude 4 showed
+ation; nDCG is available only for similarity-based      the opposite pattern. Among sim-select mod-
+methods, which produce a full ranking over all          els (Figure 2d), Text-Emb and LLM-Emb avoided
+candidates, whereas preference-based methods out-       zero-score memes better than multimodal models,
+put a single selected candidate in our prompting        whose frequent selection of such memes suggests
+setup. For similarity-based selection, we eval-         difficulty grasping contextual relevance from vi-
+uated multiple configurations across four model         sual information. These results suggest that current
+types, focusing on Japanese-optimized models            models struggle to use visual information effec-
+(see Appendix B for the full set). We report            tively, whether as text or pixels. We also conducted
+top-performing models per category: Sarashina-          in-depth analyses including threshold sensitivity,
+Text-Emb and OpenAI-Text-Emb for Text-Emb;              significance tests, and feature-level profiling of se-
+Calm2-LLM-Emb and Qwen2.5-LLM-Emb for                   lection differences (Appendix B and C).
+LLM-Emb; LAION-CLIP-Multi-Emb and Jina-
+CLIP-Multi-Emb for Multi-Emb; EvoVLM-VLM-               6.3   Exp2: Retrieve-and-Rerank Approach
+Emb and Sarashina-VLM-Emb for VLM-Emb. For              Settings We examined a hybrid retrieve-and-
+preference-based selection, we used six production-     rerank approach, combining the sim-select and
+grade LLMs: GPT-5, GPT-5-mini, GPT-OSS, Gem-            pref-select methods. This method first utilizes
+ini 2.5 Pro, Gemini 2.5 Flash, and Claude 4 Sonnet      sim-select to retrieve the top-k similar candi-
+(see Appendix B for model and compute details).         dates for a given context. A pref-select model
+   To anchor the evaluation, we define three            then identifies the most humorous option from this
+parameter-free baselines. Random selects a meme         set. For the retrieval step, we used Sarashina-Text-
+uniformly at random (expected Score@1 = 0.255).         Emb, the top-performing similarity-based model
+Prior always selects the single meme with the           from Exp1. For the selection step, we evaluated
+highest population-level mean funniness (Score@1        three large language models chosen from our Exp1
+= 0.344). Oracle selects, per context, the meme         results to represent a range of top-performing pro-
+with the highest reference funniness (Score@1           prietary and open models: GPT-5, Gemini 2.5 Pro,
+= 0.871), serving as an upper bound.                    and GPT-OSS. To interpret their performance, we
+                                                        established two baselines: Random, which ran-
+6.2 Exp1: Main Results                                  domly selects a meme from the k candidates, and
+Figure 2(a) shows that the pref-select method           Oracle, which serves as an oracle upper bound by
+using GPT-5 achieved the highest Score@1                always choosing the candidate with the highest
+                                                   44210
+                                                                                                                           0.34                                                w/ Description
+ Model                                                      Desc           Score@1             nDCG@5                      0.32
+                                                                                                                                                                               w/o Description
+
+ GPT-5 (P)                                                   Y        0.325 (±0.014)              -                        0.30
+ GPT-5 mini (P)                                              N        0.322 (±0.014)              -
+
+
+
+
+                                                                                                              Score
+                                                                                                                           0.28
+ Sarashina-Text-Emb (S)                                      N        0.320 (±0.022)            0.317
+ GPT-5 (P)                                                   N        0.314 (±0.014)              -                        0.26
+
+ OpenAI-Text-Emb (S)                                         N        0.307 (±0.024)            0.321                      0.24
+
+ Calm2-LLM-Emb (S)                                           Y        0.306 (±0.024)            0.284                      0.22
+ GPT-5 mini (P)                                              Y        0.300 (±0.013)              -                               LLM
+                                                                                                                                        (P)
+                                                                                                                                                    Emb
+                                                                                                                                                        (S)
+                                                                                                                                                                -Emb
+                                                                                                                                                                     (S)
+                                                                                                                                                                             i-Em
+                                                                                                                                                                                  b (S)    -Emb
+                                                                                                                                                                                                (S)
+                                                                                                                                              Text-         LLM         Mult           VLM
+ Qwen2.5-LLM-Emb (S)                                         Y        0.299 (±0.023)            0.278                                                          Models
+ Gemini 2.5 Flash (P)                                        N        0.296 (±0.014)              -
+ Calm2-LLM-Emb (S)                                           N        0.295 (±0.023)            0.294                                         (b) By description
+ Gemini 2.5 Pro (P)                                          Y        0.294 (±0.014)              -                        50
+
+ GPT-OSS (P)                                                 N        0.292 (±0.014)              -                        40
+                                                                                                                                                                                     GPT-5
+                                                                                                                                                                                     Gemini 2.5 Pro
+ Gemini 2.5 Pro (P)                                          N        0.286 (±0.014)              -                                                                                  GPT-OSS
+
+
+
+
+                                                                                                             Percent (%)
+                                                                                                                           30                                                        GPT-5-mini
+ OpenAI-Text-Emb (S)                                         Y        0.285 (±0.024)            0.314                                                                                Gemini 2.5 Flash
+ Sarashina-Text-Emb (S)                                      Y        0.285 (±0.023)            0.294                      20                                                        Claude 4
+
+ GPT-OSS (P)                                                 Y        0.284 (±0.014)              -                        10
+
+ Jina-CLIP-Multi-Emb (S)                                     N        0.282 (±0.025)            0.294                       0
+ LAION-CLIP-Multi-Emb (S)                                    N        0.280 (±0.025)            0.289                             0.0          0.2       0.4
+                                                                                                                                                               Score
+                                                                                                                                                                       0.6     0.8          1.0
+
+ Claude 4 (P)                                                N        0.280 (±0.013)              -
+ Qwen2.5-LLM-Emb (S)                                         N        0.279 (±0.023)            0.289                                                (c) By LLMs
+ Gemini 2.5 Flash (P)                                        Y        0.276 (±0.014)              -                        50
+ EvoVLM-VLM-Emb (S)                                          N        0.263 (±0.022)            0.262                                                                                     Text-Emb
+                                                                                                                                                                                          LLM-Emb
+                                                                                                                           40
+ Claude 4 (P)                                                Y        0.261 (±0.013)              -                                                                                       Multi-Emb
+
+
+
+
+                                                                                                             Percent (%)
+ Sarashina-VLM-Emb (S)                                       N        0.261 (±0.023)            0.280                      30                                                             VLM-Emb
+
+                                                                                                                           20
+ Random                                                      -        0.255 (±0.001)            0.271
+ Prior                                                       -            0.344                   -                        10
+
+
+ Oracle                                                      -            0.871                   -                         0
+                                                                                                                                  0.0          0.2       0.4           0.6     0.8          1.0
+                                                                                                                                                               Score
+
+                          (a) Performance ranking (Exp1).
+                                                                                                                                              (d) By embeddings
+
+
+Figure 2: Main experimental results for Exp1. (a) Table showing the performance ranking across models and
+methods. S/P: similarity/preference-based; Y/N: with/without descriptions; values in parentheses denote 95%
+confidence intervals. (b)–(d) Plots of score distributions categorized by panel descriptions, LLMs, and embedding
+models respectively.
+
+
+                                                                                                 not effectively leverage this advantage.
+                    GPT-5                   Oracle                                0.87
+         0.8
+                    Gemini 2.5 Pro          Random
+                                                             0.76
+                                                                    0.82
+                                                                           0.85
+                                                                                                    All pref-select models remained near or be-
+                    GPT-OSS
+         0.6
+                                     0.60
+                                            0.64
+                                                     0.70
+                                                                                                 low the standalone sim-select baseline of 0.320.
+                         0.55
+                                                                                                 GPT-5 was stable around 0.31 regardless of k,
+ Score
+
+
+
+
+               0.48
+         0.4
+                                                                     Embedding (k=1): 0.320
+                                                                                                 while Gemini 2.5 Pro and GPT-OSS degraded at
+               0.30
+                                                                                                 k ≥ 256. GPT-5’s stability contrasts with the typ-
+                         0.29        0.29   0.29     0.28    0.28   0.27
+         0.2                                                               0.26   0.25
+
+
+         0.0
+                                                                                                 ical lost-in-the-middle effect (Li et al., 2024; Liu
+                4         8          12      16      32      64
+                                             Candidate size (k)
+                                                                    128    256    400
+                                                                                                 et al., 2024), while the decline of others indicates
+                                                                                                 context-length sensitivity. Overall, the limited im-
+Figure 3: Performance of the retrieve-and-rerank ap-                                             provement likely stems not from retrieval quality
+proach (Exp2).                                                                                   but from difficulty distinguishing subtle humor dif-
+                                                                                                 ferences among similar candidates.
+
+ground-truth funniness score within the set.                                                     6.4    Exp3: Distinguishable Candidate
+                                                                                                        Selection
+Results Figure 3 shows the results of our retrieve-
+and-rerank approach. There is a notable gap be-                                                  Settings To understand why the retrieve-and-
+tween the oracle and the pref-select models.                                                     rerank approach from Exp2 was limited, we de-
+The rising oracle indicates that retrieval success-                                              signed a controlled experiment with a simplified
+fully included high-quality candidates even for                                                  task. The goal was to test two hypotheses: (1) that
+small k; for example, Score@1 reached 0.48 at                                                    models can reliably select a distinctly humorous
+k = 4 and 0.55 at k = 8. However, the models did                                                 meme from a set of less funny alternatives, and
+                                                                                              44211
+                                                                                                                                         Candidate Similarity
+                                                         GPT-5                   GPT-5 Vision                   k     Model                                         ∆
+         0.8
+                                                         Gemini 2.5 Pro          Gemini 2.5 Pro Vision                                  Low      Mid     High
+                                                         GPT-OSS                 Human
+                                                         Embedding
+         0.6
+                                                                                                                      GPT-5             0.457   0.459    0.437    -0.020
+               .46.46.44.43
+                                                                                                                4     Gemini 2.5 Pro    0.467   0.468    0.444    -0.023
+ Score
+
+
+
+
+                                       .41   .41.40.41
+                                                         .36            .36   .37.37.37.35            .35
+         0.4
+                                                                                                                      GPT-OSS           0.457   0.456    0.385    -0.072
+                                                               .24.24                        .24.24
+                              .20.21
+         0.2                                                                                                          GPT-5             0.396   0.416    0.379    -0.017
+                                                                                                                8     Gemini 2.5 Pro    0.389   0.400    0.375    -0.014
+         0.0                                                                                                          GPT-OSS           0.402   0.386    0.348    -0.054
+                         4                                8                             12
+                                              Candidate size (k)                                                      GPT-5             0.365   0.365    0.356    -0.009
+                                                                                                                12    Gemini 2.5 Pro    0.370   0.371    0.356    -0.014
+                                                                                                                      GPT-OSS           0.371   0.355    0.341    -0.030
+Figure 4: Performance on selecting from distinguishable
+candidates (Exp3). Human and vision-language models are
+included as baselines.                                                                                         Table 1: LLM performance under different candidate similar-
+                                                                                                               ities. ∆ represents the performance change between the Low
+                                                                                                               and High similarity conditions. (Exp4).
+(2) that performance would decrease as the num-
+ber of candidates k increases. We constructed test
+sets where each contained one funny meme (score                                                                changes when candidates become more similar, ex-
+≥ 0.8), half the candidates (k/2) were unfunny                                                                 tending the controlled setting of Exp3. This follows
+memes (score ≤ 0.2), and the remaining ones were                                                               the implication from Exp2 that the retrieve-and-
+somewhat funny (0.2 < score < 0.8). Candidate                                                                  rerank approach may have been limited by the high
+sets were sampled with a fixed random seed and                                                                 similarity among retrieved candidates, creating a
+candidate order was randomized before prompting.                                                               hard negative scenario that makes it difficult for
+   In addition to the models from our previous                                                                 the reranker to identify the single best option.
+experiments, we included two additional base-                                                                     To test this hypothesis, we modified the evalua-
+lines. First, we collected human performance data                                                              tion sets from Exp3. We retained the funny candi-
+through a crowdsourced selection task to serve as a                                                            dates (score ≥ 0.8) and resampled the other can-
+practical reference. Second, to assess the role of vi-                                                         didates based on their similarity to the funny one,
+sual understanding, we evaluated vision-language                                                               using the similarity threshold t. We selected only
+models (GPT-5 Vision, Gemini 2.5 Pro Vision). For                                                              candidates whose similarity score with the funny
+these models, all candidate images for a given con-                                                            meme exceeded this threshold. We used three
+text were combined into a single grid image, and                                                               thresholds (t={-2,0,2}), based on the standardized
+the model was prompted to select the best option                                                               cosine similarity from Sarashina-Text-Emb embed-
+from this composite image.                                                                                     dings, denoting these conditions as Low, Mid, and
+                                                                                                               High, respectively. The Low condition contains a
+Results Figure 4 shows that LLMs effectively
+                                                                                                               diverse set of candidates, whereas the High con-
+identified the target funny meme (scores up to 0.46),
+                                                                                                               dition requires the model to distinguish the funny
+and performance decreased with k (GPT-5: 0.46,
+                                                                                                               meme from a pool of semantically similar yet un-
+0.41, 0.37 for k=4, 8, 12). In this controlled set-
+                                                                                                               funny alternatives. Contexts for which the required
+ting, the pref-select models achieved reference
+                                                                                                               number of candidates could not be sampled under a
+scores comparable to the human selection baseline.
+                                                                                                               given threshold were excluded from all conditions
+Vision-language models performed poorly, indi-
+                                                                                                               to keep evaluation sets matched.
+cating that visual humor understanding remains a
+challenge. However, this simplified setting limits
+generalizability: models can approach the human                                                                Results Table 1 confirms that LLM performance
+selection baseline when the humorous option is                                                                 decreased with candidate similarity, most pro-
+obvious, but their ability to handle more realistic                                                            nouncedly at k=4; the effect diminished at larger k,
+scenarios remains undemonstrated.                                                                              suggesting that pool size itself becomes the domi-
+                                                                                                               nant challenge. GPT-OSS was most affected, con-
+6.5 Exp4: Sensitivity to Candidate Similarity                                                                  sistent with its lower capacity. These results ex-
+Settings In Exp3, we observed that LLMs per-                                                                   plain the limited retrieve-and-rerank performance
+formed well when funny memes were clearly dis-                                                                 in Exp2: the retrieval step likely created highly sim-
+tinguishable from less funny ones. Building on this                                                            ilar candidate pools where LLMs could not discern
+observation, we examined how LLM performance                                                                   the most humorous option.
+                                                                                                            44212
+                                           47.6
+                                                                                          Sarashina-Text-Emb
+                                                                                                                         Context                Sarashina            GPT-5
+                                  43.6
+                                                                                          GPT-5                                             (Similarity-based) (Preference-based)
+               40
+                                                  34.0
+                                                           29.2
+                                                                                                                                            ✓ (0.8)            ✓ (0.8)
+ Percent (%)
+
+
+
+
+               30
+
+
+               20                                                                                                 (A) The Wi-Fi at
+                                                                  12.8 11.6                                       my new place is
+               10   7.2     6.4
+                                                                                      4.5
+                                                                                                                  seriously fast!
+                                                                              2.0                     0.7
+                                                                                              0.4
+                0
+                          0.0            0.2             0.4           0.6          0.8             1.0
+                                                               Score
+
+                                                                                                                                            ✓ (1.0)             ✗ (0.2)
+Figure 5: Score distributions of Sarashina-Text-Emb and
+GPT-5.
+                                                                                                                  (B) I think I’m lost...
+
+
+6.6 Case Study
+This section analyzes how the sim-select and                                                                                                ✓ (0.6)             ✗ (0.2)
+pref-select approaches create humor by examin-
+                                                                                                                  (C) I’m done. I give
+ing their patterns of success and failure. We focus                                                               up.
+on the outputs of Sarashina-Text-Emb and GPT-5,
+the best-performing models from each method. An
+analysis of their overall performance in Figure 5                                                                                           ✗ (0.2)             ✓ (0.8)
+                                                                                                                  (D) Just found a
+reveals two distinct behavioral patterns. Sarashina-                                                              10-year-old pudding
+Text-Emb is reliable but conservative; it tended                                                                  in the back of my
+to select memes that are moderately funny but se-                                                                 fridge...
+mantically close to the context. In contrast, GPT-
+5 showed a high-risk, high-reward pattern, more
+                                                                                                                                            ✗ (0.2)             ✓ (0.8)
+                                                                                                                  (E) Rumor has
+frequently selecting very funny replies. A χ2 ho-                                                                 it that chocolate
+mogeneity test (Appendix B) confirms that these                                                                   makes you 3x more
+                                                                                                                  productive   when
+two models reach statistically indistinguishable                                                                  studying.
+Score@1 (p = 0.748) via highly disjoint selection
+distributions (Cramér’s V = 0.832, large effect).
+Appendix C provides a detailed feature-level anal-
+                                                                                                                                            ✗ (0.2)             ✓ (1.0)
+                                                                                                                  (F) Maybe life with-
+ysis of this divergence. To understand the mech-                                                                  out a smartphone
+anisms that produce these different outcomes, we                                                                  isn’t so bad after
+examine specific examples in Table 2.                                                                             all.
+   The sim-select model, Sarashina-Text-Emb,
+succeeds when its keyword-matching mechanism                                                                                                ✗ (0.2)             ✗ (0.2)
+produces unexpectedly complex humor like person-                                                                  (G) Whoops,     I
+ification or irony. In case (A), a simple match for                                                               gamed    straight
+                                                                                                                  through to the
+“fast” selects the meme “HE’S JUST SO FAST...”                                                                    morning.
+The humor arose not from the word match itself,
+but because the reply personifies the Wi-Fi with                                                                  Table 2: Examples of selected replies by Sarashina-Text-Emb
+an overly dramatic, human-like reaction. This pat-                                                                (similarity-based) and GPT-5 (preference-based). Numbers in
+tern continued in case (B), where a more subtle                                                                   parentheses represent funniness score.
+match for “lost” selects “LATELY I DON’T UN-
+DERSTAND MYSELF.” This reply unexpectedly
+reinterprets a simple problem as a deep philosophi-
+cal one, producing humor through its sudden exag-                                                                   In contrast, the pref-select model GPT-5 ex-
+geration. Finally, in case (C), a literal match for “I                                                            celled at understanding context beyond simple key-
+give up” resulted in a blunt, agreeing reply (“GIVE                                                               words. This contextual inference is clear in case
+UP.”). The humor here comes from its cold, dismis-                                                                (D). While the sim-select model failed due to a
+sive tone, the opposite of the supportive reaction                                                                superficial connection between “fridge” and “cool,”
+one would expect.                                                                                                 GPT-5 inferred the dangerous nature of the “10-
+                                                                                                               44213
+year-old pudding” and provided the fitting reply,        visual information – whether as text descriptions or
+“THIS IS POISON.”. Another key strength of GPT-          direct images – does not consistently improve per-
+5 was its ability to create a humorous persona. This     formance, pointing to a gap between understanding
+was illustrated in case (E), where the simple associ-    and using visual humor. While models can clas-
+ation made by Sarashina-Text-Emb between “study-         sify meme sentiment or explain humor (Sharma
+ing” and related keywords like “memory,” “history,”      et al., 2023a), this understanding does not trans-
+or “subject” was not effective. GPT-5, however,          late into selecting the wittiest reply from plausible
+adopted the persona of a confident expert making         candidates. Closing this gap may require objec-
+an overconfident claim. The core of the humor lies       tives that couple visual recognition with contextual
+in its statement, “15 TIMES.”. It directly builds on     inference rather than simply scaling existing mul-
+the “3x” in the context, absurdly escalating it with a   timodal encoders. Third, models struggle most
+larger, baseless number. This overconfidence made        when candidates are semantically similar: human-
+the reply far funnier. Likewise, in case (F), the        baseline-comparable scores on clearly distinguish-
+direct “I REFUSE” to living without a smartphone         able choices (Exp3) decrease in realistic retrieve-
+created another strong, humorous personality. In         and-rerank scenarios (Exp2) or under high candi-
+these instances, the humor arose from the character      date similarity (Exp4). The bottleneck lies in the
+the reply embodies, making it more effective than        final reranking step, and future work should target
+the simple associations of the sim-select model.         evaluation settings that capture these distinctions.
+   However, both models can fail when a contex-
+                                                         Scope and Future Directions Our benchmark
+tually relevant reply is too obvious and lacks an
+                                                         is intentionally scoped to a single domain (freely
+element of surprise. This is evident in case (G),
+                                                         licensed Japanese manga panels) and a binary
+where for the context “gamed straight through to
+                                                         funny/not-funny scale. This controlled setting iso-
+the morning,” both models selected the most pre-
+                                                         lates selection from generation and reduces subjec-
+dictable meme: “I ONLY SLEPT 2 HOURS...”.
+                                                         tive variance, but limits cultural and format gen-
+While this reply is perfectly relevant, it is also
+                                                         eralizability. Extending to other meme formats
+highly predictable and therefore received a low
+                                                         (GIFs, reaction photos) and richer annotation scales
+humor score. This highlights a core challenge for
+                                                         (graded funniness, humor-type labels) is a key next
+automated humor generation: models need to dis-
+                                                         step, as is validating these findings in naturalistic
+tinguish simple relevance from genuine surprise.
+                                                         rather than synthetic contexts. Practical deploy-
+   In summary, these case studies show that the
+                                                         ment of humor-aware agents will further require
+sim-select method provides reliable relevance
+                                                         modeling user and cultural context, handling the
+but struggles to create high-impact humor consis-
+                                                         temporal dynamics of meme popularity, and filter-
+tently. The pref-select approach shows greater
+                                                         ing inappropriate content in sensitive settings.
+potential for more complex, context-aware humor,
+but must also avoid predictable responses.               8   Conclusion
+
+7   Discussion                                           We proposed a new research direction for computa-
+                                                         tional meme analysis, shifting the focus from static
+Implications for Computational Humor Our                 content to dynamic, interactive communication. To
+results highlight three challenges for modeling hu-      support this direction, we introduced the Meme Re-
+mor in online communication. First, no model             ply Selection task and the M A M E -R E benchmark,
+reliably outperforms the Prior baseline that always      providing a systematic framework for studying con-
+selects the globally most popular meme, indicat-         textual humor in online conversations. Our anal-
+ing that current models fail to exploit conversa-        ysis revealed that no model reliably outperforms
+tional context beyond global meme-level popular-         a simple meme-prior baseline, visual information
+ity. pref-select LLMs and sim-select methods             does not consistently improve selection, and mod-
+achieve similar scores through different strategies—     els struggle to distinguish subtle differences in wit
+case studies suggest LLMs capture social cues such       among similar candidates—establishing this task as
+as irony and exaggeration, while embedding meth-         a genuine open challenge. We release M A M E -R E
+ods rely on surface-level semantic matching—yet          as a benchmark to measure progress on these chal-
+neither approach translates these capabilities into      lenges and to advance research on how AI systems
+consistently context-sensitive selection. Second,        participate in humor.
+                                                    44214
+Limitations                                                  and performance as critical perspectives on language
+                                                             and social life. Annual Review of Anthropology.
+This work has several limitations. First, our bench-
+mark uses a single manga source (Black Jack ni            Patrick Davison. 2012. The language of internet memes.
+Yoroshiku) under a free-use license; humor norms            The Social Media Reader, pages 120–134.
+and visual conventions may differ across meme             Eli Dresner and Susan C. Herring. 2010. Functions of
+formats (photographic memes, GIFs, reaction im-              the nonverbal in cmc: Emoticons and illocutionary
+ages) and cultures. Second, the binary funny/not-            force. Communication Theory, 20:249–268.
+funny annotation scale captures consensus but dis-
+cards gradations of humor intensity. Third, all 250       Zhengcong Fei, Zekang Li, Jinchao Zhang, Yang Feng,
+                                                            and Jie Zhou. 2021. Towards expressive commu-
+contexts are synthetically generated; while topic           nication with internet memes: A new multimodal
+coverage is broad, they may lack the spontaneity            conversation dataset and benchmark. arXiv preprint
+and community-specific register of authentic social         arXiv:2109.01839.
+media posts, and may favor models familiar with
+                                                          Alvan R Feinstein and Domenic V Cicchetti. 1990.
+LLM-like text distributions. Fourth, we evaluate            High agreement but low kappa: I. The problems of
+only selection (choosing from a fixed candidate             two paradoxes. Journal of Clinical Epidemiology,
+set), not generation of novel meme replies. Finally,        43(6):543–549.
+our annotator pool consists entirely of Japanese
+crowdworkers, and humor perception is known to            Lezandra Grundlingh. 2018. Memes as speech acts.
+                                                            Social Semiotics, 28(2):147–168.
+vary across cultures and demographics.
+                                                          Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou,
+Ethical Statement                                           Mantas Mazeika, Dawn Song, and Jacob Steinhardt.
+                                                            2021. Measuring massive multitask language under-
+All manga panels were taken from Black Jack ni              standing. In Proc. ICLR.
+Yoroshiku, a publicly distributed work under proper
+copyright conditions, and screened to exclude in-         Jack Hessel, Ana Marasović, Jena D. Hwang, Lillian
+                                                             Lee, Jeff Da, and Rowan Zellers. 2023. Do an-
+appropriate content. Funniness annotations were
+                                                             droids laugh at electric sheep? Humor “understand-
+collected via Yahoo! Crowdsourcing with explicit             ing” benchmarks from The New Yorker caption con-
+consent for research use; annotators were compen-            test. In Proceedings of the 61st Annual Meeting of
+sated according to the reward structure of the plat-         the Association for Computational Linguistics (Vol-
+form and were free to accept or skip tasks. No               ume 1: Long Papers). Association for Computational
+                                                             Linguistics.
+personally identifiable information is included; all
+context posts were generated by language models.          Tim Highfield and Tama Leaver. 2016. Instagrammatics
+   We acknowledge that the automatic generation             and digital methods: studying visual social media,
+or use of memes may potentially produce offen-              from selfies and gifs to memes and emoji. Communi-
+                                                            cation Research and Practice, 2(1):47–62.
+sive or harmful content if not carefully moderated,
+and encourage future research and deployment to           Eftekhar Hossain, Omar Sharif, and Mo-
+include robust safety and fairness measures.                hammed Moshiul Hoque. 2022.             MUTE: A
+                                                            multimodal dataset for detecting hateful memes. In
+Acknowledgements                                            Proc. AACL-IJCNLP SRW, pages 32–39.
+
+We used Claude for content review and prose edit-         Tianran Hu, Han Guo, Hao Sun, Thuy vy Thi Nguyen,
+                                                             and Jiebo Luo. 2017. Spice up your chat: The inten-
+ing during manuscript preparation. All scientific
+                                                             tions and sentiment effects of using emojis. In Proc.
+claims, experimental design, and analysis were con-         ICWSM, pages 102–111.
+ducted by the authors.
+                                                          EunJeong Hwang and Vered Shwartz. 2023. MemeCap:
+                                                            A dataset for captioning and interpreting memes. In
+References                                                  Proc. EMNLP, pages 1433–1445.
+
+Salvatore Attardo and Victor Raskin. 1991. Script the-    Sophie Jentzsch and Kristian Kersting. 2023. ChatGPT
+  ory revis(it)ed: Joke similarity and joke representa-     is fun, but it is not funny! Humor is still challenging
+  tion model. Humor – International Journal of Humor        large language models. In Proceedings of the 13th
+  Research, 4(3-4).                                         Workshop on Computational Approaches to Subjectiv-
+                                                            ity, Sentiment & Social Media Analysis. Association
+Richard Bauman and Charles L Briggs. 1990. Poetics          for Computational Linguistics.
+                                                     44215
+Jialun "Aaron" Jiang, Casey Fiesler, and Jed R.              visuo-lingual metaphor! In Proc. SemEval, pages
+   Brubaker. 2018. ‘the perfect one’: Understanding          759–773.
+   communication practices and challenges with ani-
+   mated gifs. Proc. ACM Hum.-Comput. Interact.,         Shivam Sharma, Siddhant Agarwal, Tharun Suresh,
+   2(CSCW).                                                Preslav Nakov, Md. Shad Akhtar, and Tanmoy
+                                                           Chakraborty. 2023a. What do you meme? gener-
+Saurav Joshi, Filip Ilievski, and Luca Luceri. 2024.       ating explanations for visual semantic role labelling
+  Contextualizing internet memes across social me-         in memes. In Proc. AAAI.
+  dia platforms. In Companion Proc. WWW, pages
+  1831–1840.                                             Shivam Sharma, Firoj Alam, Md. Shad Akhtar, Dimitar
+                                                           Dimitrov, Giovanni Da San Martino, Hamed Firooz,
+Douwe Kiela, Hamed Firooz, Aravind Mohan, Vedanuj
+                                                           Alon Halevy, Fabrizio Silvestri, Preslav Nakov, and
+  Goswami, Amanpreet Singh, Pratik Ringshia, and
+                                                           Tanmoy Chakraborty. 2022. Detecting and under-
+  Davide Testuggine. 2020. The hateful memes chal-
+                                                           standing harmful memes: A survey. In Proc. IJCAI,
+  lenge: detecting hate speech in multimodal memes.
+                                                           pages 5597–5606.
+  In Proc. NeurIPS.
+
+Anushka Kulkarni. 2017. Internet meme and political      Shivam Sharma, Ramaneswaran S, Udit Arora,
+  discourse: A study on the impact of internet meme        Md. Shad Akhtar, and Tanmoy Chakraborty. 2023b.
+  as a tool in communicating political satire. Journal     MEMEX: Detecting explanatory evidence for memes
+  of Content, Community & Communication, 6.                via knowledge-enriched contextualization. In Proc.
+                                                           ACL, pages 5272–5290.
+Jiaqi Li, Mengmeng Wang, Zilong Zheng, and Muhan
+   Zhang. 2024. LooGLE: Can long-context language        Jerry M. Suls. 1972. A two-stage model for the ap-
+   models understand long contexts? In Proc. ACL,           preciation of jokes and cartoons: An information-
+   pages 16304–16333.                                       processing analysis. The Psychology of Humor: The-
+                                                            oretical Perspectives and Empirical Issues, pages
+Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paran-        81–100.
+  jape, Michele Bevilacqua, Fabio Petroni, and Percy
+  Liang. 2024. Lost in the middle: How language          Joseph B. Walther. 1992. Interpersonal effects in
+  models use long contexts. Trans. Assoc. Comput.          computer-mediated interaction: A relational perspec-
+  Linguistics, 12:157–173.                                 tive. Communication Research, 19(1):52–90.
+Tyler Loakman, William Thorne, and Chenghua Lin.
+  2025. Who’s laughing now? an overview of compu-        Joseph B. Walther. 1996. Computer-mediated communi-
+  tational humour generation and explanation. In Proc.      cation: Impersonal, interpersonal, and hyperpersonal
+  INLG.                                                     interaction. Communication Research, 23(1):3–43.
+
+Hua Lu, Zhen Guo, Chanjuan Li, Yunyi Yang, Huang         Xingyao Wang and David Jurgens. 2021. An animated
+  He, and Siqi Bao. 2023. Towards building an open-        picture says at least a thousand words: Selecting gif-
+  domain dialogue system incorporated with internet        based replies in multimodal dialog. In Findings of
+  memes. IEEE/ACM Trans. Audio Speech Lang. Pro-           EMNLP, pages 3228–3257.
+  cess., 32:721–726.
+                                                         Yuan Wang, Yukun Li, Xinning Gui, Yubo Kou, and
+Rada Mihalcea, Carlo Strapparava, and Stephen Pulman.      Fenglian Liu. 2019. Culturally-embedded visual
+  2010. Computational models for incongruity detec-        literacy: A study of impression management via
+  tion in humour. In Proc. CICLing, pages 364–374.         emoticon, emoji, sticker, and meme on social me-
+                                                           dia in china. Proc. ACM Hum.-Comput. Interact.,
+Khoi P. N. Nguyen and Vincent Ng. 2024. Compu-             3(CSCW).
+  tational meme understanding: A survey. In Proc.
+  EMNLP, pages 21251–21267.                              Zhikun Wu, Thomas Weber, and Florian Müller. 2025.
+                                                           One does not simply meme alone: Evaluating co-
+Shraman Pramanick, Dimitar Dimitrov, Rituparna
+                                                           creativity between llms and humans in the generation
+  Mukherjee, Shivam Sharma, Md. Shad Akhtar,
+                                                           of humor. In Proc. IUI, pages 1082–1092.
+  Preslav Nakov, and Tanmoy Chakraborty. 2021. De-
+  tecting harmful memes and their targets. In Findings
+  of ACL, pages 2783–2796.                               Francisco Yus. 2018. Identity-related issues in meme
+                                                           communication. Internet Pragmatics, 1(1):113–133.
+Joshua Robinson and David Wingate. 2023. Leveraging
+   large language models for multiple choice question    Jifan Zhang, Lalit K Jain, Yang Guo, Jiayi Chen,
+   answering. In Proc. ICLR.                                Kuan Lok Zhou, Siddharth Suresh, Andrew Wa-
+                                                            genmaker, Scott Sievert, Timothy T. Rogers, Kevin
+Chhavi Sharma, Deepesh Bhageria, William Scott,             Jamieson, Bob Mankoff, and Robert D Nowak. 2024.
+  Srinivas PYKL, Amitava Das, Tanmoy Chakraborty,           Humor in AI: Massive scale crowd-sourced prefer-
+  Viswanath Pulabaigari, and Björn Gambäck. 2020.           ences and benchmarks for cartoon captioning. In
+  SemEval-2020 task 8: Memotion analysis— the               NeurIPS Datasets and Benchmarks Track.
+                                                     44216
+Shanshan Zhong, Zhongzhan Huang, Shanghua Gao,
+  Wushao Wen, Liang Lin, Marinka Zitnik, and Pan
+  Zhou. 2024. Let’s think outside the box: Explor-
+  ing leap-of-thought in large language models with
+  creative humor generation. In Proc. CVPR, pages
+  13246–13257.
+
+Yong Zhuang, Keyan Guo, Juan Wang, Yiheng Jing,
+  Xiaoyang Xu, Wenzhe Yi, Mengda Yang, Bo Zhao,
+  and Hongxin Hu. 2025. I know what you meme!
+  understanding and detecting harmful memes with
+  multimodal large language models. In Proc. NDSS.
+                                                         [Overview]
+                                                         - This task involves evaluating the humor of image replies
+A        M A M E -R E Dataset Details                      to SNS posts.
+                                                         - You will be shown an SNS post and an image reply to that post.
+                                                         - Judge whether the image reply is funny or not as a response
+Source Materials and Licensing. All manga im-              to the SNS post.
+                                                         - Please answer intuitively, without overthinking.
+ages are sourced from Black Jack ni Yoroshiku            - Please answer as instructed for quality control questions.
+                                                         - If your answers differ from the instructions on these
+(Give My Regards to Black Jack, SHUHO SATO),               questions, your work may not be approved.
+
+provided by Sato Manga Works Ltd. under a free-          (Example)
+
+use license.4 This license allows both commercial        [Agreement]
+                                                         ${CONSENT_STATEMENT}
+and non-commercial reproduction, public transmis-
+sion, and a broad range of derivative uses, provided
+                                                        Figure 6: Crowdworker annotation interface and full task
+that attribution of the original title is maintained.   instruction for the funniness scoring task in M A M E -R E. Top:
+The M A M E -R E benchmark itself—contexts, panel       interface screenshot. Bottom: instruction text shown to anno-
+metadata, and funniness annotations—is released         tators.
+under CC BY 4.0; the panel images remain gov-
+erned by the free-use license above.                    was difficult for annotators, resulting in inconsis-
+Annotation Procedure and Ethics. All human              tent and noisy labels. The higher cognitive load
+annotation was conducted on Yahoo! Crowdsourc-          required for ranking also appeared to degrade an-
+ing.5 The annotation workflow consisted of three        notation quality. In contrast, the binary judgment
+steps: (1) the annotator was shown a context–meme       of funny or unfunny is intuitive and easy to answer,
+pair with the context text, meme image, and in-         and aligns well with our goal of selecting a funny
+panel speech; (2) the annotator made a binary judg-     reply. Given these findings and the exploratory na-
+ment (funny / not funny); and (3) the response was      ture of this benchmark, we opted for the simpler
+submitted. The interface (Figure 6, top) displayed      binary approach.
+these elements, while the full instruction text is      Data Statistics. Section 4 gives an overview of
+shown in Figure 6, bottom. Quality control was          dataset scale and agreement; here we report addi-
+ensured by including test questions with explicit       tional distributional details. Table 3 lists extended
+instructions. Annotators were informed that their       statistics. The contexts and in-panel speech texts
+responses would be used for academic research,          are concise, while the generated panel descriptions
+and consent was recorded through the platform in-       provide detailed visual cues (Figure 7).
+terface. No personal information was collected;            The distribution of funniness scores for individ-
+only aggregate, anonymized responses were used.         ual context-meme pairs is heavily skewed toward
+We offered 10 JPY per batch of 50 annotations (av-      the low end (Figure 8, left), with a mode of 0.2,
+erage completion time: three minutes per batch).        indicating that funny combinations are rare. In con-
+The reward was set with reference to comparable         trast, the per-context (center) and per-meme (right)
+microtasks on the same platform.                        averages both form bell-shaped distributions, sug-
+Annotation Scale Choice. We initially consid-           gesting that our dataset contains a well-balanced
+ered a multi-level Likert scale for graded humor        set of source materials.
+ratings. However, pilot annotations revealed that       Annotation Reliability and Threshold Robust-
+distinguishing fine-grained degrees of funniness        ness. Fleiss’ κ = −0.022 (Table 3) is low, but
+    4
+        https://densho810.com/free/                     this does not indicate that annotators responded
+    5
+        https://crowdsourcing.yahoo.co.jp/              randomly. The vote distribution (Table 4) shows
+                                                   44217
+                                                                                           Context x Meme            Context                Meme
+
+                                                                                    40
+
+
+
+
+                                                                   Percentage (%)
+                                                                                    30
+
+
+                                                                                    20
+
+
+                                                                                    10
+
+
+                                                                                     0
+                                                                                         0.0    0.5     1.0   0.20    0.25     0.30   0.2      0.3
+Figure 7: For this panel, the following description was gen-
+erated — Expression: “eyes shut tightly, crying out loudly,
+conveying intense anger”; Background: “white background           Figure 8: Funniness score distributions per context-meme
+with speed lines”; Effect: “impact emphasized by speed lines,     pair (left), per context (center), and per meme (right).
+emotional expression”; Tone: “strong atmosphere of tension.”
+
+                                                                                    Vote pattern (positive / 5)                  #Pairs      Share
+  #Contexts                                              250
+  #Memes (panels)                                        400                        5/5 (unanimous funny)                          109       0.11%
+  #Context–meme pairs                                100,000                        4/5 (high agreement funny)                   1,369       1.37%
+  Annotations per pair                     5 (total 500,000)                        3/5 (3-vs-2 funny)                           8,262       8.26%
+                                                                                    2/5 (3-vs-2 not_funny)                      26,600      26.60%
+  Avg. context length (chars)                    19.4 ± 4.8                         1/5 (high agreement not_funny)              43,392      43.39%
+  Avg. speech text length (chars)               18.9 ± 10.6                         0/5 (unanimous not_funny)                   20,268      20.27%
+  Avg. panel description length (chars)               148.2
+  Fleiss’ κ                                        −0.022             Table 4: Vote-pattern distribution over the 100,000 pairs.
+  Mean pair score                              0.27 ± 0.18
+  Unique annotators                                  2,325
+  Avg. annotations per annotator             215.1 ± 242.1
+  Mean per-annotator positive rate             0.27 ± 0.26        B                      Experimental Details
+
+Table 3: Composition and annotation statistics of the M A M E -   Model Details. All models were evaluated with
+R E benchmark, covering dataset scale (top), content length
+(middle), and inter-annotator agreement and annotator be-         their official weights and default settings; no fine-
+haviour (bottom).                                                 tuning was performed. Similarity-based models
+                                                                  score candidates by cosine similarity between con-
+                                                                  text and meme embeddings (text, LLM, multi-
+an intuitive pattern: most context–meme pairs are                 modal, or vision–language). Preference-based
+not funny (63.7% at 0/5 or 1/5), and only a small                 models directly select the funniest reply in a
+fraction reach consensus as funny (1.5% at 4/5 or                 multiple-choice prompt (Figure 9). See Ta-
+5/5). This heavy skew toward the negative class is                ble 5 for the complete list of evaluated config-
+expected — genuinely funny combinations are rare.                 urations. Specific model identifiers: sarashina-
+In such imbalanced binary settings, κ is known                    embedding-v1-1b and text-embedding-3-large for
+to be deflated because the high base rate of agree-               Text-Embs; CLIP-ViT-H-14-frozen-xlm-roberta-
+ment by chance compresses the statistic (Feinstein                large-laion5B-s13B-b90k and jina-clip-v2 for
+and Cicchetti, 1990). Coefficients that are robust                Multimodal-Embs; Calm2-7b and Qwen2.5-7B for
+to prevalence give a different picture on the same                LLM-Embs; sarashina2-vision-8b and Llama-3-
+votes: Gwet’s AC1 = 0.374 and Brennan–Prediger                    EvoVLM-JP-v2 for VLM-Embs; gpt-5-2025-08-
+κ = 0.224, against a majority-vote agreement rate                 07, gpt-5-mini-2025-08-07, gpt-oss-120b, gemini-
+of 0.771.                                                         2.5-flash, gemini-2.5-pro, and claude-sonnet-4-
+   Furthermore, per-annotator positive rates (mean                20250514 for LLMs. Preference-based selec-
+0.266, SD 0.255) reveal systematic individual dif-                tion used commercial APIs (OpenAI, Google, An-
+ferences in what counts as “funny,” rather than ran-              thropic); similarity-based models were run on a
+dom noise. Different annotators apply different hu-               single NVIDIA A100 GPU (80 GB). API calls
+mor thresholds, producing structured disagreement                 were made in April–May 2026. Post-hoc analyses
+that reflects the subjectivity of humor perception.               used Python 3.11 with sentence-transformers,
+We therefore retain disagreement as meaningful                    transformers, and torch; exact versions are
+signal rather than adjudicating it away.                          pinned in the released code. All preference-based
+   Score@1 evaluated on agreement-threshold sub-                  experiments used Japanese prompts; the English
+sets is reported in Appendix B.                                   translation is shown in Figure 9.
+                                                               44218
+ You are skilled at creating funny meme replies (replies            Model                                     Desc   Score@1 (95% CI)
+ using meme images) on Twitter.
+                                                                    gpt-5-2025-08-07 (P)                       Y      0.325 (±0.014)
+ [Instructions]                                                     gpt-5-mini-2025-08-07 (P)                  N      0.322 (±0.014)
+ - You are given a post and meme candidates.                        sarashina-embedding-v1-1b (S)              N      0.320 (±0.022)
+ - Choose the funniest reply to the post from the candidates.       gpt-5-2025-08-07 (P)                       N      0.314 (±0.014)
+ - Each meme is given in CSV format with columns: {item_fmt}        text-embedding-3-large (S)                 N      0.307 (±0.024)
+ - Choose the single funniest candidate.                            calm2-7b (S)                               Y      0.306 (±0.024)
+                                                                    gpt-5-mini-2025-08-07 (P)                  Y      0.300 (±0.013)
+ [Output format]                                                    amber-large (S)                            Y      0.300 (±0.023)
+ - Output only the ID.                                              Qwen2.5-7B (S)                             Y      0.299 (±0.023)
+ - Do not include any extra text or markup.                         plamo-embedding-1b (S)                     N      0.297 (±0.023)
+                                                                    gemini-2.5-flash (P)                       N      0.296 (±0.014)
+ [Candidates]                                                       calm2-7b (S)                               N      0.295 (±0.023)
+ {meme_candidates}                                                  gemini-2.5-pro (P)                         Y      0.294 (±0.014)
+                                                                    gpt-oss-120b (P)                           N      0.292 (±0.014)
+ ---------------                                                    GLuCoSE-base-ja-v2 (S)                     N      0.288 (±0.025)
+ Post: {context}                                                    CLIP-ViT-B-32-xlm-roberta (S)              N      0.288 (±0.025)
+                                                                    GLuCoSE-base-ja-v2 (S)                     Y      0.288 (±0.024)
+                                                                    amber-large (S)                            N      0.287 (±0.023)
+                                                                    gemini-2.5-pro (P)                         N      0.286 (±0.014)
+Figure 9:      Prompt template (English translation).               llm-jp-clip-vit-large-patch14 (S)          N      0.286 (±0.024)
+                                                                    text-embedding-3-large (S)                 Y      0.285 (±0.024)
+{item_fmt} is “id, speech” or “id, speech, description”;            sarashina-embedding-v1-1b (S)              Y      0.285 (±0.023)
+{meme_candidates} contains the candidates in the                    gpt-oss-120b (P)                           Y      0.284 (±0.014)
+corresponding CSV format.                                           ruri-v3-310m (S)                           N      0.283 (±0.022)
+                                                                    jina-clip-v2 (S)                           N      0.282 (±0.025)
+                                                                    LaBSE (S)                                  N      0.281 (±0.024)
+                                                                    CLIP-ViT-H-14-frozen-xlm-roberta (S)       N      0.280 (±0.025)
+                                                                    claude-sonnet-4-20250514 (P)               N      0.280 (±0.013)
+Confidence Intervals. All reported 95% confi-                       Qwen2.5-7B (S)                             N      0.279 (±0.023)
+                                                                    gemini-2.5-flash (P)                       Y      0.276 (±0.014)
+dence intervals are percentile bootstrap intervals                  japanese-clip-vit-b-32-roberta-base (S)    N      0.272 (±0.023)
+over the 250 shared contexts: contexts are resam-                   plamo-embedding-1b (S)
+                                                                    multilingual-e5-large (S)
+                                                                                                               Y
+                                                                                                               Y
+                                                                                                                      0.271 (±0.022)
+                                                                                                                      0.269 (±0.024)
+pled with replacement (B = 10,000, seed 42) and                     LaBSE (S)                                  Y      0.265 (±0.021)
+                                                                    multilingual-e5-large (S)                  N      0.264 (±0.023)
+the interval spans the 2.5th and 97.5th percentiles                 Llama-3-EvoVLM-JP-v2 (S)                   N      0.263 (±0.022)
+                                                                    ruri-v3-310m (S)                           Y      0.263 (±0.023)
+of the resampled Score@1 values.                                    claude-sonnet-4-20250514 (P)               Y      0.261 (±0.013)
+                                                                    Llama-3.1-Swallow-8B-v0.2 (S)              N      0.261 (±0.023)
+                                                                    sarashina2-vision-8b (S)                   N      0.261 (±0.023)
+Human Selection Baseline (Exp3). The human                          Llama-3.1-Swallow-8B-v0.2 (S)
+                                                                    clip-japanese-base (S)
+                                                                                                               Y
+                                                                                                               N
+                                                                                                                      0.252 (±0.022)
+                                                                                                                      0.252 (±0.023)
+reference in Figure 4 was collected on Yahoo!                       japanese-stable-clip-vit-l-16 (S)          N      0.246 (±0.024)
+                                                                    clip-ViT-B-32-multilingual-v1 (S)          N      0.238 (±0.023)
+Crowdsourcing over the same 249 evaluation con-
+texts, the same candidate sets, and the same scoring            Table 5: Full results for all models evaluated in Exp1 (Sec-
+table used for the models. For each k ∈ {4, 8, 12},             tion 6.2). S = similarity-based; P = preference-based; Desc =
+125 workers made 1,250 selections (five votes                   panel description provided.
+per item), with the candidate panels presented
+as images. Score@1 is 0.414 [0.395, 0.433] for                  C       How Do LLM and Embedding
+k = 4, 0.361 [0.346, 0.376] for k = 8, and 0.349
+                                                                        Selections Differ?
+[0.336, 0.362] for k = 12.
+                                                                The case study (Section 6.6) showed that GPT-
+Score@1 by Agreement Threshold. To verify                       5 and Sarashina-Text-Emb achieve near-identical
+that model rankings do not depend on the cho-                   Score@1 yet select almost entirely different memes.
+sen agreement cut-off, we recompute Score@1 on                  Here we ask how they differ, examining three di-
+three pair subsets: (i) the full set of 100,000 pairs           mensions: visual features, text features, and humor
+over 250 contexts; (ii) a high-agreement subset of              type.
+65,138 pairs (65.1%) whose ground-truth funni-                     Method. We compare the memes selected by
+ness label is supported by ≥ 4 of 5 raters (0/5                 each route against a funny-pool baseline: the fea-
++ 1/5 + 4/5 + 5/5 patterns); and (iii) a unani-                 ture distribution over the 1,478 high-agreement
+mous subset of 20,377 pairs (20.4%; 0/5 + 5/5).                 funny pairs (≥ 4/5). Deviations from this baseline
+Table 6 reports Score@1 of the best preference-                 reveal route-specific preferences beyond what the
+based model (GPT-5 with description) and the best               dataset structure would produce by chance. Each
+similarity-based model (Sarashina-Text-Emb, text                meme is labelled on 34 axes by Gemini Flash Lite.
+condition) on each subset. The per-model nctx                   The axes cover visual properties (face count, ex-
+(number of contexts in which the model has at least             pression, gaze direction, character count, pose, at-
+one prediction landing in the subset) varies with               tire, interaction type, image tone, background com-
+the subset.                                                     plexity, panel cropping, symbolic effects, screen-
+                                                            44219
+       Subset           #Pairs    GPT-5     Sarashina                   Text feature                       Base   LLM    Emb
+       Full           100,000      0.325        0.320                   text_role=dialogue                 .592   .479    .471
+       ≥ 4/5           65,138      0.230        0.202                   speech_length=long                 .367   .238    .481
+       5/5 (unan.)     20,377      0.074        0.053                   text_role=monologue                .357   .420    .290
+                                                                        speech_length=short                .294   .392    .243
+Table 6: Score@1 across agreement-threshold subsets. ≥                  has_question_mark                  .200   .052    .119
+4/5 includes both positive and negative high-agreement pat-             contains_self_reference            .198   .084    .110
+terns (0/5, 1/5, 4/5, 5/5). Full and ≥ 4/5 are ranking-stable;          text_role=mixed                    .022   .049    .200
+5/5 is a small-sample stress test (per-model nctx = 19–36),
+not a reporting baseline.                                              Table 8: Text-feature pick rates. Notation as in Table 7.
+
+                                                                       Axis                   Definition
+tone density, bubble shape, text position) and text
+                                                                       sarcasm                Surface meaning opposite to in-
+properties (speech length, text role). Humor types                                            tent.
+are labelled on each context–meme pair with the                        exaggeration           Overstating magnitude of the
+image attached.                                                                               event/feeling.
+                                                                       absurdity              Bizarre / non-sequitur logic.
+                                                                       deadpan                Suppressed reaction, stoic tone.
+Q1: Do the routes differ in visual preferences?                        self_deprecation       Mocking / belittling oneself.
+Table 7 shows clear divergence. LLMs prefer                            parody_recontext       Applying a serious source to a
+memes with serious tone, viewer-directed gaze, and                                            mundane context.
+                                                                       relatable_humor        Capturing a universally relatable
+minimal visual effects — a “clean, direct” visual                                             feeling.
+style. Embeddings prefer memes with distress ex-
+pressions, upper-body poses, and more complex                           Table 9: Humor-type taxonomy (7 multi-label axes).
+compositions.
+
+  Visual feature                     Base    LLM        Emb
+                                                                  is failure_embarrassment: Embeddings over-
+                                                                  represent this topic among their funny hits (+8.4pp
+  image_tone=serious                 .589     .747      .643
+  gaze=toward_viewer                 .438     .550      .486      above baseline) while LLMs under-represent it
+  symbolic_effect=none               .702     .862      .786      (−10.4pp), consistent with LLMs’ avoidance of
+  face_expression=distress           .357     .221      .438      deadpan and self-deprecation humor.
+  character_pose=upper_body          .474     .367      .576
+  panel_cropping=cropped             .698     .484      .419
+                                                                  D       Dataset Examples
+Table 7: Visual-feature pick rates (selected). Base = funny-      Table 11 shows examples of context-meme pairs
+pool baseline. nLLM = 286; nEmb = 210.
+                                                                  with different funniness scores. Scores range from
+                                                                  0.0 (all five annotators rated not funny) to 1.0 (all
+Q2: Do the routes differ in text preferences?                     rated funny). Each block corresponds to a single
+LLMs avoid memes with long speech and pre-                        context, where the associated memes are arranged
+fer monologues, while Embeddings favor long                       by their average funniness.
+speech and avoid monologues (Table 8). This
+likely reflects how each route processes text: LLMs
+reason about content, favoring concise, punchy
+lines; Embeddings match surface similarity, ben-
+efiting from more text to align with the context.
+LLMs also strongly avoid question-marked speech
+(.200→.052) and self-referential text, while Em-
+beddings over-pick mixed text roles.
+
+Q3: Do the routes differ in humor type? Each
+funny pair was labelled on 7 humor-type axes (Ta-
+ble 9) by Gemini Flash Lite with the meme image
+attached.
+   Table 10 shows that the two routes prefer differ-
+ent humor types: LLMs under-pick exaggeration
+while Embeddings under-pick deadpan.
+   On the context side, the largest divergence
+                                                               44220
+      Humor type          Base    LLM    Emb
+      exaggeration         .865   .811   .905
+      relatable_humor      .624   .661   .543
+      deadpan              .431   .374   .333
+      absurdity            .355   .283   .333
+      self_deprecation     .300   .220   .305
+      sarcasm              .058   .077   .024
+
+Table 10: Humor-type pick rates on the funny pool.
+parody_recontext (≥ .99) omitted. nLLM = 286, nEmb =
+210.
+
+
+
+
+                                                   44221
+    “Woke up and it’s already evening.”
+  0.0                                     0.2                                     0.4
+
+
+
+
+   “I DON’T WANT TO BECOME A CORRUPT             “I ONLY SLEPT 2 HOURS!”         “REALLY? THERE WAS NOTHING WE COULD
+                  DOCTOR...”                                                                 DO–NOTHING!?”
+  0.6                                     0.8                                     1.0
+
+
+
+
+         “WHAT ARE YOU DOOOING!?”                   “BEAT, DAMN YOU!”               “OH, MAN. THIS AIN’T GONNA WORK.”
+
+    “I want to be a cat.”
+  0.0                                     0.2                                     0.4
+
+
+
+
+        “THEY’RE LIKE ALIEN BEINGS...”          “STILL, I WOULD LIKE KIDS...”    “WHAT THE HELL ARE YOU DOING, ANYWAY!?”
+
+  0.6                                     0.8                                     1.0
+
+
+
+
+                 “ENOUGH!!”                         “I CAN’T STOP THIS.”            “YOU’RE A LOT LIKE ME WHEN I WAS
+                                                                                                YOUNGER.”
+
+
+Table 11: Examples from the M A M E -R E benchmark. Each block shows six memes selected for one context, arranged by
+funniness score (0.0 = unanimous not funny; 1.0 = unanimous funny). Scores reflect the proportion of annotators who judged
+the pair as funny. Speech text below each panel is the English translation of the dialogue.
+
+
+
+
+                                                          44222
+

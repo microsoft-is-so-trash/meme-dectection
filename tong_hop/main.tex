@@ -25,6 +25,8 @@
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \graphicspath{{figures/}}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
 \captionsetup{font=small,labelfont=bf}
 \setlist{itemsep=2pt,topsep=4pt}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -66,10 +68,10 @@ Ngày tổng hợp: & 10/12/2026
 \section{Tóm tắt điều hành}
 \begin{enumerate}
   \item \textbf{Bài toán:} với mỗi ngữ cảnh hội thoại (root post, parent comment, ảnh), đề xuất 20 meme từ thư viện có sẵn. Đo bằng Recall@20 (= Hit@20) trên 100 context ẩn.
-  \item \textbf{Điểm:} 0,3 × Annotation + 0,4 × Hidden test + 0,3 × Vấn đáp.
+  \item \textbf{Điểm:} 0,3 $\times$ Annotation + 0,4 $\times$ Hidden test + 0,3 $\times$ Vấn đáp.
   \item \textbf{Việc gấp nhất:} gán nhãn đợt \#143 đủ \textbf{200/200 cặp trước 19:06 ngày 11/12/2026}.
   \item \textbf{Hướng đã chốt:} recommender hai tầng. Tầng 1 là retrieval two-tower học bằng contrastive learning (encoder đóng băng, chỉ train projection head). Tầng 2 gộp điểm với popularity và kNN, bỏ ảnh trùng SHA-256, lấy top-20.
-  \item \textbf{Model:} Qwen3-VL-Embedding-2B làm encoder cho cả hai tower; Qwen3-VL-4B-Instruct mô tả meme và OCR. Chạy trên Kaggle 2×T4, dùng fp16.
+  \item \textbf{Model:} Qwen3-VL-Embedding-2B làm encoder cho cả hai tower; Qwen3-VL-4B-Instruct mô tả meme và OCR. Chạy trên Kaggle 2$\times$T4, dùng fp16.
   \item \textbf{Bài học từ nghiên cứu liên quan (MAME-RE):} không model nào vượt được baseline ``chọn meme phổ biến nhất'' (Score@1 0,344). Vì vậy popularity là baseline bắt buộc và rất khó vượt (Mục~\ref{sec:lienquan}).
   \item \textbf{Mốc:} report nộp 14/12 (dự kiến 13/12), thi và vấn đáp ngày 21/12, nộp bài trong 1 tiếng.
 \end{enumerate}
@@ -86,7 +88,7 @@ Hình thức & Project cá nhân. Không giới hạn model, agent hay kiến tr
 Test ẩn & 100 context mới (root, parent, ảnh, metadata), không có meme đáp án. Đáp án chắc chắn nằm trong thư viện.\\
 Metric & Recall@20 = Hit@20: đáp án nằm ở bất kỳ vị trí nào trong top-20 thì được 1, không thì 0. Lấy trung bình trên 100 context.\\
 File nộp & \texttt{submission.zip} chứa \texttt{submission.csv}, cột \texttt{context\_id,rank,meme\_filename}, đúng 2.000 dòng. Rank 1–20, không trùng ảnh (kể cả cùng SHA-256 nhưng khác tên), giữ nguyên tên file gốc.\\
-Ngày thi (21/12) & Nộp trong 1 tiếng trên hệ thống AI Challenge, sau đó vấn đáp. Report bản mềm nộp QLĐT trước T−7 (14/12), bản cứng mang theo ngày thi.\\
+Ngày thi (21/12) & Nộp trong 1 tiếng trên hệ thống AI Challenge, sau đó vấn đáp. Report bản mềm nộp QLĐT trước T$-$7 (14/12), bản cứng mang theo ngày thi.\\
 Report (6 phần) & Introduction · Dataset Understanding · Proposed Method · Experimental Setup · Results and Analysis (baseline, ablation, error analysis) · Conclusion.\\
 Vấn đáp & Bài toán và dataset, kiến trúc, cách train/rank, baseline, kết quả, error analysis, giải thích code và lựa chọn thiết kế. Phải nêu rõ nguồn model và dữ liệu.\\
 \bottomrule
@@ -105,7 +107,7 @@ Vấn đáp & Bài toán và dataset, kiến trúc, cách train/rank, baseline, 
 % =========================================================
 \section{Dữ liệu và gán nhãn}
 \subsection{Dataset ViMemeThreads}
-Mỗi thread tiếng Việt (có cả tiếng Anh) có dạng \emph{Root post → Parent comment (nếu có) → Meme reply}. Mỗi lần một meme xuất hiện gọi là một \textbf{occurrence}. Trường dữ liệu giai đoạn 2: \texttt{occurrence\_id}, \texttt{meme\_id} (SHA-256), \texttt{meme\_image}, \texttt{reply\_text}, \texttt{parent\_text/image}, \texttt{root\_text/image}, \texttt{thread\_depth}, \texttt{ocr\_text}.
+Mỗi thread tiếng Việt (có cả tiếng Anh) có dạng \emph{Root post $\to$ Parent comment (nếu có) $\to$ Meme reply}. Mỗi lần một meme xuất hiện gọi là một \textbf{occurrence}. Trường dữ liệu giai đoạn 2: \texttt{occurrence\_id}, \texttt{meme\_id} (SHA-256), \texttt{meme\_image}, \texttt{reply\_text}, \texttt{parent\_text/image}, \texttt{root\_text/image}, \texttt{thread\_depth}, \texttt{ocr\_text}.
 
 \begin{table}[H]\centering\small
 \caption{Nhãn của mỗi occurrence}\label{tab:nhan}
@@ -118,7 +120,7 @@ stance & support / oppose / mock / neutral / unclear\\
 function & reaction / humor / agreement / disagreement / mockery / advice / information / other / unclear\\
 context\_requirement & image\_only / root\_needed / parent\_needed / full\_thread\_needed / unclear\\
 confidence & 1–3\\
-evidence & văn bản ≥ 15 ký tự\\\midrule
+evidence & văn bản $\ge$ 15 ký tự\\\midrule
 ViMemeShift & Tự suy ra từ nhãn A và B: target\_shift, stance\_shift, function\_shift, any\_shift. Không sửa trực tiếp; muốn đổi thì sửa occurrence.\\
 \bottomrule
 \end{tabularx}
@@ -126,7 +128,7 @@ ViMemeShift & Tự suy ra từ nhãn A và B: target\_shift, stance\_shift, func
 \end{table}
 
 \subsection{Đợt gán nhãn \#143}
-Trang Meme Lab (\url{aicontest.ptit.edu.vn:12006/label-meme}), đợt \textbf{\#143 Human review}: 200 cặp. Mỗi cặp có 5 bước: Giả thuyết ảnh → Context A → Context B → Meme shift → Giải thích. Nhãn nháp do GPT-6 Luna điền sẵn; người gán nhãn kiểm tra rồi sửa. \textbf{Hạn 19:06 ngày 11/12/2026.} Data giai đoạn 2 chỉ được cấp sau khi thầy kiểm tra xong nhãn, sớm nhất khoảng 12/12.
+Trang Meme Lab (\url{aicontest.ptit.edu.vn:12006/label-meme}), đợt \textbf{\#143 Human review}: 200 cặp. Mỗi cặp có 5 bước: Giả thuyết ảnh $\to$ Context A $\to$ Context B $\to$ Meme shift $\to$ Giải thích. Nhãn nháp do GPT-6 Luna điền sẵn; người gán nhãn kiểm tra rồi sửa. \textbf{Hạn 19:06 ngày 11/12/2026.} Data giai đoạn 2 chỉ được cấp sau khi thầy kiểm tra xong nhãn, sớm nhất khoảng 12/12.
 
 % =========================================================
 \section{Phương pháp: Recommender + Contrastive Learning}\label{sec:phuongphap}
@@ -137,7 +139,7 @@ Hệ thống có hai tầng: \textbf{retrieval} bằng mô hình two-tower học
   \item \textbf{Context tower:} ghép text root và parent (bỏ phần lặp khi parent trùng root), encode bằng model text đa ngữ. Nếu có ảnh context thì thêm embedding ảnh.
   \item \textbf{Meme tower:} embedding ảnh meme, cộng embedding của OCR và reply\_text.
   \item \textbf{Contrastive learning:} projection head ở mỗi tower đưa hai bên về cùng một không gian. Kéo context lại gần meme đúng, đẩy xa các meme khác trong batch (in-batch negatives). \textbf{Bỏ các negative trùng SHA-256 với meme đúng} vì đó là cùng một ảnh.
-  \item \textbf{Ranking:} điểm cuối = điểm contrastive + $w_1$ × popularity + $w_2$ × kNN (context mới giống context cũ nào thì vote cho meme của context đó). Bỏ ảnh trùng SHA-256, lấy top-20.
+  \item \textbf{Ranking:} điểm cuối = điểm contrastive + $w_1$ $\times$ popularity + $w_2$ $\times$ kNN (context mới giống context cũ nào thì vote cho meme của context đó). Bỏ ảnh trùng SHA-256, lấy top-20.
   \item \textbf{Đánh giá:} Recall@20 trên validation, chia theo thread bằng GroupKFold, early stopping chống overfit.
 \end{enumerate}
 
@@ -158,7 +160,7 @@ Ghi chú & Nếu contrastive không thắng B2 thì vẫn là kết quả hợp 
 
 \subsection{Chọn model pretrained}
 \begin{table}[H]\centering\small
-\caption{Model dùng cho từng vai trò (Kaggle 2×T4, mỗi card 16 GB)}\label{tab:model}
+\caption{Model dùng cho từng vai trò (Kaggle 2$\times$T4, mỗi card 16 GB)}\label{tab:model}
 \begin{tabularx}{\linewidth}{@{}p{2.6cm}p{3.4cm}LL@{}}
 \toprule
 Vai trò & Model & Vì sao hợp & Chạy trên Kaggle\\\midrule
@@ -174,11 +176,11 @@ Không dùng & \href{https://huggingface.co/moonshotai/Kimi-VL-A3B-Instruct}{Kim
 
 \subsection{Quy trình trên Kaggle}
 \begin{enumerate}
-  \item \textbf{Notebook 1 (offline, 1 lần):} Qwen3-VL-4B mô tả mọi meme unique → \texttt{meme\_desc.json}; Qwen3-VL-Embedding-2B encode toàn bộ meme → \texttt{meme\_emb.npy}; encode context train → \texttt{ctx\_emb.npy}. Lưu cả ba thành một Kaggle Dataset.
+  \item \textbf{Notebook 1 (offline, 1 lần):} Qwen3-VL-4B mô tả mọi meme unique $\to$ \texttt{meme\_desc.json}; Qwen3-VL-Embedding-2B encode toàn bộ meme $\to$ \texttt{meme\_emb.npy}; encode context train $\to$ \texttt{ctx\_emb.npy}. Lưu cả ba thành một Kaggle Dataset.
   \item \textbf{Notebook 2 (train):} chỉ đọc các file \texttt{.npy}, train projection head; mỗi lần vài phút.
   \item \textbf{Ngày thi:} encode 100 context test bằng model 2B (vài phút), rồi projection, ranking, ghi CSV. Chạy thử trọn quy trình trước ngày thi để biết thời gian.
 \end{enumerate}
-\textbf{Lưu ý:} T4 không hỗ trợ bf16 → dùng \texttt{torch\_dtype=float16}. Bật Internet hoặc thêm model từ tab Models. Hạn mức GPU/tuần có giới hạn; lưu kết quả sau mỗi bước. Report phải nêu tên model, link nguồn, phần đóng băng và phần được train.
+\textbf{Lưu ý:} T4 không hỗ trợ bf16 $\to$ dùng \texttt{torch\_dtype=float16}. Bật Internet hoặc thêm model từ tab Models. Hạn mức GPU/tuần có giới hạn; lưu kết quả sau mỗi bước. Report phải nêu tên model, link nguồn, phần đóng băng và phần được train.
 
 % =========================================================
 \section{Kiến thức nền}\label{sec:kienthuc}
@@ -257,8 +259,8 @@ Lưu ý từ tài liệu: embedding càng nhiều chiều thì có thể chính 
 \nguon{Sentence Transformers, \emph{Image Search}}
 
 \begin{itemize}
-  \item \textbf{CLIP (SentenceTransformers):} train trên nhiều cặp (ảnh, text). Dùng cho tìm kiếm Text↔Image, Image↔Image, phân loại zero-shot, phát hiện ảnh trùng/gần trùng; có thể fine-tune trên dữ liệu riêng.
-  \item \textbf{clip-ViT-B-32-multilingual-v1:} bản đa ngôn ngữ (50+ ngôn ngữ, \emph{có tiếng Việt}). Tạo bằng \emph{multilingual knowledge distillation}: CLIP gốc là ``thầy'', một DistilBERT đa ngữ là ``trò'' học căn theo không gian vector của thầy bằng dữ liệu song ngữ. Bộ encode ảnh giữ nguyên CLIP gốc. Text: DistilBERT → mean pooling (768) → Dense không bias → vector 512 chiều; độ dài tối đa 128 token.
+  \item \textbf{CLIP (SentenceTransformers):} train trên nhiều cặp (ảnh, text). Dùng cho tìm kiếm Text$\leftrightarrow$Image, Image$\leftrightarrow$Image, phân loại zero-shot, phát hiện ảnh trùng/gần trùng; có thể fine-tune trên dữ liệu riêng.
+  \item \textbf{clip-ViT-B-32-multilingual-v1:} bản đa ngôn ngữ (50+ ngôn ngữ, \emph{có tiếng Việt}). Tạo bằng \emph{multilingual knowledge distillation}: CLIP gốc là ``thầy'', một DistilBERT đa ngữ là ``trò'' học căn theo không gian vector của thầy bằng dữ liệu song ngữ. Bộ encode ảnh giữ nguyên CLIP gốc. Text: DistilBERT $\to$ mean pooling (768) $\to$ Dense không bias $\to$ vector 512 chiều; độ dài tối đa 128 token.
   \item \textbf{Vietnamese\_Embedding (AITeamVN):} fine-tune từ BGE-M3 trên khoảng 300.000 bộ ba (query, tài liệu dương, tài liệu âm) tiếng Việt; vector 1024 chiều, độ dài tối đa 2048 token, đo bằng tích vô hướng, giấy phép Apache 2.0. Bảng~\ref{tab:vnemb} cho thấy fine-tune cho tiếng Việt cải thiện rõ so với BGE-M3 gốc.
 \end{itemize}
 
@@ -331,19 +333,19 @@ Case study cho thấy LLM nắm được tín hiệu xã hội như mỉa mai, c
 \nguon{Kohita \& Yoshioka, Figure~4}
 
 \begin{table}[H]\centering\small
-\caption{Exp4 — hiệu năng LLM theo độ giống nhau của ứng viên ($\Delta$ = High − Low)}\label{tab:mm1}
+\caption{Exp4 — hiệu năng LLM theo độ giống nhau của ứng viên ($\Delta$ = High $-$ Low)}\label{tab:mm1}
 \begin{tabular}{@{}clcccc@{}}
 \toprule
 $k$ & Model & Low & Mid & High & $\Delta$\\\midrule
-\multirow{3}{*}{} 4 & GPT-5 & 0,457 & 0,459 & 0,437 & −0,020\\
- & Gemini 2.5 Pro & 0,467 & 0,468 & 0,444 & −0,023\\
- & GPT-OSS & 0,457 & 0,456 & 0,385 & −0,072\\\midrule
-8 & GPT-5 & 0,396 & 0,416 & 0,379 & −0,017\\
- & Gemini 2.5 Pro & 0,389 & 0,400 & 0,375 & −0,014\\
- & GPT-OSS & 0,402 & 0,386 & 0,348 & −0,054\\\midrule
-12 & GPT-5 & 0,365 & 0,365 & 0,356 & −0,009\\
- & Gemini 2.5 Pro & 0,370 & 0,371 & 0,356 & −0,014\\
- & GPT-OSS & 0,371 & 0,355 & 0,341 & −0,030\\
+4 & GPT-5 & 0,457 & 0,459 & 0,437 & $-$0,020\\
+ & Gemini 2.5 Pro & 0,467 & 0,468 & 0,444 & $-$0,023\\
+ & GPT-OSS & 0,457 & 0,456 & 0,385 & $-$0,072\\\midrule
+8 & GPT-5 & 0,396 & 0,416 & 0,379 & $-$0,017\\
+ & Gemini 2.5 Pro & 0,389 & 0,400 & 0,375 & $-$0,014\\
+ & GPT-OSS & 0,402 & 0,386 & 0,348 & $-$0,054\\\midrule
+12 & GPT-5 & 0,365 & 0,365 & 0,356 & $-$0,009\\
+ & Gemini 2.5 Pro & 0,370 & 0,371 & 0,356 & $-$0,014\\
+ & GPT-OSS & 0,371 & 0,355 & 0,341 & $-$0,030\\
 \bottomrule
 \end{tabular}
 \nguon{Kohita \& Yoshioka, Table~1}
@@ -401,7 +403,7 @@ Ngày & Sự kiện\\\midrule
 T3 8/12 & Thi TOEIC (7–8/12 chỉ gán nhãn nhẹ)\\
 \textbf{T6 11/12, 19:06} & \textbf{Hạn gán nhãn — phải đạt 200/200}\\
 T7–CN 12–13/12 & (có data) baseline, contrastive, ablation, error analysis; điền Results và Conclusion; nộp report 13/12\\
-T2 14/12 & Hạn nộp report (T−7)\\
+T2 14/12 & Hạn nộp report (T$-$7)\\
 T3 15/12 · T5 17/12 · T7 19/12 & Thi TRR1 · Nền tảng TTNT · Mạng máy tính\\
 16/12, 18/12 & 30 phút đọc lại sổ vấn đáp (dự phòng chạy thực nghiệm nếu data đến muộn)\\
 CN 20/12 & Chạy thử quy trình thi trong 1 tiếng, tập vấn đáp\\
@@ -450,7 +452,7 @@ T2 21/12 & — & Nộp AI Challenge và vấn đáp & MMT\\
 \subsection{Checklist ngày thi}
 \begin{itemize}[label=$\square$]
   \item Đã tính sẵn và lưu embedding toàn bộ thư viện meme.
-  \item Script kiểm tra file nộp đã pass: 100 context × 20 dòng, rank 1–20, header đúng, không trùng SHA-256 trong cùng context, tên file có trong thư viện, đã đóng \texttt{submission.zip}.
+  \item Script kiểm tra file nộp đã pass: 100 context $\times$ 20 dòng, rank 1–20, header đúng, không trùng SHA-256 trong cùng context, tên file có trong thư viện, đã đóng \texttt{submission.zip}.
   \item Không đổi tên file ảnh nào.
   \item Chạy thử trọn quy trình dưới 30 phút.
   \item Có phương án dự phòng (CPU hoặc popularity top-20).
@@ -474,14 +476,14 @@ T2 21/12 & — & Nộp AI Challenge và vấn đáp & MMT\\
 \section{Bảng nguồn}\label{sec:nguon}
 \begin{table}[H]\centering\small
 \caption{Tài liệu nguồn và nơi sử dụng}\label{tab:nguon}
-\begin{tabularx}{\linewidth}{@{}p{5.2cm}Lp{2.6cm}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.4cm}Lp{2.2cm}@{}}
 \toprule
 Tài liệu & Phần đã dùng & Mục\\\midrule
 \texttt{summary\_log.md} & Toàn bộ & 1–4, 7–8\\
 \href{https://www.tensorflow.org/recommenders/examples/basic_retrieval}{TFRS: basic retrieval} & Phần giải thích; bỏ code TF & 5.2, Bảng~\ref{tab:tfrs}\\
 \href{https://recsysml.substack.com/p/two-tower-models-for-retrieval-of}{Two-tower models (Chakravorty)} & Toàn bài, 5 hình & 5.2\\
 \href{https://www.sbert.net/examples/applications/image-search/README.html}{SBERT Image Search} & Phần Usage, 1 hình & 5.3\\
-\href{https://huggingface.co/AITeamVN/Vietnamese_Embedding}{AITeamVN/Vietnamese\_Embedding} & Model card, bảng đánh giá & 5.3\\
+\href{https://huggingface.co/AITeamVN/Vietnamese_Embedding}{AITeamVN/\allowbreak Vietnamese\_Embedding} & Model card, bảng đánh giá & 5.3\\
 \href{https://huggingface.co/sentence-transformers/clip-ViT-B-32-multilingual-v1}{clip-ViT-B-32-multilingual-v1} & Usage, Training, kiến trúc & 5.3, 5.4\\
 \href{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html}{scikit-learn GroupKFold} & Mô tả, tham số, ví dụ & 5.5\\
 \href{https://aclanthology.org/2026.findings-emnlp.2076.pdf}{Memes-as-Replies (EMNLP 2026)} & Abstract, kết luận, Fig.~1–4, Table~1 & 6.1\\

@@ -1,0 +1,1392 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Search &mdash; Sentence Transformers  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/tabs.css?v=4c969af8" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=e9e59a8d" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://www.sbert.netexamples/sentence_transformer/applications/image-search/README.html"/>
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../../_static/tabs.js?v=3ee01567"></script>
+      <script src="../../../../_static/js/custom.js?v=14afe910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="Embedding Quantization" href="../embedding-quantization/README.html" />
+    <link rel="prev" title="Translated Sentence Mining" href="../parallel-sentence-mining/README.html" />
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-B9Apen_9cO_gfwxvmnY5y.js"></script>
+<script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+</script>
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/installation.html#install-with-uv">Install with uv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/installation.html#install-with-pip">Install with pip</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/installation.html#install-with-conda">Install with Conda</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/installation.html#install-from-source">Install from Source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/installation.html#log-in-to-hugging-face">Log in to Hugging Face</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/installation.html#editable-install">Editable Install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/installation.html#install-pytorch-with-cuda-support">Install PyTorch with CUDA support</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/quickstart.html">Quickstart</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/quickstart.html#sentence-transformer">Sentence Transformer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/quickstart.html#cross-encoder">Cross Encoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/quickstart.html#sparse-encoder">Sparse Encoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/quickstart.html#multi-vector-encoder">Multi-Vector Encoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/quickstart.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/migration_guide.html">Migration Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/migration_guide.html#migrating-from-v5-x-to-v6-x">Migrating from v5.x to v6.x</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#breaking-changes">Breaking changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migrating-from-pylate">Migrating from PyLate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migrating-from-colpali-engine">Migrating from colpali-engine</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#smaller-changes">Smaller changes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/migration_guide.html#migrating-from-v5-x-to-v5-4">Migrating from v5.x to v5.4+</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#updated-import-paths">Updated import paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#renamed-methods-and-parameters">Renamed methods and parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#crossencoder-max-length-property-renamed-to-max-seq-length"><code class="docutils literal notranslate"><span class="pre">CrossEncoder.max_length</span></code> property renamed to <code class="docutils literal notranslate"><span class="pre">max_seq_length</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#trainer-tokenizer-parameter-renamed-to-processing-class">Trainer <code class="docutils literal notranslate"><span class="pre">tokenizer</span></code> parameter renamed to <code class="docutils literal notranslate"><span class="pre">processing_class</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#tokenizer-kwargs-renamed-to-processor-kwargs"><code class="docutils literal notranslate"><span class="pre">tokenizer_kwargs</span></code> renamed to <code class="docutils literal notranslate"><span class="pre">processor_kwargs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#crossencoder-api-changes">CrossEncoder API changes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#removed-tags-parameter-from-push-to-hub">Removed <code class="docutils literal notranslate"><span class="pre">tags</span></code> parameter from <code class="docutils literal notranslate"><span class="pre">push_to_hub</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#default-pooling-for-causallm-models">Default pooling for CausalLM models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#changes-for-custom-module-and-loss-authors">Changes for custom module and loss authors</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/migration_guide.html#migrating-from-v4-x-to-v5-x">Migrating from v4.x to v5.x</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-for-model-encode">Migration for model.encode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-for-asym-to-router">Migration for Asym to Router</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-of-advanced-usage">Migration of advanced usage</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/migration_guide.html#migrating-from-v3-x-to-v4-x">Migrating from v3.x to v4.x</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-for-parameters-on-crossencoder-initialization-and-methods">Migration for parameters on <code class="docutils literal notranslate"><span class="pre">CrossEncoder</span></code> initialization and methods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-for-specific-parameters-from-crossencoder-fit">Migration for specific parameters from <code class="docutils literal notranslate"><span class="pre">CrossEncoder.fit</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-for-crossencoder-evaluators">Migration for CrossEncoder evaluators</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/migration_guide.html#migrating-from-v2-x-to-v3-x">Migrating from v2.x to v3.x</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-for-specific-parameters-from-sentencetransformer-fit">Migration for specific parameters from <code class="docutils literal notranslate"><span class="pre">SentenceTransformer.fit</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/migration_guide.html#migration-for-custom-datasets-and-dataloaders-used-in-sentencetransformer-fit">Migration for custom Datasets and DataLoaders used in <code class="docutils literal notranslate"><span class="pre">SentenceTransformer.fit</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Sentence Transformer</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/usage.html">Usage</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/input_formats.html">Input Formats</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#input-representations">Input representations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#text">Text</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#images">Images</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#audio">Audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#video">Video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#chat-messages">Chat messages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#combining-modalities">Combining modalities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#processing-options">Processing options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#single-inputs-batches-and-pairs">Single inputs, batches, and pairs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../computing-embeddings/README.html">Computing Embeddings</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../computing-embeddings/README.html#initializing-a-sentence-transformer-model">Initializing a Sentence Transformer Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../computing-embeddings/README.html#calculating-embeddings">Calculating Embeddings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../computing-embeddings/README.html#prompt-templates">Prompt Templates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../computing-embeddings/README.html#input-sequence-length">Input Sequence Length</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../computing-embeddings/README.html#multi-process-multi-gpu-encoding">Multi-Process / Multi-GPU Encoding</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/semantic_textual_similarity.html">Semantic Textual Similarity</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/semantic_textual_similarity.html#similarity-calculation">Similarity Calculation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../semantic-search/README.html">Semantic Search</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#background">Background</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#symmetric-vs-asymmetric-semantic-search">Symmetric vs. Asymmetric Semantic Search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#manual-implementation">Manual Implementation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#optimized-implementation">Optimized Implementation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#speed-optimization">Speed Optimization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#elasticsearch">Elasticsearch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#opensearch">OpenSearch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#approximate-nearest-neighbor">Approximate Nearest Neighbor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#retrieve-re-rank">Retrieve &amp; Re-Rank</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../semantic-search/README.html#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../retrieve_rerank/README.html">Retrieve &amp; Re-Rank</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#retrieve-re-rank-pipeline">Retrieve &amp; Re-Rank Pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#retrieval-bi-encoder">Retrieval: Bi-Encoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#re-ranker-cross-encoder">Re-Ranker: Cross-Encoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#example-scripts">Example Scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#pre-trained-bi-encoders-retrieval">Pre-trained Bi-Encoders (Retrieval)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#pre-trained-cross-encoders-re-ranker">Pre-trained Cross-Encoders (Re-Ranker)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../clustering/README.html">Clustering</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../clustering/README.html#k-means">k-Means</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../clustering/README.html#agglomerative-clustering">Agglomerative Clustering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../clustering/README.html#fast-clustering">Fast Clustering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../clustering/README.html#topic-modeling">Topic Modeling</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../paraphrase-mining/README.html">Paraphrase Mining</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../paraphrase-mining/README.html#sentence_transformers.util.paraphrase_mining"><code class="docutils literal notranslate"><span class="pre">paraphrase_mining()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../parallel-sentence-mining/README.html">Translated Sentence Mining</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../parallel-sentence-mining/README.html#margin-based-mining">Margin Based Mining</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../parallel-sentence-mining/README.html#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Image Search</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#usage">Usage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../embedding-quantization/README.html">Embedding Quantization</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../embedding-quantization/README.html#binary-quantization">Binary Quantization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../embedding-quantization/README.html#scalar-int8-quantization">Scalar (int8) Quantization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../embedding-quantization/README.html#additional-extensions">Additional extensions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../embedding-quantization/README.html#demo">Demo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../embedding-quantization/README.html#try-it-yourself">Try it yourself</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/custom_models.html">Creating Custom Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/custom_models.html#modular-architecture">Modular Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/custom_models.html#sentence-transformer-model-from-a-transformers-model">Sentence Transformer Model from a Transformers Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/custom_models.html#advanced-custom-modules">Advanced: Custom Modules</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/mteb_evaluation.html">Evaluation with MTEB</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/mteb_evaluation.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/mteb_evaluation.html#evaluation">Evaluation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/mteb_evaluation.html#additional-arguments">Additional Arguments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/mteb_evaluation.html#results-handling">Results Handling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/mteb_evaluation.html#leaderboard-submission">Leaderboard Submission</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html">Pretrained Models</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#original-models">Original Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#semantic-search-models">Semantic Search Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#multi-qa-models">Multi-QA Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#msmarco-passage-models">MSMARCO Passage Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#multilingual-models">Multilingual Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#semantic-similarity-models">Semantic Similarity Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#bitext-mining">Bitext Mining</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#multimodal-models">Multimodal Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#image-text-models">Image &amp; Text Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#audio-video-models">Audio &amp; Video Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#instructor-models">INSTRUCTOR models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/pretrained_models.html#scientific-similarity-models">Scientific Similarity Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/efficiency.html">Speeding up Inference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/efficiency.html#pytorch">PyTorch</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/efficiency.html#aws-trainium">AWS Trainium</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/efficiency.html#onnx">ONNX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/efficiency.html#openvino">OpenVINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/usage/efficiency.html#benchmarks">Benchmarks</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html">Training Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#why-finetune">Why Finetune?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#training-components">Training Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#model">Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#dataset">Dataset</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#dataset-format">Dataset Format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#multimodal-datasets">Multimodal Datasets</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#loss-function">Loss Function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#training-arguments">Training Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#evaluator">Evaluator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#trainer">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#callbacks">Callbacks</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#multi-dataset-training">Multi-Dataset Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#deprecated-training">Deprecated Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#best-base-embedding-models">Best Base Embedding Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#comparisons-with-crossencoder-training">Comparisons with CrossEncoder Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training_overview.html#end-to-end-example">End-to-End Example</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html">Dataset Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#multimodal-datasets">Multimodal Datasets</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#accepted-column-types">Accepted column types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#cross-modal-dataset-example">Cross-modal dataset example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#automatic-preprocessing">Automatic preprocessing</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#datasets-on-the-hugging-face-hub">Datasets on the Hugging Face Hub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#pre-existing-datasets">Pre-existing Datasets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/loss_overview.html">Loss Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/loss_overview.html#loss-table">Loss Table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/loss_overview.html#loss-modifiers">Loss modifiers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/loss_overview.html#regularization">Regularization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/loss_overview.html#distillation">Distillation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/loss_overview.html#commonly-used-loss-functions">Commonly used Loss Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/loss_overview.html#custom-loss-functions">Custom Loss Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/training/examples.html">Training Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../training/sts/README.html">Semantic Textual Similarity</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/sts/README.html#training-data">Training data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/sts/README.html#loss-function">Loss Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/sts/README.html#run-on-hugging-face-jobs">Run on Hugging Face Jobs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/nli/README.html">Natural Language Inference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/nli/README.html#data">Data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/nli/README.html#softmaxloss">SoftmaxLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/nli/README.html#multiplenegativesrankingloss">MultipleNegativesRankingLoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/paraphrases/README.html">Paraphrase Data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/paraphrases/README.html#pre-trained-models">Pre-Trained Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/quora_duplicate_questions/README.html">Quora Duplicate Questions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/quora_duplicate_questions/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/quora_duplicate_questions/README.html#multiplenegativesrankingloss">MultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/quora_duplicate_questions/README.html#pretrained-models">Pretrained Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/ms_marco/README.html">MS MARCO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/ms_marco/README.html#bi-encoder">Bi-Encoder</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/matryoshka/README.html">Matryoshka Embeddings</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/matryoshka/README.html#use-cases">Use Cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/matryoshka/README.html#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/matryoshka/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/matryoshka/README.html#inference">Inference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/matryoshka/README.html#code-examples">Code Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/adaptive_layer/README.html">Adaptive Layers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/adaptive_layer/README.html#use-cases">Use Cases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/adaptive_layer/README.html#results">Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/adaptive_layer/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/adaptive_layer/README.html#inference">Inference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/adaptive_layer/README.html#evaluation-during-training">Evaluation during training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/adaptive_layer/README.html#code-examples">Code Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/multilingual/README.html">Multilingual Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#extend-your-own-models">Extend your own models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#datasets">Datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#sources-for-training-data">Sources for Training Data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#evaluation">Evaluation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#available-pre-trained-models">Available Pre-trained Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#usage">Usage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#performance">Performance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multilingual/README.html#citation">Citation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/distillation/README.html">Model Distillation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/distillation/README.html#knowledge-distillation">Knowledge Distillation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/distillation/README.html#speed-performance-trade-off">Speed - Performance Trade-Off</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/distillation/README.html#dimensionality-reduction">Dimensionality Reduction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/distillation/README.html#quantization">Quantization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/data_augmentation/README.html">Augmented SBERT</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/data_augmentation/README.html#motivation">Motivation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/data_augmentation/README.html#extend-to-your-own-datasets">Extend to your own datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/data_augmentation/README.html#methodology">Methodology</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/data_augmentation/README.html#scenario-1-limited-or-small-annotated-datasets-few-labeled-sentence-pairs">Scenario 1: Limited or small annotated datasets (few labeled sentence-pairs)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/data_augmentation/README.html#scenario-2-no-annotated-datasets-only-unlabeled-sentence-pairs">Scenario 2: No annotated datasets (Only unlabeled sentence-pairs)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/data_augmentation/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/data_augmentation/README.html#citation">Citation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/prompts/README.html">Training with Prompts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/prompts/README.html#what-are-prompts">What are Prompts?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/prompts/README.html#why-would-we-train-with-prompts">Why would we train with Prompts?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/prompts/README.html#how-do-we-train-with-prompts">How do we train with Prompts?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/peft/README.html">Training with PEFT Adapters</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/peft/README.html#compatibility-methods">Compatibility Methods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/peft/README.html#adding-a-new-adapter">Adding a New Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/peft/README.html#loading-a-pretrained-adapter">Loading a Pretrained Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/peft/README.html#training-script">Training Script</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/unsloth/README.html">Training with Unsloth</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/unsloth/README.html#examples-in-this-repository">Examples in this repository</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/unsloth/README.html#unsloth-colab-notebooks">Unsloth Colab notebooks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/unsloth/README.html#fine-tuning-via-fastsentencetransformer">Fine-tuning via FastSentenceTransformer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/unsloth/README.html#inference-and-deployment">Inference and deployment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/unsloth/README.html#benchmarks">Benchmarks</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/multimodal/README.html">Multimodal Training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multimodal/README.html#supported-input-types">Supported Input Types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multimodal/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/multimodal/README.html#references">References</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../unsupervised_learning/README.html">Unsupervised Learning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#tsdae">TSDAE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#simcse">SimCSE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#ct">CT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#ct-in-batch-negative-sampling">CT (In-Batch Negative Sampling)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#masked-language-model-mlm">Masked Language Model (MLM)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#genq">GenQ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#gpl">GPL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../unsupervised_learning/README.html#performance-comparison">Performance Comparison</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../domain_adaptation/README.html">Domain Adaptation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../domain_adaptation/README.html#domain-adaptation-vs-unsupervised-learning">Domain Adaptation vs. Unsupervised Learning</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../domain_adaptation/README.html#adaptive-pre-training">Adaptive Pre-Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../domain_adaptation/README.html#gpl-generative-pseudo-labeling">GPL: Generative Pseudo-Labeling</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/merging/README.html">Model Merging</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#merge-two-models">Merge Two Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#choosing-a-merge-method">Choosing a Merge Method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#compatible-inputs">Compatible Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#memory-and-precision">Memory and Precision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#results-on-nanobeir">Results on NanoBEIR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#evaluate-your-merge">Evaluate Your Merge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/merging/README.html#other-model-types">Other Model Types</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../training/hpo/README.html">Hyperparameter Optimization</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../training/hpo/README.html#hpo-components">HPO Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/hpo/README.html#putting-it-all-together">Putting It All Together</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../training/hpo/README.html#example-scripts">Example Scripts</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html">Distributed Training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#comparison">Comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#fsdp">FSDP</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Cross Encoder</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/cross_encoder/usage/usage.html">Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/input_formats.html">Input Formats</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#input-representations">Input representations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#text">Text</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#images">Images</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#audio">Audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#video">Video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#chat-messages">Chat messages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#combining-modalities">Combining modalities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#processing-options">Processing options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#single-inputs-batches-and-pairs">Single inputs, batches, and pairs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/applications/README.html">Cross-Encoder vs Bi-Encoder</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/applications/README.html#cross-encoder-vs-bi-encoder">Cross-Encoder vs. Bi-Encoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/applications/README.html#when-to-use-cross-bi-encoders">When to use Cross- / Bi-Encoders?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/applications/README.html#cross-encoders-usage">Cross-Encoders Usage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/applications/README.html#combining-bi-and-cross-encoders">Combining Bi- and Cross-Encoders</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/applications/README.html#training-cross-encoders">Training Cross-Encoders</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../retrieve_rerank/README.html">Retrieve &amp; Re-Rank</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#retrieve-re-rank-pipeline">Retrieve &amp; Re-Rank Pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#retrieval-bi-encoder">Retrieval: Bi-Encoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#re-ranker-cross-encoder">Re-Ranker: Cross-Encoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#example-scripts">Example Scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#pre-trained-bi-encoders-retrieval">Pre-trained Bi-Encoders (Retrieval)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retrieve_rerank/README.html#pre-trained-cross-encoders-re-ranker">Pre-trained Cross-Encoders (Re-Ranker)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/usage/custom_models.html">Creating Custom Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/cross_encoder/usage/custom_models.html#modular-architecture">Modular Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/cross_encoder/usage/custom_models.html#advanced-custom-modules">Advanced: Custom Modules</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html">Pretrained Models</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html#ms-marco">MS MARCO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html#squad-qnli">SQuAD (QNLI)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html#stsbenchmark">STSbenchmark</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html#quora-duplicate-questions">Quora Duplicate Questions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html#nli">NLI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html#multimodal-rerankers">Multimodal Rerankers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/pretrained_models.html#community-models">Community Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/cross_encoder/usage/efficiency.html">Speeding up Inference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/usage/efficiency.html#pytorch">PyTorch</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/cross_encoder/usage/efficiency.html#aws-trainium">AWS Trainium</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/usage/efficiency.html#onnx">ONNX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/usage/efficiency.html#openvino">OpenVINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/usage/efficiency.html#benchmarks">Benchmarks</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html">Training Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#why-finetune">Why Finetune?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#training-components">Training Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#model">Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#dataset">Dataset</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#dataset-format">Dataset Format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#multimodal-datasets">Multimodal Datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#hard-negatives-mining">Hard Negatives Mining</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#loss-function">Loss Function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#training-arguments">Training Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#evaluator">Evaluator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#trainer">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#callbacks">Callbacks</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#multi-dataset-training">Multi-Dataset Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#training-tips">Training Tips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#deprecated-training">Deprecated Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#comparisons-with-sentencetransformer-training">Comparisons with SentenceTransformer Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/training_overview.html#end-to-end-example">End-to-End Example</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html">Dataset Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#multimodal-datasets">Multimodal Datasets</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#accepted-column-types">Accepted column types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#cross-modal-dataset-example">Cross-modal dataset example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#automatic-preprocessing">Automatic preprocessing</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#datasets-on-the-hugging-face-hub">Datasets on the Hugging Face Hub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#pre-existing-datasets">Pre-existing Datasets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/cross_encoder/loss_overview.html">Loss Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/loss_overview.html#loss-table">Loss Table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/loss_overview.html#distillation">Distillation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/loss_overview.html#commonly-used-loss-functions">Commonly used Loss Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/cross_encoder/loss_overview.html#custom-loss-functions">Custom Loss Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/cross_encoder/training/examples.html">Training Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/sts/README.html">Semantic Textual Similarity</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/sts/README.html#training-data">Training data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/sts/README.html#loss-function">Loss Function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/sts/README.html#inference">Inference</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/nli/README.html">Natural Language Inference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/nli/README.html#data">Data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/nli/README.html#crossentropyloss">CrossEntropyLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/nli/README.html#inference">Inference</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/quora_duplicate_questions/README.html">Quora Duplicate Questions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/quora_duplicate_questions/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/quora_duplicate_questions/README.html#inference">Inference</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/ms_marco/README.html">MS MARCO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/ms_marco/README.html#cross-encoder">Cross Encoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/ms_marco/README.html#training-scripts">Training Scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/ms_marco/README.html#inference">Inference</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/rerankers/README.html">Rerankers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/rerankers/README.html#binarycrossentropyloss">BinaryCrossEntropyLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/rerankers/README.html#cachedmultiplenegativesrankingloss">CachedMultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/rerankers/README.html#inference">Inference</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/distillation/README.html">Model Distillation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/distillation/README.html#cross-encoder-knowledge-distillation">Cross Encoder Knowledge Distillation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/distillation/README.html#inference">Inference</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/multimodal/README.html">Multimodal Training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/multimodal/README.html#transformer-any-to-any-logitscore">Transformer (Any-to-Any) + LogitScore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/multimodal/README.html#transformer-feature-extraction-pooling-dense">Transformer (Feature Extraction) + Pooling + Dense</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/multimodal/README.html#comparing-the-two-approaches">Comparing the Two Approaches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/multimodal/README.html#other-module-chains">Other Module Chains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/multimodal/README.html#references">References</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html">Model Merging</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html#merge-two-rerankers">Merge Two Rerankers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html#choosing-a-merge-method">Choosing a Merge Method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html#choosing-inputs-and-evaluating">Choosing Inputs and Evaluating</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html#results-on-nanobeir">Results on NanoBEIR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html#evaluate-your-merge">Evaluate Your Merge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../cross_encoder/training/merging/README.html#other-model-types">Other Model Types</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html">Distributed Training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#comparison">Comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#fsdp">FSDP</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Sparse Encoder</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/usage.html">Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/input_formats.html">Input Formats</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#input-representations">Input representations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#text">Text</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#images">Images</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#audio">Audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#video">Video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#chat-messages">Chat messages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#combining-modalities">Combining modalities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#processing-options">Processing options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#single-inputs-batches-and-pairs">Single inputs, batches, and pairs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/applications/computing_embeddings/README.html">Computing Sparse Embeddings</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/computing_embeddings/README.html#initializing-a-sparse-encoder-model">Initializing a Sparse Encoder Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/computing_embeddings/README.html#calculating-embeddings">Calculating Embeddings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/computing_embeddings/README.html#input-sequence-length">Input Sequence Length</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/computing_embeddings/README.html#controlling-sparsity">Controlling Sparsity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/computing_embeddings/README.html#interpretability-with-splade-models">Interpretability with SPLADE Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/computing_embeddings/README.html#multi-process-multi-gpu-encoding">Multi-Process / Multi-GPU Encoding</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_textual_similarity/README.html">Semantic Textual Similarity</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_textual_similarity/README.html#similarity-calculation">Similarity Calculation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html">Semantic Search</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html#manual-search">Manual Search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html#vector-database-search">Vector Database Search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html#qdrant-integration">Qdrant Integration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html#opensearch-integration">OpenSearch Integration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html#elasticsearch-integration">Elasticsearch Integration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html#seismic-integration">Seismic Integration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/semantic_search/README.html#splade-index-integration">SPLADE-index Integration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/applications/retrieve_rerank/README.html">Retrieve &amp; Re-Rank</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/retrieve_rerank/README.html#overview">Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/retrieve_rerank/README.html#interactive-demo-simple-wikipedia-search">Interactive Demo: Simple Wikipedia Search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/retrieve_rerank/README.html#comprehensive-evaluation-hybrid-search-pipeline">Comprehensive Evaluation: Hybrid Search Pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/applications/retrieve_rerank/README.html#pre-trained-models">Pre-trained Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/evaluation/README.html">Sparse Encoder Evaluation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/evaluation/README.html#example-with-retrieval-evaluation">Example with Retrieval Evaluation:</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sparse_encoder/pretrained_models.html">Pretrained Models</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/pretrained_models.html#core-sparse-encoder-models">Core Sparse Encoder Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/pretrained_models.html#inference-free-splade-models">Inference-Free SPLADE Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/pretrained_models.html#model-collections">Model Collections</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html">Speeding up Inference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#pytorch">PyTorch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#onnx">ONNX</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#optimizing-onnx-models">Optimizing ONNX Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#quantizing-onnx-models">Quantizing ONNX Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#openvino">OpenVINO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#quantizing-openvino-models">Quantizing OpenVINO Models</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#benchmarks">Benchmarks</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#recommendations">Recommendations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/usage/efficiency.html#user-interface">User Interface</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html">Training Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#why-finetune">Why Finetune?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#training-components">Training Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#model">Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#dataset">Dataset</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#dataset-format">Dataset Format</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#loss-function">Loss Function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#training-arguments">Training Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#evaluator">Evaluator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#trainer">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#callbacks">Callbacks</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#multi-dataset-training">Multi-Dataset Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#training-tips">Training Tips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/training_overview.html#end-to-end-example">End-to-End Example</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html">Dataset Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#multimodal-datasets">Multimodal Datasets</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#accepted-column-types">Accepted column types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#cross-modal-dataset-example">Cross-modal dataset example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#automatic-preprocessing">Automatic preprocessing</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#datasets-on-the-hugging-face-hub">Datasets on the Hugging Face Hub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#pre-existing-datasets">Pre-existing Datasets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html">Loss Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html#sparse-specific-loss-functions">Sparse specific Loss Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html#splade-loss">SPLADE Loss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html#csr-loss">CSR Loss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html#loss-table">Loss Table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html#distillation">Distillation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html#commonly-used-loss-functions">Commonly used Loss Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sparse_encoder/loss_overview.html#custom-loss-functions">Custom Loss Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sparse_encoder/training/examples.html">Training Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/training/distillation/README.html">Model Distillation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/distillation/README.html#marginmse">MarginMSE</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/training/ms_marco/README.html">MS MARCO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/ms_marco/README.html#sparsemultiplenegativesrankingloss">SparseMultipleNegativesRankingLoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/training/sts/README.html">Semantic Textual Similarity</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/sts/README.html#training-data">Training data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/sts/README.html#loss-function">Loss Function</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/training/nli/README.html">Natural Language Inference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/nli/README.html#data">Data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/nli/README.html#spladeloss">SpladeLoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/training/quora_duplicate_questions/README.html">Quora Duplicate Questions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/quora_duplicate_questions/README.html#training">Training</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/training/retrievers/README.html">Information Retrieval</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/retrievers/README.html#sparsemultiplenegativesrankingloss-mnrl">SparseMultipleNegativesRankingLoss (MNRL)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/retrievers/README.html#inference-evaluation">Inference &amp; Evaluation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html">Model Merging</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html#merge-two-splade-models">Merge Two SPLADE Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html#choosing-a-merge-method">Choosing a Merge Method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html#compatible-inputs">Compatible Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html#results-on-nanobeir">Results on NanoBEIR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html#evaluate-your-merge">Evaluate Your Merge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sparse_encoder/training/merging/README.html#other-model-types">Other Model Types</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html">Distributed Training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#comparison">Comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#fsdp">FSDP</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Multi-Vector Encoder</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/usage.html">Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/input_formats.html">Input Formats</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#input-representations">Input representations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#text">Text</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#images">Images</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#audio">Audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#video">Video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#chat-messages">Chat messages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#combining-modalities">Combining modalities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#processing-options">Processing options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/input_formats.html#single-inputs-batches-and-pairs">Single inputs, batches, and pairs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/applications/README.html">Applications</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/applications/README.html#semantic-search">Semantic Search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/applications/README.html#retrieve-rerank">Retrieve &amp; Rerank</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/applications/README.html#interpretability">Interpretability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/applications/README.html#compression">Compression</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/evaluation/README.html">Multi-Vector Encoder Evaluation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/evaluation/README.html#example-with-nanobeir-evaluation">Example with NanoBEIR Evaluation:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/evaluation/README.html#other-evaluators">Other Evaluators</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/custom_models.html">Creating Custom Models</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/custom_models.html#modular-architecture">Modular Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/custom_models.html#what-released-checkpoints-configure">What Released Checkpoints Configure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/custom_models.html#saving-multi-vector-encoder-models">Saving Multi-Vector Encoder Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/custom_models.html#loading-multi-vector-encoder-models">Loading Multi-Vector Encoder Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/custom_models.html#extra-per-token-features">Extra Per-Token Features</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/kernels.html">Kernel acceleration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/kernels.html#enabling-kernels">Enabling kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/kernels.html#accelerating-maxsim-scoring">Accelerating MaxSim scoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/kernels.html#accelerating-token-pooling">Accelerating token pooling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/kernels.html#choosing-your-own-kernels">Choosing your own kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/kernels.html#reloading-a-model">Reloading a model</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/multi_vector_encoder/pretrained_models.html">Pretrained Models</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/pretrained_models.html#text-retrieval-models">Text Retrieval Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/pretrained_models.html#visual-document-retrieval-models">Visual Document Retrieval Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/efficiency.html">Speeding up Inference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/efficiency.html#pytorch">PyTorch</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/efficiency.html#aws-trainium">AWS Trainium</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/efficiency.html#onnx">ONNX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/efficiency.html#openvino">OpenVINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/usage/efficiency.html#benchmarks">Benchmarks</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html">Training Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#why-finetune">Why Finetune?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#training-components">Training Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#model">Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#dataset">Dataset</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#dataset-format">Dataset Format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#multimodal-datasets">Multimodal Datasets</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#loss-function">Loss Function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#training-arguments">Training Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#evaluator">Evaluator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#trainer">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#callbacks">Callbacks</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#multi-dataset-training">Multi-Dataset Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#training-tips">Training Tips</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#comparisons-with-sentencetransformer-training">Comparisons with SentenceTransformer Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training_overview.html#end-to-end-example">End-to-End Example</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html">Dataset Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#multimodal-datasets">Multimodal Datasets</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#accepted-column-types">Accepted column types</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#cross-modal-dataset-example">Cross-modal dataset example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#automatic-preprocessing">Automatic preprocessing</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#datasets-on-the-hugging-face-hub">Datasets on the Hugging Face Hub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/dataset_overview.html#pre-existing-datasets">Pre-existing Datasets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/multi_vector_encoder/loss_overview.html">Loss Overview</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/loss_overview.html#loss-table">Loss Table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/loss_overview.html#distillation">Distillation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/loss_overview.html#loss-modifiers">Loss modifiers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/loss_overview.html#commonly-used-loss-functions">Commonly used Loss Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/multi_vector_encoder/loss_overview.html#custom-loss-functions">Custom Loss Functions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/multi_vector_encoder/training/examples.html">Training Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/msmarco/README.html">MS MARCO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/msmarco/README.html#multivectormultiplenegativesrankingloss">MultiVectorMultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/msmarco/README.html#multivectordistillkldivloss">MultiVectorDistillKLDivLoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/miriad/README.html">Domain-specific MultiVectorEncoder training on MIRIAD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/xtr/README.html">XTR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html">Token Pooling-Aware Training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html#token-pooling">Token Pooling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html#using-the-trained-model">Using the Trained Model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html#evaluation-results">Evaluation Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html#combining-compression-techniques">Combining Compression Techniques</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html#references">References</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/token_pooling/README.html#see-also">See also</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/matryoshka/README.html">Matryoshka Token Embeddings</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/matryoshka/README.html#training">Training</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/matryoshka/README.html#applying-matryoshka-style-truncation">Applying Matryoshka-Style Truncation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/matryoshka/README.html#evaluation-results">Evaluation Results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/matryoshka/README.html#combining-compression-techniques">Combining Compression Techniques</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/matryoshka/README.html#references">References</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/matryoshka/README.html#see-also">See Also</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/multimodal/README.html">Visual Document Retrieval</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/multimodal/README.html#training-from-a-multimodal-embedding-backbone">Training from a multimodal embedding backbone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/multimodal/README.html#finetuning-a-pretrained-colvlm">Finetuning a pretrained ColVLM</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/peft/README.html">Training with PEFT Adapters</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/peft/README.html#compatibility-methods">Compatibility Methods</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/peft/README.html#adding-a-new-adapter">Adding a New Adapter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/peft/README.html#training-script">Training Script</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html">Model Merging</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html#installation">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html#merge-two-lateon-models">Merge Two LateOn Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html#choosing-a-merge-method">Choosing a Merge Method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html#choosing-inputs-and-evaluating">Choosing Inputs and Evaluating</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html#results-on-nanobeir">Results on NanoBEIR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html#evaluate-your-merge">Evaluate Your Merge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../multi_vector_encoder/training/merging/README.html#other-model-types">Other Model Types</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html">Distributed Training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#comparison">Comparison</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/sentence_transformer/training/distributed.html#fsdp">FSDP</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Package Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/index.html">Sentence Transformer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/model.html">SentenceTransformer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/model.html#id1">SentenceTransformer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/model.html#sentencetransformermodelcarddata">SentenceTransformerModelCardData</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/trainer.html">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/trainer.html#sentencetransformertrainer">SentenceTransformerTrainer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/training_args.html">Training Arguments</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/training_args.html#sentencetransformertrainingarguments">SentenceTransformerTrainingArguments</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html">Losses</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#batchalltripletloss">BatchAllTripletLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#batchhardsoftmargintripletloss">BatchHardSoftMarginTripletLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#batchhardtripletloss">BatchHardTripletLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#batchsemihardtripletloss">BatchSemiHardTripletLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#contrastiveloss">ContrastiveLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#onlinecontrastiveloss">OnlineContrastiveLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#contrastivetensionloss">ContrastiveTensionLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#contrastivetensionlossinbatchnegatives">ContrastiveTensionLossInBatchNegatives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#cosentloss">CoSENTLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#angleloss">AnglELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#cosinesimilarityloss">CosineSimilarityLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#denoisingautoencoderloss">DenoisingAutoEncoderLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#gistembedloss">GISTEmbedLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#cachedgistembedloss">CachedGISTEmbedLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#globalorthogonalregularizationloss">GlobalOrthogonalRegularizationLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#embeddistillloss">EmbedDistillLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#mseloss">MSELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#marginmseloss">MarginMSELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#matryoshkaloss">MatryoshkaLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#matryoshka2dloss">Matryoshka2dLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#adaptivelayerloss">AdaptiveLayerLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#megabatchmarginloss">MegaBatchMarginLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#multiplenegativesrankingloss">MultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#cachedmultiplenegativesrankingloss">CachedMultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#multiplenegativessymmetricrankingloss">MultipleNegativesSymmetricRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#cachedmultiplenegativessymmetricrankingloss">CachedMultipleNegativesSymmetricRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#softmaxloss">SoftmaxLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#tripletloss">TripletLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/losses.html#distillkldivloss">DistillKLDivLoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html">Evaluation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#binaryclassificationevaluator">BinaryClassificationEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#embeddingsimilarityevaluator">EmbeddingSimilarityEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#informationretrievalevaluator">InformationRetrievalEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#nanobeirevaluator">NanoBEIREvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#mseevaluator">MSEEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#paraphraseminingevaluator">ParaphraseMiningEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#rerankingevaluator">RerankingEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#translationevaluator">TranslationEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/evaluation.html#tripletevaluator">TripletEvaluator</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/datasets.html">Datasets</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/datasets.html#parallelsentencesdataset">ParallelSentencesDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/datasets.html#sentencelabeldataset">SentenceLabelDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/datasets.html#denoisingautoencoderdataset">DenoisingAutoEncoderDataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/datasets.html#noduplicatesdataloader">NoDuplicatesDataLoader</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/modules.html">Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/modules.html#main-modules">Main Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sentence_transformer/modules.html#further-modules">Further Modules</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/index.html">Cross Encoder</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/model.html">CrossEncoder</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/model.html#id1">CrossEncoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/model.html#crossencodermodelcarddata">CrossEncoderModelCardData</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/trainer.html">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/trainer.html#crossencodertrainer">CrossEncoderTrainer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/training_args.html">Training Arguments</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/training_args.html#crossencodertrainingarguments">CrossEncoderTrainingArguments</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html">Losses</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#adrmseloss">ADRMSELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#binarycrossentropyloss">BinaryCrossEntropyLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#crossentropyloss">CrossEntropyLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#lambdaloss">LambdaLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#listmleloss">ListMLELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#plistmleloss">PListMLELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#listnetloss">ListNetLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#multiplenegativesrankingloss">MultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#cachedmultiplenegativesrankingloss">CachedMultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#mseloss">MSELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#marginmseloss">MarginMSELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/losses.html#ranknetloss">RankNetLoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/evaluation.html">Evaluation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/evaluation.html#crossencoderrerankingevaluator">CrossEncoderRerankingEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/evaluation.html#crossencodernanobeirevaluator">CrossEncoderNanoBEIREvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/evaluation.html#crossencoderclassificationevaluator">CrossEncoderClassificationEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/evaluation.html#crossencodercorrelationevaluator">CrossEncoderCorrelationEvaluator</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/modules.html">Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/cross_encoder/modules.html#logitscore">LogitScore</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/index.html">Sparse Encoder</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/model.html">SparseEncoder</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/model.html#id1">SparseEncoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/model.html#sparseencodermodelcarddata">SparseEncoderModelCardData</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/trainer.html">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/trainer.html#sparseencodertrainer">SparseEncoderTrainer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/training_args.html">Training Arguments</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/training_args.html#sparseencodertrainingarguments">SparseEncoderTrainingArguments</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html">Losses</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#spladeloss">SpladeLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#cachedspladeloss">CachedSpladeLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#flopsloss">FlopsLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#csrloss">CSRLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#csrreconstructionloss">CSRReconstructionLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparsemultiplenegativesrankingloss">SparseMultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparsemarginmseloss">SparseMarginMSELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparsedistillkldivloss">SparseDistillKLDivLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparsetripletloss">SparseTripletLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparsecosinesimilarityloss">SparseCosineSimilarityLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparsecosentloss">SparseCoSENTLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparseangleloss">SparseAnglELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/losses.html#sparsemseloss">SparseMSELoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html">Samplers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html#batchsamplers">BatchSamplers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html#multidatasetbatchsamplers">MultiDatasetBatchSamplers</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html">Evaluation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparseinformationretrievalevaluator">SparseInformationRetrievalEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparsenanobeirevaluator">SparseNanoBEIREvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparseembeddingsimilarityevaluator">SparseEmbeddingSimilarityEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparsebinaryclassificationevaluator">SparseBinaryClassificationEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparsetripletevaluator">SparseTripletEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparsererankingevaluator">SparseRerankingEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparsetranslationevaluator">SparseTranslationEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#sparsemseevaluator">SparseMSEEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/evaluation.html#reciprocalrankfusionevaluator">ReciprocalRankFusionEvaluator</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/modules.html">Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/modules.html#splade-pooling">SPLADE Pooling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/modules.html#sparseautoencoder">SparseAutoEncoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/modules.html#sparsestaticembedding">SparseStaticEmbedding</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/callbacks.html">Callbacks</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/callbacks.html#spladeregularizerweightschedulercallback">SpladeRegularizerWeightSchedulerCallback</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/search_engines.html">Search Engines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/search_engines.html#sentence_transformers.sparse_encoder.search_engines.semantic_search_elasticsearch"><code class="docutils literal notranslate"><span class="pre">semantic_search_elasticsearch()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/search_engines.html#sentence_transformers.sparse_encoder.search_engines.semantic_search_opensearch"><code class="docutils literal notranslate"><span class="pre">semantic_search_opensearch()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/search_engines.html#sentence_transformers.sparse_encoder.search_engines.semantic_search_qdrant"><code class="docutils literal notranslate"><span class="pre">semantic_search_qdrant()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/sparse_encoder/search_engines.html#sentence_transformers.sparse_encoder.search_engines.semantic_search_seismic"><code class="docutils literal notranslate"><span class="pre">semantic_search_seismic()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/index.html">Multi-Vector Encoder</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/model.html">MultiVectorEncoder</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/model.html#id1">MultiVectorEncoder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/model.html#multivectorencodermodelcarddata">MultiVectorEncoderModelCardData</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/trainer.html">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/trainer.html#multivectorencodertrainer">MultiVectorEncoderTrainer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/training_args.html">Training Arguments</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/training_args.html#multivectorencodertrainingarguments">MultiVectorEncoderTrainingArguments</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/losses.html">Losses</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/losses.html#multivectordistillkldivloss">MultiVectorDistillKLDivLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/losses.html#multivectormarginmseloss">MultiVectorMarginMSELoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/losses.html#multivectormatryoshkaloss">MultiVectorMatryoshkaLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/losses.html#multivectormultiplenegativesrankingloss">MultiVectorMultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/losses.html#cachedmultivectormultiplenegativesrankingloss">CachedMultiVectorMultipleNegativesRankingLoss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/losses.html#multivectortokenpoolingloss">MultiVectorTokenPoolingLoss</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html">Samplers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html#batchsamplers">BatchSamplers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html#multidatasetbatchsamplers">MultiDatasetBatchSamplers</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/evaluation.html">Evaluation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/evaluation.html#multivectorinformationretrievalevaluator">MultiVectorInformationRetrievalEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/evaluation.html#multivectornanobeirevaluator">MultiVectorNanoBEIREvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/evaluation.html#multivectortripletevaluator">MultiVectorTripletEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/evaluation.html#multivectorrerankingevaluator">MultiVectorRerankingEvaluator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/evaluation.html#multivectordistillationevaluator">MultiVectorDistillationEvaluator</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/modules.html">Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/modules.html#multivectormask">MultiVectorMask</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/modules.html#basetokenpooling">BaseTokenPooling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/modules.html#hierarchicaltokenpooling">HierarchicalTokenPooling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/modules.html#lambdatokenpooling">LambdaTokenPooling</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/scoring.html">Scoring</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/scoring.html#colbert-scoring">ColBERT scoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/scoring.html#meanmaxsim-scoring">MeanMaxSim scoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/scoring.html#xtrscores">XTRScores</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/scoring.html#xtrkdscores">XTRKDScores</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/interpretability.html">Interpretability</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/interpretability.html#heatmaps">Heatmaps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/multi_vector_encoder/interpretability.html#building-blocks">Building blocks</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/package_reference/base/index.html">Base</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/model.html">Model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/model.html#basemodel">BaseModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/model.html#basemodelcarddata">BaseModelCardData</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/trainer.html">Trainer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/trainer.html#basetrainer">BaseTrainer</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/training_args.html">Training Arguments</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/training_args.html#basetrainingarguments">BaseTrainingArguments</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html">Samplers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html#batchsamplers">BatchSamplers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/sampler.html#multidatasetbatchsamplers">MultiDatasetBatchSamplers</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/modules.html">Modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/modules.html#common-modules">Common Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/modules.html#base-modules">Base Modules</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/base/evaluation.html">Evaluation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/evaluation.html#sentence_transformers.base.evaluation.BaseEvaluator"><code class="docutils literal notranslate"><span class="pre">BaseEvaluator</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/base/evaluation.html#sentence_transformers.base.evaluation.SequentialEvaluator"><code class="docutils literal notranslate"><span class="pre">SequentialEvaluator</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../docs/package_reference/util/index.html">Utility Functions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/backend.html">backend</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/backend.html#sentence_transformers.backend.export_optimized_onnx_model"><code class="docutils literal notranslate"><span class="pre">export_optimized_onnx_model()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/backend.html#sentence_transformers.backend.export_dynamic_quantized_onnx_model"><code class="docutils literal notranslate"><span class="pre">export_dynamic_quantized_onnx_model()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/backend.html#sentence_transformers.backend.export_static_quantized_openvino_model"><code class="docutils literal notranslate"><span class="pre">export_static_quantized_openvino_model()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/dataset.html">dataset</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/dataset.html#sentence_transformers.util.dataset.resolve_ids"><code class="docutils literal notranslate"><span class="pre">resolve_ids()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/distributed.html">distributed</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/distributed.html#sentence_transformers.util.distributed.all_gather"><code class="docutils literal notranslate"><span class="pre">all_gather()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/distributed.html#sentence_transformers.util.distributed.all_gather_padded"><code class="docutils literal notranslate"><span class="pre">all_gather_padded()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/distributed.html#sentence_transformers.util.distributed.all_gather_with_grad"><code class="docutils literal notranslate"><span class="pre">all_gather_with_grad()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/distributed.html#sentence_transformers.util.distributed.distributed_evaluation"><code class="docutils literal notranslate"><span class="pre">distributed_evaluation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/distributed.html#sentence_transformers.util.distributed.get_rank"><code class="docutils literal notranslate"><span class="pre">get_rank()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/distributed.html#sentence_transformers.util.distributed.get_world_size"><code class="docutils literal notranslate"><span class="pre">get_world_size()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html">environment</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.check_package_availability"><code class="docutils literal notranslate"><span class="pre">check_package_availability()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.check_version_requirements"><code class="docutils literal notranslate"><span class="pre">check_version_requirements()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.get_device_name"><code class="docutils literal notranslate"><span class="pre">get_device_name()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.get_installed_version"><code class="docutils literal notranslate"><span class="pre">get_installed_version()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.is_accelerate_available"><code class="docutils literal notranslate"><span class="pre">is_accelerate_available()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.is_datasets_available"><code class="docutils literal notranslate"><span class="pre">is_datasets_available()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.is_dist_initialized"><code class="docutils literal notranslate"><span class="pre">is_dist_initialized()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.is_training_available"><code class="docutils literal notranslate"><span class="pre">is_training_available()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/environment.html#sentence_transformers.util.environment.suggest_extra_on_exception"><code class="docutils literal notranslate"><span class="pre">suggest_extra_on_exception()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/file_io.html">file_io</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/file_io.html#sentence_transformers.util.file_io.disabled_tqdm"><code class="docutils literal notranslate"><span class="pre">disabled_tqdm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/file_io.html#sentence_transformers.util.file_io.http_get"><code class="docutils literal notranslate"><span class="pre">http_get()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/file_io.html#sentence_transformers.util.file_io.is_sentence_transformer_model"><code class="docutils literal notranslate"><span class="pre">is_sentence_transformer_model()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/file_io.html#sentence_transformers.util.file_io.load_dir_path"><code class="docutils literal notranslate"><span class="pre">load_dir_path()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/file_io.html#sentence_transformers.util.file_io.load_file_path"><code class="docutils literal notranslate"><span class="pre">load_file_path()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/hard_negatives.html">hard_negatives</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/hard_negatives.html#sentence_transformers.util.hard_negatives.mine_hard_negatives"><code class="docutils literal notranslate"><span class="pre">mine_hard_negatives()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html">misc</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html#sentence_transformers.util.misc.check_teacher_targets"><code class="docutils literal notranslate"><span class="pre">check_teacher_targets()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html#sentence_transformers.util.misc.disable_datasets_caching"><code class="docutils literal notranslate"><span class="pre">disable_datasets_caching()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html#sentence_transformers.util.misc.disable_logging"><code class="docutils literal notranslate"><span class="pre">disable_logging()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html#sentence_transformers.util.misc.fullname"><code class="docutils literal notranslate"><span class="pre">fullname()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html#sentence_transformers.util.misc.import_from_string"><code class="docutils literal notranslate"><span class="pre">import_from_string()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html#sentence_transformers.util.misc.import_module_class"><code class="docutils literal notranslate"><span class="pre">import_module_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/misc.html#sentence_transformers.util.misc.similarity_fct_name"><code class="docutils literal notranslate"><span class="pre">similarity_fct_name()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/quantization.html">quantization</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/quantization.html#sentence_transformers.util.quantization.quantize_embeddings"><code class="docutils literal notranslate"><span class="pre">quantize_embeddings()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/quantization.html#sentence_transformers.util.quantization.semantic_search_faiss"><code class="docutils literal notranslate"><span class="pre">semantic_search_faiss()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/quantization.html#sentence_transformers.util.quantization.semantic_search_usearch"><code class="docutils literal notranslate"><span class="pre">semantic_search_usearch()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/retrieval.html">retrieval</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/retrieval.html#sentence_transformers.util.retrieval.community_detection"><code class="docutils literal notranslate"><span class="pre">community_detection()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/retrieval.html#sentence_transformers.util.retrieval.information_retrieval"><code class="docutils literal notranslate"><span class="pre">information_retrieval()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/retrieval.html#sentence_transformers.util.retrieval.paraphrase_mining"><code class="docutils literal notranslate"><span class="pre">paraphrase_mining()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/retrieval.html#sentence_transformers.util.retrieval.paraphrase_mining_embeddings"><code class="docutils literal notranslate"><span class="pre">paraphrase_mining_embeddings()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/retrieval.html#sentence_transformers.util.retrieval.semantic_search"><code class="docutils literal notranslate"><span class="pre">semantic_search()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html">similarity</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.SimilarityFunction"><code class="docutils literal notranslate"><span class="pre">SimilarityFunction</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.cos_sim"><code class="docutils literal notranslate"><span class="pre">cos_sim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.dot_score"><code class="docutils literal notranslate"><span class="pre">dot_score()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.euclidean_sim"><code class="docutils literal notranslate"><span class="pre">euclidean_sim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.manhattan_sim"><code class="docutils literal notranslate"><span class="pre">manhattan_sim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.maxsim"><code class="docutils literal notranslate"><span class="pre">maxsim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.maxsim_pairwise"><code class="docutils literal notranslate"><span class="pre">maxsim_pairwise()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.mean_maxsim"><code class="docutils literal notranslate"><span class="pre">mean_maxsim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.mean_maxsim_pairwise"><code class="docutils literal notranslate"><span class="pre">mean_maxsim_pairwise()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.pairwise_angle_sim"><code class="docutils literal notranslate"><span class="pre">pairwise_angle_sim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.pairwise_cos_sim"><code class="docutils literal notranslate"><span class="pre">pairwise_cos_sim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.pairwise_dot_score"><code class="docutils literal notranslate"><span class="pre">pairwise_dot_score()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.pairwise_euclidean_sim"><code class="docutils literal notranslate"><span class="pre">pairwise_euclidean_sim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.pairwise_manhattan_sim"><code class="docutils literal notranslate"><span class="pre">pairwise_manhattan_sim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/similarity.html#sentence_transformers.util.similarity.pytorch_cos_sim"><code class="docutils literal notranslate"><span class="pre">pytorch_cos_sim()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html">tensor</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.batch_to_device"><code class="docutils literal notranslate"><span class="pre">batch_to_device()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.cat_padded_token_embeddings"><code class="docutils literal notranslate"><span class="pre">cat_padded_token_embeddings()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.compute_count_vector"><code class="docutils literal notranslate"><span class="pre">compute_count_vector()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.normalize_embeddings"><code class="docutils literal notranslate"><span class="pre">normalize_embeddings()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.repad_flattened_features"><code class="docutils literal notranslate"><span class="pre">repad_flattened_features()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.select_max_active_dims"><code class="docutils literal notranslate"><span class="pre">select_max_active_dims()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.stack_padded_token_embeddings"><code class="docutils literal notranslate"><span class="pre">stack_padded_token_embeddings()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.to_scipy_coo"><code class="docutils literal notranslate"><span class="pre">to_scipy_coo()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../docs/package_reference/util/tensor.html#sentence_transformers.util.tensor.truncate_embeddings"><code class="docutils literal notranslate"><span class="pre">truncate_embeddings()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Sentence Transformers</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../docs/sentence_transformer/usage/usage.html">Usage</a></li>
+      <li class="breadcrumb-item active">Image Search</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/huggingface/sentence-transformers/blob/main/examples/sentence_transformer/applications/image-search/README.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="image-search">
+<h1>Image Search<a class="headerlink" href="#image-search" title="Link to this heading"></a></h1>
+<p>SentenceTransformers provides models that allow to embed images and text into the same vector space. This allows to find similar images as well as to implement <strong>image search</strong>.</p>
+<p><img alt="ImageSearch" src="https://raw.githubusercontent.com/huggingface/sentence-transformers/main/docs/img/ImageSearch.png" /></p>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<p>Ensure that you have <a class="reference external" href="https://pypi.org/project/transformers/">transformers</a> installed to use the image-text-models and use a recent PyTorch version (tested with PyTorch 1.7.0). Image-Text-Models have been added with SentenceTransformers version 1.0.0. Image-Text-Models are still in an experimental phase.</p>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
+<p>SentenceTransformers provides a wrapper for the <a class="reference external" href="https://github.com/openai/CLIP">OpenAI CLIP Model</a>, which was trained on a variety of (image, text)-pairs.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">sentence_transformers</span> <span class="kn">import</span> <span class="n">SentenceTransformer</span>
+<span class="kn">from</span> <span class="nn">PIL</span> <span class="kn">import</span> <span class="n">Image</span>
+
+<span class="c1"># Load CLIP model</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">&quot;sentence-transformers/clip-ViT-B-32&quot;</span><span class="p">)</span>
+
+<span class="c1"># Encode an image:</span>
+<span class="n">img_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;two_dogs_in_snow.jpg&quot;</span><span class="p">))</span>
+
+<span class="c1"># Encode text descriptions</span>
+<span class="n">text_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">&quot;Two dogs in the snow&quot;</span><span class="p">,</span> <span class="s2">&quot;A cat on a table&quot;</span><span class="p">,</span> <span class="s2">&quot;A picture of London at night&quot;</span><span class="p">]</span>
+<span class="p">)</span>
+
+<span class="c1"># Compute similarities</span>
+<span class="n">similarity_scores</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">similarity</span><span class="p">(</span><span class="n">img_emb</span><span class="p">,</span> <span class="n">text_emb</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">similarity_scores</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>You can use the CLIP model for:</p>
+<ul class="simple">
+<li><p>Text-to-Image / Image-To-Text / Image-to-Image / Text-to-Text Search</p></li>
+<li><p>You can fine-tune it on your own image&amp;text data with the regular SentenceTransformers training code.</p></li>
+</ul>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference download external" download="" href="https://github.com/huggingface/sentence-transformers/tree/cddcaee3405a5efde83c1d98f89c6ebd6733dab6/examples/sentence_transformer/applications/image-search/Image_Search.ipynb"><span class="xref download myst">Image_Search.ipynb</span></a> (<a class="reference external" href="https://colab.research.google.com/drive/16OdADinjAg3w3ceZy3-cOR9A-5ZW9BYr?usp=sharing">Colab Version</a>) depicts a larger example for <strong>text-to-image</strong> and <strong>image-to-image</strong> search using 25,000 free pictures from <a class="reference external" href="https://unsplash.com/">Unsplash</a>.</p></li>
+<li><p><a class="reference download external" download="" href="https://github.com/huggingface/sentence-transformers/tree/cddcaee3405a5efde83c1d98f89c6ebd6733dab6/examples/sentence_transformer/applications/image-search/image_search_multilingual.ipynb"><span class="xref download myst">image_search_multilingual.ipynb</span></a> (<a class="reference external" href="https://colab.research.google.com/drive/1N6woBKL4dzYsHboDNqtv-8gjZglKOZcn?usp=sharing">Colab Version</a>) example of multilingual text2image search for 50+ languages.</p></li>
+<li><p><a class="reference download external" download="" href="https://github.com/huggingface/sentence-transformers/tree/cddcaee3405a5efde83c1d98f89c6ebd6733dab6/examples/sentence_transformer/applications/image-search/Image_Clustering.ipynb"><span class="xref download myst">Image_Clustering.ipynb</span></a> (<a class="reference external" href="https://colab.research.google.com/drive/1T3gfEF7pkXgPPajNa9ZjurB25B0RJ3_X?usp=sharing">Colab Version</a>) shows how to perform <strong>image clustering</strong>. Given 25,000 free pictures from <a class="reference external" href="https://unsplash.com/">Unsplash</a>, we find clusters of similar images. You can control how sensitive the clustering should be.</p></li>
+<li><p><a class="reference download external" download="" href="https://github.com/huggingface/sentence-transformers/tree/cddcaee3405a5efde83c1d98f89c6ebd6733dab6/examples/sentence_transformer/applications/image-search/Image_Duplicates.ipynb"><span class="xref download myst">Image_Duplicates.ipynb</span></a> (<a class="reference external" href="https://colab.research.google.com/drive/1wLiZNedMwlM-FxBVbp3aA353yohV_wJ1?usp=sharing">Colab Version</a>) shows an example how to find duplicate and near duplicate images in a large collection of photos.</p></li>
+<li><p><a class="reference download external" download="" href="https://github.com/huggingface/sentence-transformers/tree/cddcaee3405a5efde83c1d98f89c6ebd6733dab6/examples/sentence_transformer/applications/image-search/Image_Classification.ipynb"><span class="xref download myst">Image_Classification.ipynb</span></a> (<a class="reference external" href="https://colab.research.google.com/drive/1J0a29kSZ7qJwu2bGqjo1GYRz77v1oWq0?usp=sharing">Colab Version</a>) example for (multi-lingual) zero-shot image classification.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../parallel-sentence-mining/README.html" class="btn btn-neutral float-left" title="Translated Sentence Mining" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../embedding-quantization/README.html" class="btn btn-neutral float-right" title="Embedding Quantization" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

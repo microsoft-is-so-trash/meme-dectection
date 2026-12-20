@@ -1,0 +1,803 @@
+
+Reply with Sticker: New Dataset and Model for Sticker Retrieval
+Skip to main content
+      Title:
+Content selection saved. Describe the issue below:
+      Description:
+    License: CC BY-NC-ND 4.0
+arXiv:2403.05427v4 [cs.MM] 06 Jul 2025
+Reply with Sticker: New Dataset and Model for Sticker Retrieval
+PubID: pubid: 0000–0000/00$00.00 © 2021 IEEE
+Bin Liang†
+Bingbing Wang†
+Zhixin Bai
+Qiwei Lang
+Mingwei Sun
+Kaiheng Hou
+Lanjun Zhou
+Ruifeng Xu⋆
+and Kam-Fai Wong⋆
+††thanks: 
+B. Liang and B. Wang are with the School of Computer Science and Technology, Harbin Institute of Technology (Shenzhen), Shenzhen, China, also with the Department of Systems Engineering and Engineering Management, The Chinese University of Hong Kong, Hong Kong, China.
+E-mail: bin.liang@cuhk.edu.hk, bingbing.wang@stu.hit.edu.cn.
+R. Xu is with the College of Artificial Intelligence, Harbin Institute of Technology (Shenzhen), Shenzhen, China, and also with Peng Cheng Laboratory, Shenzhen, China.
+E-mail: xuruifeng@hit.edu.cn.
+K. Wong is with the Department of Systems Engineering and Engineering Management, The Chinese University of Hong Kong, Hong Kong, China, and also with Ministry of Education Key Laboratory of High Confidence Software Technologies, CUHK.
+E-mail: kfwong@se.cuhk.edu.hk.
+Z. Bai, Q. Lang, M. Sun, and K. Hou are with the School of Computer Science and Technology, Harbin Institute of Technology (Shenzhen), Shenzhen, China.
+E-mail: {baizhixin, 24B951009, 24S051047, houkaiheng}@stu.hit.edu.cn.
+L. Zhou is with the School of Computer Science and Technology, Harbin Institute of Technology (Shenzhen), Shenzhen, China.
+E-mail: bluejade.zhou@gmail.com.
+† Equal contribution.˜˜⋆ Corresponding Authors.
+Abstract
+Using stickers in online chatting is very prevalent on social media platforms, where the stickers used in the conversation can express someone’s intention/emotion/attitude in a vivid, tactful, and intuitive way.
+Existing sticker retrieval research typically retrieves stickers based on context and the current utterance delivered by the user. That is, the stickers serve as a supplement to the current utterance. However, in the real-world scenario, using stickers to express what we want to say rather than as a supplement to our words only is also important. Therefore, in this paper, we create a new dataset for sticker retrieval in conversation, called StickerInt, where stickers are used to reply to previous conversations or supplement our words.
+Based on the created dataset, we present a simple yet effective framework for sticker retrieval in conversation based on the learning of intention and the cross-modal relationships between conversation context and stickers, coined as Int-RA. Specifically, we first devise a knowledge-enhanced intention predictor to introduce the intention information into the conversation representations. Subsequently, a relation-aware sticker selector is devised to retrieve the response sticker via cross-modal relationships.
+Extensive experiments on two datasets show that the proposed model achieves state-of-the-art performance and generalization capability in sticker retrieval11
+          1
+        The dataset and source code of this work are released at https://github.com/HITSZ-HLT/Int-RA..
+Index Terms: Sticker retrieval, Intention, Multi-modal learning, Conversation.
+I Introduction
+With the rise of instant messaging applications, online chatting has become an essential part of daily life [1]. Stickers, as visual elements on social platforms, bring a dynamic and multifaceted dimension to conversations. Previous research on stickers has largely concentrated on sentiment analysis [2, 3, 4]. Due to their visual appeal, stickers uniquely contribute to fostering a lively and innovative conversational environment [5, 6]. Therefore, incorporating automatic sticker replies based on previous conversations into dialogue systems can significantly enhance the engagement and liveliness of interactions.
+Fig. 1: Two examples of stickers used in an online conversation.
+Recent research endeavors of sticker retrieval have been dedicated to using stickers to supplement the current response, in order to strengthen the expression of emotion, attitude, or opinion [7, 8]. However, in the real-world scenario, we may also use stickers to reply to the previous conversation directly, rather than merely supplementing our words with stickers.
+We refer to the former as the Supplementary Response (SR) scenario, where stickers are used alongside the speaker’s own utterance, and to the latter as the Direct Response (DR) scenario, where stickers function as independent replies without accompanying text.
+One expected scenario of the sticker retrieval task is that suitable stickers can be retrieved for replies whether or not one has made a textual response. To illustrate our idea, we give examples shown in Figure 1. Figure 1 (a) shows the SR scenario, and Figure 1 (b) depicts the DR scenario. Therefore, in our work, we create a new sticker retrieval dataset to cover these two scenarios, called StickerInt, which is a comprehensive consideration for using stickers in social media conversation. Our StickerInt dataset contains 1,578 Chinese conversations with 11,066 utterances.
+Based on our StickerInt dataset, we propose a pipeline framework, called Int-RA, which comprises a knowledge-enhanced intention predictor and a relation-aware selector to retrieve the sticker for responding to the conversation. Specifically, for the text modality, we feed the conversation context into the BART version of COMET [9] to generate commonsense inferences of five relations (xIntent, xNeed, xWant, xReact, xEffect) based on the commonsense knowledge base ATOMIC2020{}_{20}^{20} [10], which are concatenated with conversation contexts through a text encoder to derive the textual representation. Here, the textual representation is fed into a classifier to infer the intention of the user towards the conversation with the help of supplemental tags, deriving intention-fused textual representation. For visual modality, we feed the sticker into the visual encoder to get the visual representation of the sticker’s regions. Further, to better learn the properties of stickers, we define four attributes gesture, posture, facial expression, and verbal, which are used as prompts in the multi-modal large language model (MLLM) to derive attribute-aware sticker descriptions. Afterward, we use cross-modal attention to learn the relationship between the visual representation of regions and descriptions for each sticker, deriving the relation-aware visual representation. Finally, we calculate the similarity between the intention-fused textual representation and each relation-aware visual representation to determine the result of sticker retrieval.
+Our main contributions can be summarized as follows:
+• 
+To facilitate the research of sticker retrieval, we create StickerInt, a novel and more comprehensive sticker retrieval dataset for sticker usage in conversation. Further, our StickerInt dataset provides an intention tag for each sticker towards the conversation, aiming at empowering models with more in-depth learning on sticker retrieval.
+• 
+We propose a novel pipeline framework for sticker retrieval, in which a knowledge-enhanced intention predictor and relation-aware selector are devised to leverage the intention information and fine-grained sticker attributes to retrieve stickers for response.
+• 
+Experiments conducted both on our created StickerInt and a public dataset demonstrate that our proposed framework outperforms the baseline models.
+II Related Work
+II-A Sticker Dataset
+Sticker analysis has attracted more and more attention in recent years. Numerous works fix their eyes on sticker-based multi-modal sentiment analysis and have proposed a wide variety of multi-modal sentiment analysis datasets [2, 3].
+However, stickers, being visual images, demonstrate significant effectiveness within conversations beyond mere research into the stickers themselves. Consequently, several researchers have shifted their focus towards retrieving stickers based on the context of the conversation.
+[7] introduced a novel task termed meme incorporated open-domain conversation and further built a large dataset of 45k Chinese conversations with 606k utterances.
+A Chinese Sticker-based Multi-modal dataset for the Sentiment Analysis task (CSMSA) [4] was presented by collecting from eight public open chat groups with 28k text-sticker pairs and 1.5k annotated data.
+In these datasets, the stickers serve as a supplement to the current utterance. Nevertheless, in real-world scenarios, stickers are used not just as supplements to words but also as a means to directly express the user’s intentions. Therefore, we create a comprehensive dataset for sticker retrieval in conversation.
+II-B Image Retrieval
+Image retrieval aims to retrieve images that match a given query from a large collection of images. Early method [11] mainly relied on global feature-based image-text matching.
+Further, [12] proposed a Visual Semantic Reasoning Network (VSRN), which generates global features with regional semantic associations through a Graph Convolutional Network (GCN).
+To address the false negative problem in existing image-text matching benchmarks, [13] proposed an Image-Text Matching (ITM) framework integrating Language Guidance.
+In terms of improving retrieval efficiency and accuracy, [14] proposed a self-supervised fine-grained alignment module called SelfAlign.
+[15] proposed a feature-first approach to advance image-text retrieval by improving visual features. This method generates more comprehensive and robust visual features through a two-step interaction model and a multi-attention pooling module.
+Recently, with the development of large-scale pretraining models like CLIP [16] and ALIGN [17], significant performance improvements have been achieved in ITM tasks by pretraining on massive vision-language data and then fine-tuning for specific tasks.
+Different from the image retrieval methods, we focus on retrieving the image based on the conversation not just the text.
+II-C Multi-modal Conversation
+Several multi-modal studies have sought to improve the efficacy of conversational agents by enriching textual expressions of generated dialog responses through associative vision scenes [18, 19].
+In contrast, sticker retrieval in the real-world requires understanding the semantic expression and intention of the context and the sticker image. Several works specifically paid attention to sticker features [20, 4].
+[20] proposed a real-time system for sticker recommendation, which decomposes the sticker recommendation task into two steps, including message prediction that the user is likely to send and an appropriate sticker substitution.
+Nowadays, using stickers for replies has become commonplace in social media interactions.
+There has been a growing number of works on sticker retrieval, which assists users in selecting the appropriate sticker for a response.
+[8] proposed a sticker response selector model that employs a convolution-based sticker image encoder and a self-attention-based multi-turn dialog encoder to obtain the representation of stickers and utterances. Then, a deep interaction network is designed for obtaining deep matching, and a fusion network is employed to output the final matching score.
+[7] presented a Meme incorporated Open-domain Dialogue (MOD) task and utilized pooling all sub-tasks like text generation and internet meme prediction into a unified sequence generation procedure to solve it.
+To tackle three challenges of inherent multimodality, significant inter-series variations, and complex multi-modal sentiment fusion, [4] integrated both the sticker text and series tag to holistically model sticker sentiment. They employed a flexible masked attention mechanism to selectively extract the most pertinent information crucial for the current sentiment assessment.
+These methods, which directly match conversation context and stickers, overlook the expressive role of stickers in conversation, where emotions and intentions are conveyed in a visually engaging manner.
+III StickerInt Dataset
+This section introduces our new dataset StickerInt for sticker retrieval in detail. Specifically, Section III-A presents the construction of our StickerInt dataset, Section III-B introduces the annotation process of StickerInt, and Section III-C and Section III-D analyze the created StickerInt dataset.
+III-A Data Construction
+We collected our dataset from a widely used social platform (WeChat22
+              2
+            https://weixin.qq.com/), which boasts a vast number of conversations with stickers accessible for both individual and group chats. We select four open chat groups with active participants and collect their conversations. Among them, each group engages in open-domain online conversation, making the use of stickers more diverse. Note that we eliminate extraneous image elements like screenshots and photos.
+We formulate stringent guidelines and policies for data preprocessing.
+Specifically, we follow established best practices adopted in prior work such as [21] and [22], and implement a two-stage anonymization pipeline. (1) In the first stage, we conduct automated removal and replacement of direct identifiers. All direct user-related information, including user IDs, phone numbers, nicknames, and profile metadata, is systematically removed or replaced with pseudonyms. To preserve the continuity and coherence of multi-turn conversations, we assign consistent anonymized tokens such as "User_1" and "User_2" to represent different participants. Usernames are replaced rather than deleted to retain clarity in speaker attribution while safeguarding privacy.
+(2) In the second stage, we perform a manual review to identify and anonymize any remaining indirect identifiers. These may include references to personal occupations, geographic locations, interpersonal relationships, or infrequent linguistic patterns that could potentially lead to re-identification. For such instances, we apply additional anonymization strategies such as data generalization to reduce specificity and data suppression to remove sensitive elements entirely.
+In addition to protecting user privacy, we remove any content that contains inappropriate, offensive, or abusive language to comply with ethical research standards. To ensure contextual integrity, we segment the chat history into distinct and coherent conversations. Each sticker in the dataset is aligned with its surrounding conversational context, guaranteeing that it is situated within a meaningful and self-contained dialogue.
+TABLE I: Statistics of StickerInt dataset. con. = conversation, Avg. = average. SR and DR represent Supplementary Response and Direct Response Scenarios.
+Dataset Statistics
+Train
+Valid
+Test
+# con.
+1,269
+155
+154
+# SR scenario
+816
+102
+99
+# DR scenario
+453
+53
+55
+# utterances
+8,745
+1,105
+1,216
+# tokens
+47,895
+5,950
+5,778
+# stickers
+774
+127
+124
+# users
+48
+41
+40
+Avg. utterances in a con.
+6.89
+7.13
+7.90
+Avg. users in a con.
+2.91
+2.71
+2.78
+Avg. tokens in an utterance
+5.48
+5.39
+4.75
+III-B Data Annotation
+We recruited 5 experienced researchers with over 3 years of research experience in the field of multi-modal learning as annotators to check and label the golden sticker for each conversation, aiming at eliminating the impact of noise stickers on the research of sticker retrieval.
+In addition, recognizing the sentiment, emotion, or feeling can help us better select stickers for replies. Therefore, considering the diversity and complexity of intentional expression in conversation, we get inspiration from [23] and use GoEmotions [24] to request annotators to supplement an intention tag for each sticker towards the conversation.
+We enlist the expertise of five annotators to label both the coarse and fine-grained intention of stickers based on the dialogues. Given that the outcome of the annotation process is closely tied to the annotators’ subjective judgment, each annotator is initially tasked with annotating 500 sticker samples. This initial task aids them in comprehending the annotation process and understanding the nuances of intention, thereby enhancing both the efficiency and accuracy of the subsequent labeling endeavors.
+Fig. 2: Visualization depicting the distribution of intention labels.
+Fig. 3: Similarity distribution among all stickers in our dataset. The x-axis represents different ranges of sticker similarity, and the y-axis indicates the count of SSIM calculations.
+III-C Dataset Analysis
+The detailed statistics of our dataset are shown in Table I. In total, there are 1,578 conversations that contain 11,066 utterances, 59,623 tokens, and 1,025 stickers. Of these stickers, 702 are associated with textual content. The proposed dataset is collected from conversations with Chinese users on WeChat, and the dialogues are predominantly in Chinese. Notably, 841 utterances include English words such as “OK”, “QQ”, and “NLP”, which are naturally embedded in Chinese expressions, reflecting the way people commonly communicate in daily life.
+Each conversation includes 8.01 utterances on average.
+The average number of users who participate in a conversation is 2.80.
+Among all conversations in our dataset, 1,017 belong to the Supplementary Response scenario, and 561 fall under the Direct Response scenario (sticker as a direct reply to previous conversation turns).
+The average number of tokens in an utterance is 5.21.
+Furthermore, we also visualize the distribution of intention tags in Figure 2. We can see that the proportion of stickers used in different labels varies, which also demonstrates the diversity of stickers’ intention expressions in our dataset.
+III-D Sticker Similarity
+Stickers always share a similar style or contain the same cartoon characters. Intuitively, the more similar the stickers are, the more difficult it is to select the correct sticker from the sticker set.
+In other words, the similarity between stickers determines the difficulty of the sticker retrieval task. To investigate the difficulty of this task, we calculate the average similarity of all the stickers in our sticker set by the Structural Similarity Index (SSIM) metric [25].
+We calculate the SSIM between each two stickers and normalize it into [0, 1]. The similarity distribution among our sticker data is shown in Figure 3, where the average similarity is 0.4016.
+Fig. 4: Illustration of the proposed Int-RA framework comprising intention-fused conversation context representation, attribute-aware sticker representation, and relation-aware sticker selector.
+IV Methodology
+In this section, we introduce our proposed Int-RA framework for sticker retrieval in detail. Assume that there is a conversation context T={t1,…,tNt,sj}T=\{t_{1},...,t_{N_{t}},s_{j}\} and a sticker set V={v1,…​vNv}V=\{v_{1},...v_{N_{v}}\}, where ti=(si,ui)t_{i}=(s_{i},u_{i}), sis_{i} and uiu_{i} represent the ii-th user and utterance. NtN_{t} and NvN_{v} represent the number of utterances and stickers, respectively.
+The sticker retrieval task aims to select a suitable sticker from the sticker set VV based on the conversation context TT for the user sjs_{j}.
+In the ii-th utterance ui={w1i,…,wNwii}u_{i}=\{w_{1}^{i},...,w^{i}_{N_{w}^{i}}\}, wjiw_{j}^{i} represents the jj-th word in uiu_{i}, and NwiN_{w}^{i} represents the total number of words in uiu_{i} utterance.
+Additionally, our dataset presents an annotated intention tag yi​n​ty_{int} as supplemental information in each conversation TT.
+In the dialog context TT, viv_{i} represents a sticker image with a binary label yiy_{i}, indicating whether sis_{i} is an appropriate response for TT. Each sticker with the intention label mim_{i} indicates the intention of the speaker to use the sticker to respond. Our goal is to learn a ranking model that can produce the correct ranking for each dialog.
+Therefore, by leveraging the intention tags, we propose a pipeline framework (Int-RA) to deal with the sticker retrieval task. The architecture of our Int-RA is illustrated in Figure 4, which mainly comprises three components:
+1) Intention-fused Conversation Context Representation, which introduces intention information to the learning of conversation context representation based on commonsense;
+2) Attribute-aware Sticker Representation, which uses the multi-modal large language model (MLLM) to derive the representation of a sticker based on the attribute-based prompts;
+3) Relation-aware Sticker Selector, which facilitates the retrieval of the relationships between conversation context and stickers by cross-modal attention.
+IV-A Intention-fused Conversation Context Representation
+For online chatting, we generally use stickers to express our sentiments, status, feelings, etc. Therefore, to explore the potential sentiment, status, or feeling expressed by the user towards a conversation context for sticker retrieval, we devise a knowledge-enhanced intention predictor, aiming to introduce intention information into the conversation context representation.
+Inspired by recent works [26, 27], we adopt the commonsense knowledge base ATOMIC2020\text{ATOMIC}_{20}^{20} [10], which contains knowledge not readily available in pre-trained language models and can generate accurate and representative knowledge for unseen entities and events.
+Specifically, we utilize the BART version of COMET [10] trained on this knowledge base to generate commonsense inferences of five relations including xIntent, xNeed, xWant, xEffect, xReact.
+Cr=COMET​(T,r),C_{r}=\text{COMET}(T,r),
+(1)
+Ck​n​o​w=⊕𝑅​Cr,C_{know}=\underset{R}{\oplus}C_{r},
+(2)
+where r∈Rr\in R denotes the relation type, R={xIntent, xNeed, xWant, xEffect, xReact}R=\{\textit{xIntent, xNeed, xWant, xEffect, xReact}\}. ⊕\oplus is the concatenation operation.
+Then these five relations are concatenated with conversation contexts through a pre-trained Multi-lingual BERT (M-BERT) [28] to derive the textual representation HT\textbf{{H}}^{T}:
+HT=M-BERT​(T⊕Ck​n​o​w),\textbf{{H}}^{T}=\text{M-BERT}(T\oplus C_{know}),
+(3)
+Afterward, HT\textbf{{H}}^{T} is input to a softmax classifier to infer the user’s intention y^i​n​t\hat{y}_{int} and optimized with cross-entropy loss, which can be described as:
+ρ=softmax​(W​HT+b),\rho=\text{softmax}(W\textbf{{H}}^{T}+b),
+(4)
+y^i​n​t=argmax​(ρ),\hat{y}_{int}=\text{argmax}(\rho),
+(5)
+ℒi​n​t=−∑i=1nyi​n​tlogρ.\mathcal{L}_{int}=-\sum_{i=1}^{n}y_{int}\log\rho.
+(6)
+where WW and bb are the weight matrix and bias term, respectively. nn represents the number of samples, and yi​n​ty_{int} is the ground-truth intention tag. In this way, we can obtain a deeper understanding of the intention that may be expressed towards the conversation context, and introduce intention information into the textual representation.
+The intention y^i​n​t\hat{y}_{int} is fed into M-BERT to obtain intention-fused textual representation HY=M-BERT​(y^i​n​t)\textbf{{H}}^{Y}=\text{M-BERT}(\hat{y}_{int}).
+IV-B Attribute-aware Sticker Representation
+Fig. 5: Overview of attribute-aware sticker description generation.
+To capture key expressive features and reduce interference from irrelevant style variations in sticker learning, we adopt four representative attributes informed by prior research in visual communication and multimodal semantics. Studies have shown that gesture, facial expression, posture, and verbal elements are fundamental to the visual encoding of meaning. [29] highlights these visual signs as core denotative elements whose interpretation depends on contextual knowledge. [30] further demonstrates their frequent use in memes to convey intention and emotion. Guided by these findings, we define four attributes for sticker representation: gesture LGL_{G}, posture LPL_{P}, facial expression LFL_{F}, and verbal text LVL_{V}. Together, these features encompass both visual and textual cues, enabling more robust and fine-grained semantic modeling for sticker retrieval.
+Based on this, we use Qwen-VL [31] as the MLLM to produce attribute-aware sticker descriptions based on the above four attributes:
+{AG,AP,AF,AV}=MLLM​({LG,LP,LF,LV}),\begin{split}&\{A_{G},A_{P},A_{F},A_{V}\}\\
+&=\text{MLLM}(\{L_{G},L_{P},L_{F},L_{V}\}),\end{split}
+(7)
+As demonstrated in Figure 5, we use several turns of interactions, including the system prompt like “This is a sticker used in conversation, please provide several keywords to describe the gesture/posture/facial expression/verbal.” to simulate the utterance generation ability of MLLM.
+Then, each attribute-aware sticker description is transformed into an attribute-aware sticker representation using M-BERT:
+HA={HGA,HPA,HFA,HVA}=M-BERT​({AG,AP,AF,AV}).\begin{split}&\textbf{{H}}^{A}=\{\textbf{{H}}^{A}_{G},\textbf{{H}}^{A}_{P},\textbf{{H}}^{A}_{F},\textbf{{H}}^{A}_{V}\}\\
+&=\text{M-BERT}(\{A_{G},A_{P},A_{F},A_{V}\}).\end{split}
+(8)
+Further, to learn the visual information of stickers, sticker viv_{i} first undergoes CLIP pre-trained ViT model [32] as a visual encoder to obtain visual representation HI\textbf{{H}}^{I}.
+HI=ViT​(v),\textbf{{H}}^{I}=\text{ViT}(v),
+(9)
+Afterward, we adopt cross-modal attention between the visual representation and each attribute-aware sticker representation of the sticker to highlight the important regions in the sticker.
+In detail, we use two fully connected layers fv​i​sf_{vis} and fd​e​sf_{des} to project the visual representation and description representation into the same dimension dd:
+hjA=fd​e​s​(HjA),hI=fv​i​s​(HI),\textbf{{h}}_{j}^{A}=f_{des}(\textbf{{H}}^{A}_{j}),\textbf{{h}}^{I}=f_{vis}(\textbf{{H}}^{I}),
+(10)
+where HjA,j∈{G,P,F,V}\textbf{{H}}^{A}_{j},j\in\{G,P,F,V\}.
+Mj∈ℝM_{j}\in\mathbb{R} indicates the relation between hjA\textbf{{h}}^{A}_{j} and the visual representation hI\textbf{{h}}^{I}, and can be expressed as:
+Mj=softmax​((hjA​WQ)​(hI​WK)⊤dk)​(hI​WV).M_{j}=\text{softmax}(\frac{(\textbf{{h}}_{j}^{A}W^{Q})(\textbf{{h}}^{I}W^{K})^{\top}}{\sqrt{d_{k}}})(\textbf{{h}}^{I}W^{V}).
+(11)
+where WQ∈ℝd×dq,WK∈ℝd×dk,WV∈ℝd×dvW^{Q}\in\mathbb{R}^{d\times d_{q}},W^{K}\in\mathbb{R}^{d\times d_{k}},W^{V}\in\mathbb{R}^{d\times d_{v}} are randomly initialized projection matrices. We set dk,dv,dq=d/hd_{k},d_{v},d_{q}=d/h for each of these parallel attention layers. hh is the number of heads in each multi-head attention layer.
+Next, a max pooling operation is conducted on MM, i.e., let ℳ=max​(Mj)∈ℝ\mathcal{M}=\text{max}(M_{j})\in\mathbb{R} represent the relation score on the sticker by attribute-aware sticker descriptions. This attention learns to assign high weights to the important regions of the sticker that are closely related to each attribute-aware sticker description.
+We finally conduct a multiplication operation of each visual representation and relation score to obtain relation-aware visual representation HR\textbf{{H}}^{R} for the sticker.
+HR=ℳ×hI.\textbf{{H}}^{R}=\mathcal{M}\times\textbf{{h}}^{I}.
+(12)
+IV-C Relation-aware Sticker Selector
+Ultimately, we leverage the relation-aware sticker representations to perform cross-modal retrieval.
+We primarily implement the matching function using cosine similarity as cross-modal attention, which is defined as:
+C​A=c​o​s​(HY,HR).CA=cos(\textbf{{H}}^{Y},\textbf{{H}}^{R}).
+(13)
+We optimize our method to minimize a learning objective: ℒ=λ1​ℒr​e​t+λ2​ℒi​n​t\mathcal{L}=\lambda_{1}\mathcal{L}_{ret}+\lambda_{2}\mathcal{L}_{int},
+where Lr​e​tL_{ret} is the loss for retrieval and Li​n​tL_{int} for intention prediction. λ1\lambda_{1} and λ2\lambda_{2} are hyper-parameters that work as scale factors.
+ℒr​e​t=∑Nmax⁡(ρn​e​g−(1−ρp​o​s)+margin).\mathcal{L}_{ret}=\sum_{N}\max(\rho_{neg}-(1-\rho_{pos})+\text{margin}).
+(14)
+where ρn​e​g\rho_{neg} and ρp​o​s\rho_{pos} correspond to the cosine similarity of non-true (negative) stickers and true (positive) stickers. The margin is the rescaling margin.
+V Experiment
+This section details the experimental settings and experimental results of our proposed Int-RA framework conducted on the created StickerInt dataset. We first present the experimental settings in Section V-A. Then, we introduce various compared methods in Section V-B. We analyze the performance of our approach through the Main Results (V-C), Results on Other Datasets (V-D), Ablation Study (V-E), Effect of Using Intention (V-F), Effect of Number of Utterances (V-G), and Effect of Different Attributes (V-H). Subsequently, we delve into the computational efficiency and scalability in Section V-I. Finally, to more intuitively demonstrate the performance of our method, we present some interactive cases in Section V-J and visualize the relations in Section V-K.
+V-A Experimental Settings
+Implement details.
+We adopt Multi-lingual BERT [28] as the text encoder to derive the textual representation. The CLIP pre-trained ViT model [32] is employed as the image encoder to derive the visual representation. We adopt Qwen-VL [31] to generate sticker descriptions33
+              3
+            In the preliminary experiment, we also try other MLLMs such as mini-GPT4 [33] and Llava [34]. We found that Qwen-VL performed slightly better..
+We set the batch size to 4 and use Adam optimizer [35] as our optimization algorithm. The learning rate is set to 1×10−41\times 10^{-4}. Both λ1\lambda_{1} and λ2\lambda_{2} are set to 1.
+Dataset.
+To evaluate the generalization ability of our method, we additionally conduct experiments on MOD [7] dataset, which
+includes bilingual (Chinese and English) dialogues and supports several tasks; we focus on the meme retrieval task. Each conversation has an average of 13.42 turns and 11.46 tokens per turn. As the official test set is unavailable, we report results on the validation set.
+Evaluation metrics.
+Two widely used evaluation metrics are applied in our experiments: mean of average precision (mAP), top N-precision (P@N). mAP is a widely accepted criterion for assessing retrieval accuracy [36].
+P@N evaluates the precision of the top N predictions. Here, we mainly present the results for P@1, P@3, and P@5.
+Notably, if the retrieved sticker matches the intention label of the ground truth sticker, we consider the result correct, as multiple stickers can serve as responses to the same conversation.
+For the MOD dataset, we follow the original setting using recall at position k in n candidates Rn@k as an evaluation metric, which measures if the positive response is ranked in the top k positions of nn candidates.
+V-B Compared Methods
+To evaluate the performance of our model, we compare the proposed Int-RA with several baseline methods, including existing sticker retrieval methods, recent text-to-image retrieval approaches, and large language models-based methods.
+• 
+Sticker retrieval methods: MOD [37], which leverages a unified generation network to produce multi-modal responses. SRS [21], which learns sticker representations and utterance context in the multi-turn dialog. For a fair comparison, these two models are fine-tuned on our StickerInt dataset.
+• 
+Text-to-image retrieval methods: LGUR [38] enhances feature granularity alignment via a transformer-based framework. IRRA [39] improves cross-modal alignment through implicit relation reasoning and similarity distribution matching. PCME [40] introduces a probabilistic embedding model for cross-modal retrieval. CLIP, Chinese-CLIP [16] and ViLT [41] are encoder-based vision-language models, fine-tuned for sticker selection.
+BLIP-2 [42] and FROMAGe [43] are encoder-decoder models. Given that FROMAGe is built on a large language model and pre-trained on large-scale multimodal dialogue data, we apply it directly to the task without additional fine-tuning.
+• 
+Large language models-based methods: Baichuan2, Llama3, ChatGLM3, Qwen2, Qwen-VL, and LLaVA.
+Thanos [44] infuses skill-of-mind reasoning into LLMs, generating both responses and conversational skills.
+Ultron [45] is a multimodal conversational agent that incorporates social and contextual dynamics for image retrieval.
+ChatIR [46] is a dialogue-driven image retrieval system that interacts with users to iteratively refine queries and retrieve target images.
+TABLE II: Experimental results (%) of various methods in sticker retrieval and text-to-image retrieval methods. Bold indicates that our method surpasses other models. We assert significance ∗ if p-value < 0.05 under a t-test with the baseline models. w/o means without.
+Model
+P@1
+P@3
+P@5
+mAP
+Sticker retrieval methods
+SRS
+1.30
+3.25
+6.49
+3.66
+MOD
+5.84
+9.74
+14.29
+9.72
+Text-to-image retrieval methods
+IRRA
+1.95
+6.49
+9.74
+6.10
+PCME
+3.90
+11.69
+19.48
+11.40
+LGUR
+9.09
+11.69
+15.58
+12.10
+Chinese-CLIP
+5.19
+12.34
+20.13
+12.89
+Large language models-based methods
+Thanos
+3.90
+7.14
+17.53
+9.22
+LLaVA
+6.49
+9.74
+14.94
+34.42
+Qwen-VL
+9.09
+24.68
+30.52
+33.41
+ChatIR
+9.09
+24.68
+36.36
+25.63
+Qwen2
+13.64
+25.32
+27.92
+35.27
+Baichuan2
+14.29
+24.68
+26.62
+34.94
+Ultron
+20.78
+20.78
+30.52
+25.21
+Llama3
+15.58
+20.78
+27.27
+39.76
+ChatGLM3
+15.58
+25.32
+31.17
+36.29
+Int-RA (ours)
+18.18∗
+37.66∗
+40.91∗
+53.37∗
+-SR scenario
+20.78
+39.61
+41.56
+56.79
+-DR scenario
+13.64
+28.57
+38.31
+54.75
+V-C Main Results
+We examine the performance of our Int-RA framework in comparison with baselines across each evaluation metric and report the results in Table II.
+We also assess the significance of performance differences between the two runs using a two-tailed paired t-test, with strong significance at α=0.01\alpha=0.01 denoted by ∗.
+It can be observed that our Int-RA consistently outperforms all baselines, demonstrating the effectiveness of the proposed Int-RA in sticker retrieval.
+We can also notice an improvement in results as the value of N increases in Top N-precision, as more results can be utilized to expand the scope of potential matches with relevant labels.
+For sticker retrieval methods, MOD and SRS perform significantly poorer compared to our Int-RA. This further highlights the efficacy of our approach in first predicting intention before conducting matching, emphasizing the crucial role of intention as a bridging component in the process.
+For text-to-image retrieval methods, they prioritize capturing semantic relationships between text and image content. However, since they are not explicitly designed for sticker retrieval scenarios, they exhibited inferior performance compared to our framework.
+In addition, an interesting observation is the overall superior performance of text-to-image retrieval methods compared to sticker retrieval baseline methods. This disparity can be attributed in part to the model design of SRS and MOD, where both models are devised to retrieve suitable stickers from a limited set of similar sticker candidates.
+Consequently, more attention is devoted to distinguishing local information among similar sticker expressions.
+In contrast, our dataset encompasses a more diverse range of stickers in real-world conversations, requiring the model to analyze and recognize more complex visual features. This demonstrates the advantage of the new dataset and the proposed framework in this work.
+For large language models, except for Ultron and ChatIR, we design a prompt that integrates the current session to generate the sticker description for each session, leveraging the in-context learning ability of LLMs [47, 48].
+We then retrieve the appropriate sticker based on the generated sticker description and the combination of intent and sticker attributes using OpenAI’s LLM-based embedding model (text-embedding-ada-003) [49].
+We can observe that LLM models perform better than sticker retrieval and text-to-image retrieval methods. This superior performance is attributed to the extensive parameterization and complex network architecture of LLMs, which greatly enhance their ability to understand and generate complex language and image descriptions.
+For P@1, Ultron performs the best, while for P@3 and P@5, ChatGLM3 achieves the highest performance, reaching 25.32% and 31.17%.
+Compared to our Int-RA method, all baseline models perform significantly worse. This further emphasizes the effectiveness of our approach in intent derivation, highlighting the critical role of intent as a bridging component in the process.
+Results of different scenarios. As illustrated in Figure 1, our sticker retrieval task covers two typical usage scenarios: SR scenario, where a sticker is used to supplement the current utterance, and DR scenario, where a sticker is used to directly reply to a previous conversation without accompanying text. To assess the performance of our model in these two real-world settings, we conduct separate evaluations, with results summarized in Table II.
+The comparison reveals that the model performs better under the SR scenario than the DR scenario, suggesting that retrieval is more effective when the sticker is used to complement explicit textual input. In contrast, the DR scenario presents greater challenges, as it requires the model to infer implicit intent from the broader dialogue context without direct linguistic cues. This discrepancy highlights the increased complexity of sticker retrieval in context-dependent, intention-driven interactions, and further emphasizes the necessity of intention modeling and commonsense reasoning in such cases.
+TABLE III: Experimental results (%) of various methods in MOD dataset. Bold indicates the best results, and underline denotes the second-best. † represents the results from [50].
+Model
+R10@1
+R10@3
+R10@5
+FROMAGe
+9.83†
+28.96†
+49.85†
+BLIP-2
+17.64†
+35.29†
+47.18†
+ViLT
+17.31†
+40.00†
+63.27†
+CLIP
+21.90†
+47.72†
+66.04†
+MOD
+21.93†
+41.33†
+70.78†
+Int-RA (ours)
+21.90
+44.50
+70.90
+V-D Results on MOD Dataset
+We evaluate our proposed method Int-RA on a public benchmark dataset, MOD, to examine its generalization capability beyond our own StickerInt dataset. As shown in Table III, Int-RA achieves a R10 @ 5 of 70. 90%, slightly surpassing the best reported result by MOD. These results indicate that Int-RA, while not always the top-performing model across all metrics, can achieve performance on par with the best existing methods across diverse datasets, demonstrating strong generalization and robustness.
+TABLE IV: Results of ablation study (%). w/o means without.
+Model
+P@1
+P@3
+P@5
+mAP
+Int-RA
+18.18
+37.66
+40.91
+53.37
+-w/o attribute
+17.53
+35.06
+46.75
+44.85
+-w/o intention
+17.53
+35.71
+41.56
+43.75
+-w/o knowledge
+18.18
+29.22
+39.60
+39.36
+TABLE V: Experimental results (%) of different LLMs with or without intention.
+Model
+Sticker Response
+Utterance Response
+P@1
+P@3
+P@5
+mAP
+P@1
+P@3
+P@5
+mAP
+LLaVA
+6.49
+9.74
+14.94
+34.44
+16.23
+20.78
+29.87
+39.35
+-w/ intention
+8.44
+25.97
+27.27
+33.71
+11.69
+19.48
+29.22
+35.34
+Qwen2
+13.64
+25.32
+27.92
+35.27
+8.44
+20.13
+27.27
+35.48
+-w/ intention
+9.09
+25.97
+32.47
+37.39
+9.09
+23.38
+28.57
+39.85
+Baichuan2
+14.29
+24.68
+26.62
+34.94
+11.04
+21.43
+28.57
+33.11
+-w/ intention
+12.34
+25.32
+28.57
+31.52
+12.34
+21.43
+27.92
+36.17
+ChatGLM3
+15.58
+25.32
+31.17
+36.29
+10.39
+22.73
+28.57
+39.50
+-w/ intention
+12.99
+22.08
+25.97
+35.48
+12.34
+25.97
+28.57
+33.84
+Llama3
+15.58
+20.78
+27.27
+39.76
+12.99
+24.03
+24.68
+29.51
+-w/ intention
+10.39
+22.73
+25.97
+33.50
+9.74
+18.83
+24.03
+33.29
+Qwen-VL
+9.09
+24.68
+30.52
+33.41
+14.94
+21.43
+25.97
+40.33
+-w/ intention
+11.04
+20.13
+25.32
+35.50
+11.69
+25.97
+32.47
+37.69
+V-E Ablation Study
+We also conduct an ablation study on the use of knowledge and attributes. The evaluation results are shown in Table IV.
+The performances of all ablation models are worse than those of the complete model under all metrics, which demonstrates the necessity of each component in our approach.
+Note that the removal of attributes ("w/o attribute") results in considerable performance degradation, indicating that utilizing attributes can lead to better learning of sticker representation in different sticker properties.
+Notably, by observing the performance of w/o attribute on P@5, we find that the impact of attributes is not as significant when a larger number of stickers are recalled.
+In addition, the removal of the intention tag ( "w/o intention" ) sharply degrades performance, which verifies the importance of knowledge in understanding conversation context. This demonstrates the crucial role of the intention tag in improving the accuracy and relevance of sticker retrieval tasks, highlighting the importance of considering users’ intentions in retrieving appropriate stickers.
+It is worth noting that the absence of the commonsense knowledge ("w/o knowledge") leads to a more significant decline in performance, with the mAP and P@3 scores decreasing by 14.01% and 8.44%, respectively.
+This quantitative result underscores that the commonsense knowledge derived from relations like xIntent, xNeed, xWant, xEffect, and xReact is not just a performance booster but a key component for the intention predictor to make more interpretable and contextually grounded predictions.
+V-F Effect of Using Intention
+To analyze the impact of intention, we introduce the intention into various LLMs as mentioned in the baseline. The results are shown in Table V. "w/ intention" indicates that the large language model first predicts the intent of the response and then generates the reply based on the previous conversation context and the intent.
+"Sticker Response" and "Utterance Response" indicate whether the model generates a description of the sticker or generates a response for the user.
+Overall, the sticker description approach performs better than the text response approach, indicating that generating a sticker description can more directly highlight the key points of the response, thus improving the retrieval of the corresponding sticker.
+Furthermore, we can also find that predicting the intention first and then generating the response is less effective than directly generating the response for most LLMs.
+That is to say, an incorrect initial prediction of intention can lead to inappropriate responses, ultimately reducing performance. This suggests that merely introducing intention does not guarantee improved model performance. In contrast, our approach enables the model to simultaneously perform sticker retrieval and learn response intent, resulting in superior performance.
+Fig. 6: Performance of our approach on all metrics with different numbers of utterances.
+V-G Effect of Number of Utterances
+To examine and analyze the impact of the number of utterances on the performance of our proposed Int-RA  framework, we conduct experiments by varying the number from 2 to 10 and demonstrate the results in Figure 6.
+We observe a similar trend across all evaluation metrics: mAP, P@1, P@3, and P@5. The results initially increase until the number of utterances reaches 6, after which they decrease as the number of utterances continues to increase.
+One potential reason may explain this phenomenon.
+While more context (up to six utterances) enriches the model’s understanding and improves performance, excessive context introduces noise from irrelevant earlier turns, impairing accuracy. Our findings show that a six-utterance context strikes the optimal balance between information richness and noise, leading to the best performance for sticker selection.
+TABLE VI: Experimental results (%) of different attributes. √\surd represents the used attribute. Ges., Pos., Face., and Ver. indicate gesture, posture, facial expression, and verbal, respectively.
+Ges.
+Pos.
+Face.
+Ver.
+P@1
+P@3
+P@5
+mAP
+√\surd
+9.09
+22.08
+31.17
+38.32
+√\surd
+10.39
+25.97
+37.66
+49.72
+√\surd
+9.09
+27.27
+37.66
+39.76
+√\surd
+12.99
+26.62
+37.01
+48.97
+√\surd
+√\surd
+12.34
+22.73
+36.36
+42.62
+√\surd
+√\surd
+11.04
+35.06
+36.36
+39.12
+√\surd
+√\surd
+10.39
+30.52
+42.86
+46.28
+√\surd
+√\surd
+12.99
+29.22
+42.21
+44.82
+√\surd
+√\surd
+14.94
+27.92
+33.77
+45.98
+√\surd
+√\surd
+13.64
+25.32
+37.66
+49.95
+√\surd
+√\surd
+√\surd
+16.23
+27.27
+40.91
+47.54
+√\surd
+√\surd
+√\surd
+15.58
+29.22
+40.26
+48.66
+√\surd
+√\surd
+√\surd
+14.29
+25.97
+38.31
+46.00
+√\surd
+√\surd
+√\surd
+√\surd
+18.18∗
+37.66∗
+40.91
+53.37∗
+V-H Effect of Using Different Attributes
+In the process of attribute-aware sticker representation, four visual attributes are utilized in our proposed Int-RA to represent the key expression information of the sticker. This section examines the effectiveness of different attributes. The results of various scenarios of attribute combinations are shown in Table VI.
+It can be seen that the performance overall improves with the increase in the number of attributes used, and using all the attributes achieves the best performance. Using only one attribute significantly degrades the performance, indicating that the visual information can not be learned sufficiently from a single perspective. That is, relying solely on this single attribute is insufficient for capturing the full expressive range necessary for accurate sticker representation. Further, incorporating multiple attributes provides richer information, thereby leading to improved performance. This concludes that a more holistic approach that combines multiple attributes to understand the visual information of stickers is essential for optimal performance.
+Fig. 7: Examples of conversation context, commonsense information, predicted intent, and top-3 stickers retrieved by our method.
+V-I Discussion on Computational Efficiency and Scalability
+To further explore the practicality of the proposed Int-RA framework, we examine its computational efficiency and scalability.
+The multi-stage architecture of Int-RA, comprising commonsense-based intention prediction, attribute-aware sticker description generation via MLLM, and relation-aware cross-modal matching, contributes to increased inference time.
+We analyze the overall computational cost of Int-RA in terms of three primary components: intention prediction time ti​n​tt_{int}, attribute-aware representation generation time ta​t​t​rt_{attr}, and relation-aware matching time tm​a​t​c​ht_{match}. The total inference time can be approximated as:
+t=ti​n​t+ta​t​t​r+tm​a​t​c​h=O⁡(nr⋅L)+O⁡(k⋅d)+O⁡(k⋅d2)t=t_{int}+t_{attr}+t_{match}=O(n_{r}\cdot L)+O(k\cdot d)+O(k\cdot d^{2}). where nrn_{r} is the number of COMET relations, LL is the input sequence length for commonsense inference, kk is the number of candidate stickers, and dd is the embedding dimension for both visual and textual representations. In our experiment, Int-RA achieves an average response time of approximately 1.25 seconds on a single V100 GPU, which is acceptable for most real-time human-computer interaction applications.
+Additionally, as demonstrated in our ablation studies (Section V-E), each component meaningfully contributes to final performance. Nevertheless, simplified variants of the model still retain competitive performance, offering flexibility in efficiency-performance trade-offs.
+V-J Case Study
+Several interactive cases retrieved by our approach are provided in Figure 7. These conversation samples suggest that our pipeline framework holds the capacity to provide sticker-incorporated expressive communication.
+From examples (a) and (b), we can observe that our approach tends to favor stickers with similar actions and facial expressions, with the characteristics of emoji stickers often being manifested through detailed features such as gestures and facial expressions. This demonstrates the effectiveness of using visual attributes to enhance the learning of stickers.
+However, in example (c), the final prediction is incorrect, likely due to the diverse styles of stickers, which remains a challenge in the current state of sticker recognition.
+Furthermore, in example (a), User 9’s response is not a direct reply to the preceding utterance but rather addresses the emotional expression in the historical conversation "I lost my campus card". This shows the difficulty of understanding conversation context in multi-user conversation, resulting in the increased challenge of sticker retrieval. Consequently, in future research, user information can be considered to further improve the performance of sticker retrieval.
+To investigate the interpretability of the intention predictor, we analyze how commonsense knowledge contributes to intention inference. In example (a), the generated commonsense inferences include phrases such as “get rejected” and “feel awkward”, which strongly suggest a feeling of sadness. The predicted intention aligns with this emotional tone, enabling the model to select a sticker that appropriately conveys the underlying sentiment. This example illustrates how the intention predictor functions as a transparent and semantically grounded bridge between dialogue understanding and sticker selection. By leveraging external knowledge to infer user intent, the model enhances both retrieval accuracy and human interpretability.
+Fig. 8: Visualization of the relation score on stickers. The darker the color, the higher the relation score.
+V-K Visualization
+To analyze how our Int-RA learns the important information about stickers, we visualize the relation score ℳ\mathcal{M} (Equation 12) of three stickers in Figure 8.
+For example (a), where the character appears neutral. This indicates that the representation of this sticker heavily relies on this facial expression. Our Int-RA can effectively catch the important information in the sticker by the relation score placement on the character’s face.
+Moreover, the relation score also attends to the character’s gestures. For instance, in example (b), where the character is depicted as holding chopsticks with one hand and supporting the face with the other, we observe attention focused on his hand, suggesting that our Int-RA learns key points of body language.
+Furthermore, considering that the relation score comprehensively considers four properties of stickers, as illustrated in example (c), we observe that our Int-RA pays attention to both facial expressions and gestures simultaneously, thereby learning accurate visual information about the sticker.
+VI Conclusion and Future Work
+We create a new dataset for sticker retrieval, called StickerInt. Unlike previous studies that view stickers merely as a supplement to the current utterance, our new dataset can cover two real-world scenarios of using stickers in online conversation: using stickers to reply to previous conversations or supplement our words.
+Based on the new dataset, we propose Int-RA, a framework for sticker retrieval in conversation. In which, the intention information is leveraged in the learning of conversation context. Further, we devise four novel visual attributes, i.e., gesture, posture, facial expression, and verbal, to improve the learning of stickers. Based on this, a relation-aware sticker selector is explored to retrieve the sticker for the conversation.
+Extensive experiments conducted on our StickerInt dataset and other public datasets demonstrate that our proposed approach achieves outstanding performance in sticker retrieval.
+In the future, we will focus on developing advanced models that can better handle the diversity of sticker styles in real-world conversations and improve the accuracy of sticker retrieval in multi-user, multi-turn dialogues. Furthermore, we plan to explore personalizing sticker recommendations and exploring cross-cultural differences in sticker usage to enhance the versatility and applicability of our models across various user groups and scenarios.
+VII Limitations
+The limitations of this work are mainly twofold.
+Firstly, stickers have diverse styles ( e.g., cartoon, animal, etc.) in real-world conversations, which might affect the performance of the sticker retrieval task.
+Additionally, real-world conversations often involve multiple users engaging in multi-turn conversations. In such scenarios, our method may not fully capture the complexities of interactions among multiple users.
+Future research could focus on addressing these limitations by exploring more sophisticated models or incorporating additional contextual information to improve the performance of the sticker retrieval task.
+Acknowledgments
+This work was partially supported by
+the National Natural Science Foundation of China (62176076),
+the Natural Science Foundation of Guangdong (2023A1515012922),
+the Shenzhen Foundational Research Funding (JCYJ20220818102415032), the Major Key Project of PCL2023A09, Hong Kong RGC GRF No. 14206324, CUHK direct grant No. 4055209, and CUHK Knowledge Transfer Project Fund No. KPF23GWP20.
+References
+[1]
+Y. Zhang, F. Kong, P. Wang, S. Sun, L. Wang, S. Feng, D. Wang, Y. Zhang, and K. Song, “Stickerconv: Generating multimodal empathetic responses from scratch,” arXiv preprint arXiv:2402.01679, 2024.
+[2]
+S. Liu, X. Zhang, and J. Yang, “Ser30k: A large-scale dataset for sticker emotion recognition,” in Proceedings of the 30th ACM International Conference on Multimedia, 2022, pp. 33–41.
+[3]
+S. Zhao, Y. Ge, Z. Qi, L. Song, X. Ding, Z. Xie, and Y. Shan, “Sticker820k: Empowering interactive retrieval with stickers,” arXiv preprint arXiv:2306.06870, 2023.
+[4]
+F. Ge, W. Li, H. Ren, and Y. Cai, “Towards exploiting sticker for multimodal sentiment analysis in social media: A new dataset and baseline,” in Proceedings of the 29th International Conference on Computational Linguistics, 2022, pp. 6795–6804.
+[5]
+N. L. Nilasari, I. N. Sudipa, and N. W. Sukarini, “Sticker emoticons used in line messenger; a semantic study,” J. Humanis, vol. 22, pp. 585–591, 2018.
+[6]
+D. Albar, “Chat sticker design as media recognition of character in instant messaging platform,” in International Conference on Business, Economic, Social Science and Humanities (ICOBEST 2018). Atlantis Press, 2018, pp. 307–310.
+[7]
+Z. Fei, Z. Li, J. Zhang, Y. Feng, and J. Zhou, “Towards expressive communication with internet memes: A new multimodal conversation dataset and benchmark,” arXiv preprint arXiv:2109.01839, 2021.
+[8]
+S. Gao, X. Chen, C. Liu, L. Liu, D. Zhao, and R. Yan, “Learning to respond with stickers: A framework of unifying multi-modality in multi-turn dialog,” in Proceedings of the Web Conference 2020, 2020, pp. 1138–1148.
+[9]
+A. Bosselut, H. Rashkin, M. Sap, C. Malaviya, A. Celikyilmaz, and Y. Choi, “Comet: Commonsense transformers for automatic knowledge graph construction,” arXiv preprint arXiv:1906.05317, 2019.
+[10]
+J. D. Hwang, C. Bhagavatula, R. Le Bras, J. Da, K. Sakaguchi, A. Bosselut, and Y. Choi, “(comet-) atomic 2020: on symbolic and neural commonsense knowledge graphs,” in Proceedings of the AAAI Conference on Artificial Intelligence, vol. 35, no. 7, 2021, pp. 6384–6392.
+[11]
+F. Faghri, D. J. Fleet, J. R. Kiros, and S. Fidler, “Vse++: Improving visual-semantic embeddings with hard negatives,” arXiv preprint arXiv:1707.05612, 2017.
+[12]
+K. Li, Y. Zhang, K. Li, Y. Li, and Y. Fu, “Visual semantic reasoning for image-text matching,” in Proceedings of the IEEE/CVF international conference on computer vision, 2019, pp. 4654–4662.
+[13]
+Z. Li, C. Guo, Z. Feng, J.-N. Hwang, and Z. Du, “Integrating language guidance into image-text matching for correcting false negatives,” IEEE Transactions on Multimedia, 2023.
+[14]
+J. Zhuang, J. Yu, Y. Ding, X. Qu, and Y. Hu, “Towards fast and accurate image-text retrieval with self-supervised fine-grained alignment,” IEEE Transactions on Multimedia, 2023.
+[15]
+D. Wu, H. Li, C. Gu, H. Liu, C. Xu, Y. Hou, and L. Guo, “Feature first: Advancing image-text retrieval through improved visual features,” IEEE Transactions on Multimedia, 2023.
+[16]
+A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin, J. Clark et al., “Learning transferable visual models from natural language supervision,” in International conference on machine learning. PMLR, 2021, pp. 8748–8763.
+[17]
+J. Li, R. Selvaraju, A. Gotmare, S. Joty, C. Xiong, and S. C. H. Hoi, “Align before fuse: Vision and language representation learning with momentum distillation,” Advances in neural information processing systems, vol. 34, pp. 9694–9705, 2021.
+[18]
+F. Chen, X. Chen, C. Xu, and D. Jiang, “Learning to ground visual objects for visual dialog,” in Findings of the Association for Computational Linguistics: EMNLP 2021, 2021, pp. 1081–1091.
+[19]
+R. Zhao, W. Zhang, J. Li, L. Zhu, Y. Li, Y. He, and L. Gui, “Narrativeplay: An automated system for crafting visual worlds in novels for role-playing,” in Proceedings of the AAAI Conference on Artificial Intelligence, vol. 38, no. 21, 2024, pp. 23 859–23 861.
+[20]
+A. Laddha, M. Hanoosh, D. Mukherjee, P. Patwa, and A. Narang, “Understanding chat messages for sticker recommendation in messaging apps,” in Proceedings of the AAAI Conference on Artificial Intelligence, vol. 34, no. 08, 2020, pp. 13 156–13 163.
+[21]
+S. Gao, X. Chen, C. Liu, L. Liu, D. Zhao, and R. Yan, “Learning to respond with stickers: A framework of unifying multi-modality in multi-turn dialog,” in Proceedings of the Web Conference 2020, 2020, pp. 1138–1148.
+[22]
+P. Melo, J. M. Couto, D. Kansaon, V. Mafra, J. Reis, and F. Benevenuto, “A sticker is worth a thousand words: Characterizing the use of stickers in whatsapp political groups in brazil,” arXiv preprint arXiv:2406.08429, 2024.
+[23]
+S. Aman and S. Szpakowicz, “Using roget’s thesaurus for fine-grained emotion recognition,” in Proceedings of the Third International Joint Conference on Natural Language Processing: Volume-I, 2008.
+[24]
+D. Demszky, D. Movshovitz-Attias, J. Ko, A. Cowen, G. Nemade, and S. Ravi, “Goemotions: A dataset of fine-grained emotions,” in Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics, 2020, pp. 4040–4054.
+[25]
+Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, “Image quality assessment: from error visibility to structural similarity,” IEEE transactions on image processing, vol. 13, no. 4, pp. 600–612, 2004.
+[26]
+S. Sabour, C. Zheng, and M. Huang, “Cem: Commonsense-aware empathetic response generation,” in Proceedings of the AAAI Conference on Artificial Intelligence, vol. 36, no. 10, 2022, pp. 11 229–11 237.
+[27]
+Y. Qian, W.-N. Zhang, and T. Liu, “Harnessing the power of large language models for empathetic response generation: Empirical investigations and improvements,” arXiv preprint arXiv:2310.05140, 2023.
+[28]
+J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “Bert: Pre-training of deep bidirectional transformers for language understanding,” arXiv preprint arXiv:1810.04805, 2018.
+[29]
+G. Jessica and E. Franzia, “The analysis of line sticker character “cony special edition.”,” Humaniora, vol. 8, no. 3, pp. 291–301, 2017.
+[30]
+N. Afifah and R. P. Sari, “Gesture as language in drakeposting internet meme (a study of semiotics),” Proceedings Universitas Pamulang, vol. 1, no. 1, 2020.
+[31]
+J. Bai, S. Bai, S. Yang, S. Wang, S. Tan, P. Wang, J. Lin, C. Zhou, and J. Zhou, “Qwen-vl: A frontier large vision-language model with versatile abilities,” arXiv preprint arXiv:2308.12966, 2023.
+[32]
+A. Dosovitskiy, L. Beyer, A. Kolesnikov, D. Weissenborn, X. Zhai, T. Unterthiner, M. Dehghani, M. Minderer, G. Heigold, S. Gelly et al., “An image is worth 16x16 words: Transformers for image recognition at scale,” arXiv preprint arXiv:2010.11929, 2020.
+[33]
+D. Zhu, J. Chen, X. Shen, X. Li, and M. Elhoseiny, “Minigpt-4: Enhancing vision-language understanding with advanced large language models,” arXiv preprint arXiv:2304.10592, 2023.
+[34]
+H. Liu, C. Li, Y. Li, and Y. J. Lee, “Improved baselines with visual instruction tuning,” arXiv preprint arXiv:2310.03744, 2023.
+[35]
+D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,” arXiv preprint arXiv:1412.6980, 2014.
+[36]
+T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, P. Dollár, and C. L. Zitnick, “Microsoft coco: Common objects in context,” in Computer Vision–ECCV 2014: 13th European Conference, Zurich, Switzerland, September 6-12, 2014, Proceedings, Part V 13. Springer, 2014, pp. 740–755.
+[37]
+Z. Fei, Z. Li, J. Zhang, Y. Feng, and J. Zhou, “Towards expressive communication with internet memes: A new multimodal conversation dataset and benchmark,” arXiv preprint arXiv:2109.01839, 2021.
+[38]
+Z. Shao, X. Zhang, M. Fang, Z. Lin, J. Wang, and C. Ding, “Learning granularity-unified representations for text-to-image person re-identification,” in Proceedings of the 30th ACM International Conference on Multimedia, 2022, pp. 5566–5574.
+[39]
+D. Jiang and M. Ye, “Cross-modal implicit relation reasoning and aligning for text-to-image person retrieval,” in Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2023, pp. 2787–2797.
+[40]
+S. Chun, S. J. Oh, R. S. De Rezende, Y. Kalantidis, and D. Larlus, “Probabilistic embeddings for cross-modal retrieval,” in Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2021, pp. 8415–8424.
+[41]
+W. Kim, B. Son, and I. Kim, “Vilt: Vision-and-language transformer without convolution or region supervision,” in International conference on machine learning. PMLR, 2021, pp. 5583–5594.
+[42]
+J. Li, D. Li, S. Savarese, and S. Hoi, “Blip-2: Bootstrapping language-image pre-training with frozen image encoders and large language models,” in International conference on machine learning. PMLR, 2023, pp. 19 730–19 742.
+[43]
+J. Y. Koh, R. Salakhutdinov, and D. Fried, “Grounding language models to images for multimodal inputs and outputs,” in International Conference on Machine Learning. PMLR, 2023, pp. 17 283–17 300.
+[44]
+Y.-J. Lee, D. Lee, J. Youn, K. Oh, and H.-J. Choi, “Thanos: Enhancing conversational agents with skill-of-mind-infused large language model,” arXiv preprint arXiv:2411.04496, 2024.
+[45]
+Y.-J. Lee, D. Lee, J. Youn, K.-J. Oh, B. Ko, J. Hyeon, and H.-J. Choi, “Stark: Social long-term multi-modal conversation with persona commonsense knowledge,” in Findings of the Association for Computational Linguistics: EMNLP 2024, 2024, pp. 12 137–12 162.
+[46]
+M. Levy, R. Ben-Ari, N. Darshan, and D. Lischinski, “Chatting makes perfect: Chat-based image retrieval,” Advances in Neural Information Processing Systems, vol. 36, pp. 61 437–61 449, 2023.
+[47]
+J. Li, R. Zhao, Y. Yang, Y. He, and L. Gui, “Overprompt: Enhancing chatgpt through efficient in-context learning,” arXiv preprint arXiv:2305.14973, 2023.
+[48]
+J. Xu, Z. Cui, Y. Zhao, X. Zhang, S. He, P. He, L. Li, Y. Kang, Q. Lin, Y. Dang et al., “Unilog: Automatic logging via llm and in-context learning,” in 2024 IEEE/ACM 46th International Conference on Software Engineering (ICSE). IEEE Computer Society, 2024, pp. 140–151.
+[49]
+G. Izacard, M. Caron, L. Hosseini, S. Riedel, P. Bojanowski, A. Joulin, and E. Grave, “Unsupervised dense information retrieval with contrastive learning,” arXiv preprint arXiv:2112.09118, 2021.
+[50]
+J. Chen, Y. Cai, R. Xu, J. Wang, J. Xie, and Q. Li, “Deconfounded emotion guidance sticker selection with causal inference,” in Proceedings of the 32nd ACM International Conference on Multimedia, 2024, pp. 3084–3093.
+Bin Liang 
+is a postdoctoral fellow at the Department of Systems Engineering and Engineering Management in the Chinese University of Hong Kong. He received the Ph.D. degree in Computer Science from Harbin Institute of Technology, China. His current research interests include natural language processing, sentiment analysis, deep learning, and machine learning.
+Bingbing Wang 
+is a Ph.D. Student at the School of Computer Science and Technology, Harbin Institute of Technology, Shenzhen, China. Her current research interests include natural language processing, stance detection, large language model and multi-modal learning.
+Ruifeng Xu 
+received the Ph.D. degree in computer science from The Hong Kong Polytechnic University. He is currently a Professor with the College of Artificial Intelligence, Harbin Institute of Technology, Shenzhen, China. He has published more than 400 papers in natural language processing, sentiment analysis, and social media analysis.
+Kam-Fai Wong 
+received the PhD degree from the University of Edinburgh in 1987. He is currently a professor in the Department of Systems Engineering and Engineering Management, The Chinese University of Hong Kong. His research interests include Chinese computing, natural language processing, rumor detection, and information retrieval. He is a fellow of ACL. He is the founding Editor-In-Chief of TALIP and serves as associate editor of the International Journal on Computational Linguistics and Chinese Language Processing.
+He is the Chair of Conference: General Chair of AACL2020, Co-Chair of NDBC2016, BigComp2016, NLPCC2015, and IJCNLP2011; the Finance Chair of SIGMOD2007; and the PC Co-chair of IJCNLP2006.
+
