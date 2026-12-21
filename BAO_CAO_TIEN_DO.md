@@ -178,3 +178,32 @@ Lịch mới: nộp report **23/12**, thi và vấn đáp **26/12**. Dữ liệu
 
 **Tiếp theo (phần B):** `src/adapters/context_ab.py`, metrics cho nhiều đáp án đúng (Hit@20, Recall@20, MRR, CI bootstrap), giao thức đánh giá trên 200 query B, cập nhật config.
 
+
+---
+
+## 12. Cập nhật 21/12/2026 – Phần B (bước 1–3): adapter, metrics, config cho gói A/B
+
+| Việc | Kết quả |
+|---|---|
+| Dữ liệu | Giải nén gói A mới vào `data/context_A/` (27.146 dòng) và gói B vào `data/context_B/` (200 query + `targets.jsonl`). Gói A cũ (05/12) được đổi tên thành `data/context_A_0512/`, không dùng nữa |
+| Test cũ bị skip | `tests/test_adapters.py`: test dữ liệu thật đổi sang số của gói mới (**11.077** occurrence, **7.034** meme). Test này giờ chạy được |
+| Config | `configs/context_ab.yaml`: adapter `context_ab`, `root: data`, `out_dir: outputs/context_ab`. Phần encoder và dual-encoder giống `default.yaml` |
+| Adapter | `src/adapters/context_ab.py`. `load_with_queries(root)` trả về `Dataset` (occurrence A đã gộp, `test_contexts` = 200 query B) và `QuerySet` (`target_occurrences`, `target_memes`, `query_memes`). Mỗi `a_id` được quy về occurrence của nó, vì README của A coi các `a_id` cùng occurrence là đáp án tương đương. `a_id` lạ thì báo lỗi. Đọc toàn bộ mất ~0,6 giây |
+| Chống rò rỉ | **140/200 context B trùng y hệt một context trong A.** `leak_free_occurrences(ds)` bỏ **628** occurrence có context trùng một query B, còn lại **10.449** dùng để train hoặc kNN |
+| Metrics | `src/metrics.py` thêm `answer_recall_at_k` (tỷ lệ đáp án tìm được, chia cho min(k, số đáp án)), `reciprocal_ranks` (MRR@k), `summarize_multi` (Hit@20, Recall@20, MRR@20, mỗi chỉ số kèm CI bootstrap 95%) |
+| Test | Thêm `tests/test_adapter_context_ab.py` (5 test, có 1 test trên dữ liệu thật) và 5 test metric. `pytest -q`: **106 pass** |
+
+**Quy trình dùng**
+```python
+from pathlib import Path
+from src.adapters.context_ab import load_with_queries, leak_free_occurrences
+ds, qs = load_with_queries(Path("data"))      # data/context_A + data/context_B
+train_occ = leak_free_occurrences(ds)          # bắt buộc trước khi train hoặc chạy kNN
+# chấm theo meme: truth = {q: {sha(m) for m in qs.target_memes[q]}}; preds = {q: [sha theo thứ hạng]}
+```
+
+**Ghi chú**
+- Targets đã khép kín theo occurrence ở 192/200 query. 8 query còn lại chỉ liệt kê một phần các `a_id` của occurrence; adapter vẫn quy chúng về occurrence.
+- Gói A/B không có `thread_id`. Split dùng khoá dự phòng trong `data_io` (băm root text + SHA ảnh root).
+
+**Tiếp theo (bước 4):** chạy B1 popularity, B2 zero-shot, B3 kNN trên 200 query B, train bằng `train_occ`, ghi bảng Hit@20 / Recall@20 / MRR@20 kèm CI.
