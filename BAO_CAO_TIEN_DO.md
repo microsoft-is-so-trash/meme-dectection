@@ -207,3 +207,33 @@ train_occ = leak_free_occurrences(ds)          # bắt buộc trước khi train
 - Gói A/B không có `thread_id`. Split dùng khoá dự phòng trong `data_io` (băm root text + SHA ảnh root).
 
 **Tiếp theo (bước 4):** chạy B1 popularity, B2 zero-shot, B3 kNN trên 200 query B, train bằng `train_occ`, ghi bảng Hit@20 / Recall@20 / MRR@20 kèm CI.
+
+---
+
+## 13. Cập nhật 21/12/2026 – Phần B bước 4: baseline trên 200 query B
+
+Chạy bằng lệnh `python scripts/eval_context_ab.py --config configs/context_ab_cpu.yaml`, chỉ dùng CPU, hết khoảng 1 phút 40 giây (encode 97 giây). Kết quả được ghi vào `outputs/context_ab_cpu/baselines_context_ab.md`.
+Encoder là `hashing` (feature hashing từ + ảnh thu nhỏ 8×8, **không phải model pretrained**). Thư viện gồm 7.034 meme, chấm theo SHA-256, k = 20, CI là bootstrap 95% trên 200 query.
+
+| Lọc train | Số occurrence train | Baseline | Hit@20 [CI 95%] | MRR@20 [CI 95%] |
+|---|---|---|---|---|
+| context | 10.449 | B1 popularity | **0,435** [0,365–0,505] | 0,160 [0,124–0,198] |
+| context | 10.449 | B2 zero-shot (hashing) | 0,005 [0,000–0,015] | 0,005 [0,000–0,015] |
+| context | 10.449 | B3 centroid | 0,120 [0,075–0,165] | 0,040 [0,019–0,063] |
+| context | 10.449 | B4 kNN (50 láng giềng) | 0,100 [0,060–0,145] | 0,049 [0,026–0,076] |
+| thread | 10.078 | B1 popularity | **0,425** [0,355–0,495] | 0,160 [0,124–0,198] |
+| thread | 10.078 | B2 zero-shot (hashing) | 0,005 [0,000–0,015] | 0,005 [0,000–0,015] |
+| thread | 10.078 | B3 centroid | 0,110 [0,070–0,155] | 0,016 [0,008–0,024] |
+| thread | 10.078 | B4 kNN (50 láng giềng) | 0,035 [0,010–0,060] | 0,009 [0,003–0,017] |
+
+- **context**: bỏ các occurrence A có context trùng y hệt query. Ở mức này vẫn còn các occurrence cùng bài gốc nhưng khác parent.
+- **thread**: bỏ thêm mọi occurrence A cùng bài gốc với query, tức cùng khoá băm root text + SHA ảnh root. Chế độ này gần với test ẩn nhất (context hoàn toàn mới), nên **dùng làm số chính**.
+
+**Nhận xét**
+- Recall@20 (tỷ lệ đáp án) trùng hoàn toàn với Hit@20. Lý do là mọi A đúng của một query đều dùng cùng một meme, nên ở mức meme mỗi query chỉ có đúng 1 đáp án. Vì vậy bảng chỉ ghi Hit@20.
+- **Popularity rất mạnh (≈ 0,43)**. Mô hình chính phải vượt khoảng tin cậy của nó, tức cần Hit@20 > 0,50.
+- B2 zero-shot với hashing gần bằng 0. Kết quả này đúng như dự kiến: meme không có OCR nên phần text của meme rỗng, còn ảnh thu nhỏ của context không giống ảnh meme. Con số này **không phải B2 thật**, chỉ chứng tỏ pipeline chạy được. B2 thật cần encode bằng Qwen3-VL-Embedding-2B trên Kaggle (`configs/context_ab.yaml`). GPU trên máy local (RTX 2060) không dùng được vì torch báo driver quá cũ.
+- kNN giảm mạnh từ 0,100 xuống 0,035 khi chuyển từ lọc context sang lọc thread. Như vậy phần lớn "tín hiệu" của kNN với hashing đến từ việc khớp lại cùng bài gốc. Đây là bằng chứng cho thấy bắt buộc phải lọc theo thread.
+- Centroid ít bị ảnh hưởng hơn (0,120 → 0,110). Dù vậy, cả B3 lẫn B4 đều thua popularity khi dùng encoder hashing.
+
+**Tiếp theo:** encode bằng Qwen trên Kaggle để có B2/B3/B4 thật. Sau đó thử kết hợp popularity với kNN/centroid, và tune trọng số bằng CV trên A (không tune trên B).
