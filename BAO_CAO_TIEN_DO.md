@@ -1,6 +1,6 @@
 # Báo cáo tiến độ ViMemeRec – xây dựng pipeline
 
-> Cập nhật: 10/12/2026. Nhánh `claude/festive-pasteur-su7e1y`.
+> Cập nhật: 21/12/2026 (thêm mục 11). Bản 10/12 trên nhánh `claude/festive-pasteur-su7e1y`; cập nhật 21/12 trên nhánh `claude/brave-einstein-8crd12`.
 > Phạm vi giai đoạn này: **chỉ dựng pipeline và chạy thử trên data giả, chưa train mô hình thật**. Mọi số liệu trong báo cáo này lấy từ data giả, chỉ chứng minh code chạy đúng và **không dùng cho report môn học**.
 
 ---
@@ -14,9 +14,11 @@
 | Metric | Recall@20 = Hit@20 trên 100 context ẩn |
 | Điểm | 0,3 Annotation + 0,4 Hidden test + 0,3 Vấn đáp |
 | File nộp | `submission.zip` chứa `submission.csv` (`context_id,rank,meme_filename`, đúng 2.000 dòng) |
-| Mốc | Annotation đã xong · Report nộp trước 14/12 · Thi và vấn đáp 21/12 |
+| Mốc | Annotation đã xong · **Lịch đã dời:** report nộp 23/12 · thi và vấn đáp 26/12 |
 
 ## 2. Hiện trạng dữ liệu
+
+> **Cập nhật 21/12:** đã có gói A đầy đủ (27.146 dòng) và gói B kèm `targets.jsonl`. Phân tích chi tiết ở `BAO_CAO_CONTEXT_AB.md`; phần dưới đây là hiện trạng ngày 10/12.
 
 `context_A.zip` (05/12) **chưa phải** dataset chính thức của giai đoạn 2:
 
@@ -154,3 +156,25 @@ Data thật: đổi sang `configs/default.yaml` sau khi viết `src/adapters/off
 2. Hỏi thầy: định dạng data chính thức và test, thư viện ứng viên ngày thi, có `ocr_text` và tập validation không.
 3. Khi có data: viết `adapters/official.py` → encode → CV → ablation → error analysis → train_final.
 4. Diễn tập ngày thi 20/12; thi và vấn đáp 21/12.
+
+---
+
+## 11. Cập nhật 21/12/2026 – Phần A: chuẩn bị bài nộp tối thiểu
+
+Lịch mới: nộp report **23/12**, thi và vấn đáp **26/12**. Dữ liệu `data/context_A/` (gói A đầy đủ) và `data/context_B/` (batch 139) đã giải nén, không đưa lên git.
+
+| Việc | Kết quả |
+|---|---|
+| Môi trường | Cài `requirements.txt`; `pytest -q`: **95 pass, 1 skip** |
+| Adapter cũ `context_a` trên gói A mới | Đọc được không cần sửa: 27.146 dòng → **11.077 occurrence**, **7.034** meme (theo SHA-256, không có hai file cùng SHA) |
+| File nộp dự phòng popularity | `outputs/context_ab/fallback_popularity/submission.zip`: top-20 meme phổ biến nhất của A, dùng thử cho 200 `query_id` của B (4.000 dòng) → validator **HỢP LỆ** |
+| Đường lùi CPU | Không cần GPU; đọc dữ liệu đến đóng zip khoảng **17 giây** |
+
+**Ghi chú**
+- Meme phổ biến nhất chỉ chiếm 72/11.077 occurrence, nên popularity dự kiến cho Recall@20 thấp. Con số thật sẽ đo ở phần B.
+- Test bị skip (`tests/test_adapters.py:92`) viết cho gói A cũ (9.330 occurrence) và tìm dữ liệu ở `data/context_A/contexts.jsonl`. Sẽ sửa theo gói mới ở phần B.
+- Thư viện ứng viên ngày thi chưa được công bố; file dự phòng hiện dùng thư viện A.
+- Việc "kNN/centroid chạy CPU tốt hơn popularity" gộp vào phần B vì cần adapter và metrics nhiều đáp án để so sánh.
+
+**Tiếp theo (phần B):** `src/adapters/context_ab.py`, metrics cho nhiều đáp án đúng (Hit@20, Recall@20, MRR, CI bootstrap), giao thức đánh giá trên 200 query B, cập nhật config.
+
