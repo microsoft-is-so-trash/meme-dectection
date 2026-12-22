@@ -71,6 +71,12 @@ def _query_context(row: dict[str, Any], where: str) -> Context:
     )
 
 
+def annotation_counts(root: Path) -> dict[str, int]:
+    """occurrence_id → số dòng nhãn trong A (số lượt người gán nhãn cùng một occurrence)."""
+    path = root / A_DIR / "contexts.jsonl"
+    return {str(g[0]["a_id"]): len(g) for g in _group_rows(read_jsonl(path), path).values()}
+
+
 def _load_targets(path: Path, a_to_occ: dict[str, str], query_ids: set[str]) -> dict[str, frozenset[str]]:
     targets: dict[str, frozenset[str]] = {}
     for i, row in enumerate(read_jsonl(path), start=1):

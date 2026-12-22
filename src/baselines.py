@@ -67,12 +67,13 @@ def knn_scores(fold: FoldData, n_neighbors: int = DEFAULT_NEIGHBORS) -> np.ndarr
 
 
 def top_k_indices(scores: np.ndarray, k: int) -> np.ndarray:
-    """Chỉ số k meme điểm cao nhất mỗi dòng, sắp giảm dần."""
+    """Chỉ số k meme điểm cao nhất mỗi dòng, sắp giảm dần; hoà điểm thì lấy chỉ số nhỏ hơn.
+
+    Phải xử lý hoà tất định: popularity có nhiều meme cùng số lần dùng, argpartition chọn khác nhau
+    giữa các phiên bản numpy (từng ra 0,425 trên máy và 0,415 trên Kaggle)."""
     if k > scores.shape[1]:
         raise ValueError(f"k={k} lớn hơn số meme trong thư viện ({scores.shape[1]})")
-    part = np.argpartition(-scores, k - 1, axis=1)[:, :k]
-    order = np.argsort(-np.take_along_axis(scores, part, axis=1), axis=1, kind="stable")
-    return np.take_along_axis(part, order, axis=1)
+    return np.argsort(-scores, axis=1, kind="stable")[:, :k]
 
 
 Scorer = Callable[[FoldData], np.ndarray]

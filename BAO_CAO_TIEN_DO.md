@@ -237,3 +237,27 @@ Encoder là `hashing` (feature hashing từ + ảnh thu nhỏ 8×8, **không ph�
 - Centroid ít bị ảnh hưởng hơn (0,120 → 0,110). Dù vậy, cả B3 lẫn B4 đều thua popularity khi dùng encoder hashing.
 
 **Tiếp theo:** encode bằng Qwen trên Kaggle để có B2/B3/B4 thật. Sau đó thử kết hợp popularity với kNN/centroid, và tune trọng số bằng CV trên A (không tune trên B).
+
+---
+
+## 14. Cập nhật 22/12/2026 – Baseline với Qwen3-VL-Embedding-2B và khác biệt phân bố A/B
+
+Chạy trên Kaggle T4, fp16, `configs/context_ab.yaml`, encode hết 2.014 giây (khoảng 34 phút). Hit@20 trên 200 query B, CI bootstrap 95%.
+
+| Baseline | Lọc context (10.449 occ.) | Lọc thread (10.078 occ.) | Hashing, lọc thread (mục 13) |
+|---|---|---|---|
+| popularity | 0,435 [0,365–0,505] | 0,415 [0,345–0,485] (*) | 0,425 |
+| zero-shot | 0,015 [0,000–0,035] | 0,015 [0,000–0,035] | 0,005 |
+| centroid | 0,245 [0,185–0,305] | **0,230** [0,175–0,290] | 0,110 |
+| kNN | 0,135 [0,090–0,185] | **0,090** [0,050–0,130] | 0,035 |
+
+(*) Popularity không phụ thuộc encoder. 0,415 và 0,425 khác nhau vì 6 meme cùng số lần dùng tranh một chỗ cuối top-20, và numpy trên hai máy chọn khác nhau. `top_k_indices` nay xử lý hoà tất định; con số dùng từ đây là **0,425**.
+
+**Kiểm tra encoder:** fp16 so với fp32 có cosine thấp nhất 0,9990, không có NaN. Ví dụ văn bản trên model card ra 0,8159 (công bố 0,8160). Ở `max_pixels` = 401.408, ví dụ có ảnh ra 0,752 / 0,723 (công bố 0,716 / 0,705).
+
+**A và B khác phân bố, ảnh hưởng tới mọi kết luận**
+- Popularity đạt 0,425 trên B nhưng chỉ **0,040** khi CV theo bài gốc trên A (mỗi occurrence tính bằng nhau).
+- Khi tính mỗi occurrence theo số lượt được gán nhãn, popularity trên A lên 0,351, gần với B. Meme dùng từ 12 lần trở lên chiếm 5% occurrence của A, 38% số dòng nhãn và 44% query B.
+- Như vậy B nghiêng mạnh về meme phổ biến. Đề không nói 100 context ẩn được chọn theo cách nào, nên popularity có thể rất mạnh hoặc gần như vô dụng trong ngày thi. Từ đây báo cáo cả hai phân bố, không kết luận chỉ dựa vào B.
+
+**Bước tiếp theo:** `scripts/train_context_ab.py`: CV 5 fold trên A, train dual-encoder, chọn trọng số gộp điểm trên A theo cả hai cách tính trung bình, rồi chấm một lần trên B.
