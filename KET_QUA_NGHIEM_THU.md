@@ -1,5 +1,7 @@
 # ViMemeRec: kết quả đã nghiệm thu (22/12/2026)
 
+> **BẢN NHÁP, chưa chốt.** Chờ có kết quả nhóm 3 rồi mới hoàn thiện. Chưa dùng để viết report.
+
 Tài liệu nguồn để viết report. Chỉ ghi số đã chạy trên dữ liệu chính thức; không có số từ dữ liệu giả.
 
 ## 1. Kết luận chính

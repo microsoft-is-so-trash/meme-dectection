@@ -349,6 +349,7 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 ## 18. Nhóm 3: reranker Qwen3-VL-Reranker-2B (chưa có kết quả)
 
 - Cách làm: mô hình 3 seed chọn 100 ứng viên, reranker đóng băng chấm lại từng cặp (`src/qwen_reranker.py`, `scripts/rerank_pairs.py`, `notebooks/03_reranker.ipynb`), rồi thử 9 cách ghép điểm, chọn lồng nhau trên A (`scripts/exp_rerank.py`).
+- Chạy thử trên Kaggle T4: ví dụ model card ra 0,8622 (công bố 0,8613); 5,5 cặp/s mỗi GPU, đo trên 5 query.
 - Trần nếu xếp lại hoàn hảo top-100: A 0,098 (hiện 0,0495), B 0,520 (hiện 0,430).
 - Chỉ thay mô hình nếu hơn rõ trên A và không giảm B.
 
