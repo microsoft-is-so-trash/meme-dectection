@@ -346,12 +346,28 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 - Dual-encoder dùng riêng dao động theo seed 0,0281–0,0313. Mức +0,0032 của "ảnh + chữ + mô tả" ở mục 16 bằng đúng độ dao động này, thêm lý do để không dùng.
 - **Đề xuất:** thay dual-encoder 1 seed bằng trung bình 3 seed, giữ nguyên tham số và trọng số gộp.
 
-## 18. Nhóm 3: reranker Qwen3-VL-Reranker-2B (chưa có kết quả)
+## 18. Nhóm 3: reranker Qwen3-VL-Reranker-2B (22/12/2026)
 
 - Cách làm: mô hình 3 seed chọn 100 ứng viên, reranker đóng băng chấm lại từng cặp (`src/qwen_reranker.py`, `scripts/rerank_pairs.py`, `notebooks/03_reranker.ipynb`), rồi thử 9 cách ghép điểm, chọn lồng nhau trên A (`scripts/exp_rerank.py`).
-- Chạy thử trên Kaggle T4: ví dụ model card ra 0,8622 (công bố 0,8613); 5,5 cặp/s mỗi GPU, đo trên 5 query.
-- Trần nếu xếp lại hoàn hảo top-100: A 0,098 (hiện 0,0495), B 0,520 (hiện 0,430).
-- Chỉ thay mô hình nếu hơn rõ trên A và không giảm B.
+- Đã chấm đủ 109.400 cặp (1.094 query) trên Kaggle T4 x2, hết 10.571 giây, 5,3–5,7 cặp/s mỗi GPU. Ví dụ model card ra 0,8622 (công bố 0,8613).
+- Điều kiện đặt trước khi chạy: chỉ thay mô hình nếu hơn rõ trên A (CI 95% nằm trên 0) và không giảm B.
+
+| Cách xếp | A | Chênh trên A [CI 95%] | B (trên 200) |
+|---|---|---|---|
+| không rerank (3 seed) | 0,0495 | – | 86 |
+| tầng 1 + 0,1 × reranker | 0,0502 | +0,0007 [−0,0002; +0,0016] | 86 |
+| tầng 1 + 0,25 × reranker | 0,0511 | +0,0016 [+0,0002; +0,0030] | 88 |
+| tầng 1 + 0,5 × reranker | 0,0508 | +0,0013 [−0,0005; +0,0032] | 86 |
+| tầng 1 + 1 × reranker | 0,0503 | +0,0008 [−0,0018; +0,0035] | 81 |
+| tầng 1 + 2 × reranker | 0,0467 | −0,0028 [−0,0062; +0,0008] | 73 |
+| chỉ reranker | 0,0332 | −0,0163 [−0,0215; −0,0113] | 39 |
+| dành 1 / 2 / 4 chỗ | 0,0499 / 0,0506 / 0,0496 | không cách nào có CI trên 0 | 86 / 85 / 86 |
+| **chọn lồng nhau** | **0,0507** | **+0,0012 [−0,0003; +0,0027]** | **88** |
+
+- Kết luận: **không thay mô hình**. Trọng số 0,25 có CI trên 0, nhưng nó là cách tốt nhất trong 9 cách thử trên chính A nên con số bị lạc quan. Ước lượng chọn lồng nhau có CI chứa 0, không đạt điều kiện.
+- Có tín hiệu tốt nhưng nhỏ: trọng số 0,25 thêm 31 và mất 15 query trên A, thêm 2 và không mất query nào trên B.
+- Lý do: trong top-100, hạng trung vị của meme đúng là 20 (A) và 5 (B) theo mô hình 3 seed, còn theo reranker là 36 và 31. Reranker hơn xếp ngẫu nhiên (50,5) nhưng kém mô hình hiện tại.
+- 3.2 (fine-tune LoRA cho encoder): chưa làm.
 
 ## 19. Mốc để quay lại từng phương án
 
@@ -360,6 +376,7 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 | `phuong-an-goc` | gộp điểm, dual-encoder 1 seed | 0,0492 | 0,430 |
 | `nhom-1` | thử OCR/mô tả và dành chỗ; mô hình giữ như gốc | 0,0492 (0,0540 nếu bật 2 chỗ) | 0,430 (0,425) |
 | `nhom-2` | trung bình 3 seed (đề xuất) | 0,0495 | 0,430 |
-| `nhom-3-code` | code reranker, chưa có kết quả | – | – |
+| `nhom-3-code` | code reranker, trước khi có kết quả | – | – |
+| `nhom-3-reranker` | kết quả reranker; mô hình giữ như `nhom-2` | 0,0495 (0,0507 nếu bật reranker, chọn lồng nhau) | 0,430 (0,440) |
 
 Trọng số 3 seed lưu ở `outputs/context_ab/final/` (`scripts/save_final_model.py`), điểm trùng với lần báo cáo.
