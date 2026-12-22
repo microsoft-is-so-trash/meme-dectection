@@ -282,6 +282,7 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 
 **Nhận xét**
 - Trên B, chưa có phương pháp nào hơn popularity một cách có ý nghĩa: chênh +0,005 là 1 query trong 200, CI chứa 0. Tiêu chí 3.8 trong ROADMAP (hơn popularity vượt CI) **chưa đạt trên B**.
-- Trên A, fusion cao hơn popularity về trị số (0,050 so với 0,040). CI từng phương pháp gần chạm nhau; cần paired bootstrap trên A để kết luận.
+- Trên A, fusion hơn popularity **có ý nghĩa** (paired bootstrap theo bài gốc): +0,0100 [+0,0063–+0,0140] khi chọn theo trung bình đều, +0,0090 [+0,0063–+0,0121] khi chọn theo lượt gán, tức tăng tương đối khoảng 22–25%. Không nguồn điểm đơn lẻ nào hơn popularity trên A.
 - Học contrastive có tác dụng so với zero-shot: 0,024 → 0,031 trên A, 0,015 → 0,045 trên B. Khi đứng một mình, dual-encoder vẫn thua popularity.
 - kNN nhận trọng số 0 ở cả hai cách chọn, tức không bổ sung gì khi đã có centroid.
+- Chạy lại trên CPU của máy local từ `emb_cache` cho kết quả trùng với Kaggle (chỉ kNN lệch 0,001 ở A), hết 2 phút 26 giây.

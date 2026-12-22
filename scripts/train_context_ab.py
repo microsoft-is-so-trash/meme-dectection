@@ -107,11 +107,12 @@ def run(config_path: str) -> str:
 
     lines = [f"Encoder `{emb.encoder_fingerprint}` · {len(meme_idx)} occurrence A ({len(set(groups))} bài gốc), "
              f"{len(folds)} fold theo bài gốc · {len(truth)} query B · Hit@{k}", "",
-             "| Phương pháp | A, trung bình đều [CI 95%] | A, theo lượt gán | B [CI 95%] | B: hơn popularity [CI 95%] |",
-             "|---|---|---|---|---|"]
+             "| Phương pháp | A, trung bình đều [CI 95%] | A: hơn popularity [CI 95%] | A, theo lượt gán | B [CI 95%] | B: hơn popularity [CI 95%] |",
+             "|---|---|---|---|---|---|"]
     for name in q_hits:
         d = paired_bootstrap(q_hits[name], q_hits["popularity"])
-        lines.append(f"| {name} | {_ci(hits[name], groups)} | {np.average(hits[name], weights=weight):.3f} | "
+        a = paired_bootstrap(hits[name], hits["popularity"], groups=groups)
+        lines.append(f"| {name} | {_ci(hits[name], groups)} | {a.diff:+.4f} [{a.ci_low:+.4f}–{a.ci_high:+.4f}] | {np.average(hits[name], weights=weight):.3f} | "
                      f"{_ci(q_hits[name])} | {d.diff:+.3f} [{d.ci_low:+.3f}–{d.ci_high:+.3f}] |")
     lines += ["", f"Epoch tốt nhất theo fold: {list(epochs)} → train cuối {n_epochs} epoch."]
     lines += [f"Trọng số {name} (chọn trên A, trung bình {SCHEMES[name]}): `{w.to_dict()}`" for name, w in chosen.items()]
