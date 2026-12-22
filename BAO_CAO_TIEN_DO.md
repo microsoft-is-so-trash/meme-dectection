@@ -305,4 +305,21 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 - Chỉ cho meme gặp tối đa 2 lần vào chỗ riêng thì không hơn cho mọi meme.
 - 1–2 chỗ là điểm cân bằng: A tăng 9–10%, B mất 1 query.
 
-**1.1 OCR + mô tả meme** (`scripts/describe_memes.py`, `scripts/encode_meme_variants.py`, `scripts/exp_meme_text.py`, `notebooks/02_mo_ta_meme.ipynb`): code xong, chờ chạy trên Kaggle. Model: Qwen3-VL-4B-Instruct (Apache-2.0), đóng băng. Đo 3 biến thể: ảnh + chữ, ảnh + chữ + mô tả, chỉ chữ.
+**1.1 OCR + mô tả meme** (`scripts/describe_memes.py`, `scripts/encode_meme_variants.py`, `scripts/exp_meme_text.py`, `notebooks/02_mo_ta_meme.ipynb`). Qwen3-VL-4B-Instruct (Apache-2.0, đóng băng) đọc đủ 7.034 meme trên 2 GPU T4; 4.794 meme có chữ, 56 câu trả lời (0,8%) không đọc được nên chỉ dùng ảnh. Encode lại meme theo 3 biến thể và train lại dual-encoder trên cùng các fold:
+
+| Cách làm | Meme encode bằng | A | Chênh trên A [CI 95%] | A theo lượt gán | B | Chênh trên B [CI 95%] |
+|---|---|---|---|---|---|---|
+| Dual-encoder | chỉ ảnh | 0,0313 | mốc | 0,046 | 0,045 | mốc |
+| Dual-encoder | ảnh + chữ | 0,0312 | −0,0001 [−0,0028–+0,0025] | 0,046 | 0,040 | −0,005 [−0,030–+0,015] |
+| Dual-encoder | ảnh + chữ + mô tả | 0,0344 | +0,0032 [0,0000–+0,0063] | 0,053 | 0,030 | −0,015 [−0,045–+0,015] |
+| Dual-encoder | chỉ chữ + mô tả | 0,0281 | −0,0032 [−0,0069–+0,0004] | 0,043 | 0,045 | 0,000 [−0,025–+0,030] |
+| Gộp (mô hình chốt) | chỉ ảnh | 0,0492 | mốc | 0,371 | 0,430 | mốc |
+| Gộp | ảnh + chữ | 0,0489 | −0,0003 [−0,0018–+0,0012] | 0,368 | 0,425 | −0,005 [−0,015–0,000] |
+| Gộp | ảnh + chữ + mô tả | 0,0489 | −0,0003 [−0,0022–+0,0017] | 0,371 | 0,435 | +0,005 [0,000–+0,015] |
+| Gộp | chỉ chữ + mô tả | 0,0483 | −0,0009 [−0,0027–+0,0009] | 0,371 | 0,435 | +0,005 [−0,015–+0,025] |
+
+- Không biến thể nào cải thiện mô hình gộp. Chênh +0,005 trên B là đúng 1 query.
+- Dual-encoder dùng riêng có thể nhích lên khi thêm mô tả (+0,0032), nhưng khoảng tin cậy chạm 0 và đây là 1 trong nhiều phép so, nên chưa coi là bằng chứng. Kết hợp với 2 chỗ cũng chỉ 0,0541 so với 0,0540 khi chỉ dùng ảnh.
+- Nguyên nhân khả dĩ (chưa kiểm chứng): mô tả quá chung chung. 89% câu "tình huống dùng" có từ "hài hước", nên khó phân biệt meme này với meme khác; encoder cũng đã tự đọc được một phần chữ trong ảnh.
+- **Quyết định:** giữ meme chỉ encode bằng ảnh. Đây là một dòng ablation cho report.
+
