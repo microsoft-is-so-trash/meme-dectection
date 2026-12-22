@@ -323,3 +323,26 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 - Nguyên nhân khả dĩ (chưa kiểm chứng): mô tả quá chung chung. 89% câu "tình huống dùng" có từ "hài hước", nên khó phân biệt meme này với meme khác; encoder cũng đã tự đọc được một phần chữ trong ảnh.
 - **Quyết định:** giữ meme chỉ encode bằng ảnh. Đây là một dòng ablation cho report.
 
+## 17. Cải tiến nhóm 2 (22/12/2026)
+
+`scripts/exp_dual_tuning.py`, chạy trên CPU. Mỗi cấu hình đổi đúng một tham số so với gốc (lr 1e-3, temperature 0,05, hạng 256). B chỉ chấm cho cấu hình gốc, bản 3 seed và cấu hình được chọn trên A.
+
+| Mô hình gộp với dual-encoder | A | Chênh trên A [CI 95%] | A theo lượt gán | B |
+|---|---|---|---|---|
+| gốc, seed 0 (mô hình chốt) | 0,0492 | mốc | 0,371 | 0,430 |
+| gốc, seed 1 | 0,0486 | −0,0006 [−0,0025–+0,0013] | 0,371 | 0,425 |
+| gốc, seed 2 | 0,0485 | −0,0007 [−0,0025–+0,0011] | 0,369 | 0,425 |
+| **2.1 trung bình 3 seed** | 0,0495 | +0,0003 [−0,0009–+0,0015] | 0,373 | 0,430 |
+| lr 3e-4 | 0,0489 | −0,0003 [−0,0017–+0,0012] | 0,372 | – |
+| lr 3e-3 | 0,0434 | −0,0059 [−0,0089–−0,0032] | 0,353 | – |
+| temperature 0,02 | 0,0434 | −0,0059 [−0,0089–−0,0032] | 0,353 | – |
+| temperature 0,10 | 0,0495 | +0,0003 [−0,0011–+0,0018] | 0,373 | 0,435 |
+| hạng 64 | 0,0482 | −0,0010 [−0,0026–+0,0006] | 0,368 | – |
+| hạng 512 | 0,0479 | −0,0013 [−0,0030–+0,0004] | 0,367 | – |
+
+- **2.1:** trung bình 3 seed không tăng rõ, nhưng ngang hoặc hơn cả 3 seed riêng lẻ và không còn phụ thuộc may rủi của một seed. Cộng thêm 2 chỗ: A 0,0557 (+0,0064 [+0,0039–+0,0093] so với mô hình chốt), B 0,425. So với 1 seed + 2 chỗ: +0,0017 [−0,0002–+0,0038], chưa có ý nghĩa thống kê.
+- **2.2:** chọn lồng nhau cho 0,0491 (trung bình đều) và 0,0490 (theo lượt gán), không hơn mô hình chốt. Giữ tham số gốc.
+- lr 3e-3 và temperature 0,02: early stopping quay về epoch 0 ở cả 5 fold, tức dual-encoder không học được gì hơn zero-shot nên hai dòng trùng số.
+- Dual-encoder dùng riêng dao động theo seed 0,0281–0,0313. Mức +0,0032 của "ảnh + chữ + mô tả" ở mục 16 bằng đúng độ dao động này, thêm lý do để không dùng.
+- **Đề xuất:** thay dual-encoder 1 seed bằng trung bình 3 seed, giữ nguyên tham số và trọng số gộp.
+
