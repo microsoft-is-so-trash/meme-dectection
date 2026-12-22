@@ -261,3 +261,27 @@ Chạy trên Kaggle T4, fp16, `configs/context_ab.yaml`, encode hết 2.014 giâ
 - Như vậy B nghiêng mạnh về meme phổ biến. Đề không nói 100 context ẩn được chọn theo cách nào, nên popularity có thể rất mạnh hoặc gần như vô dụng trong ngày thi. Từ đây báo cáo cả hai phân bố, không kết luận chỉ dựa vào B.
 
 **Bước tiếp theo:** `scripts/train_context_ab.py`: CV 5 fold trên A, train dual-encoder, chọn trọng số gộp điểm trên A theo cả hai cách tính trung bình, rồi chấm một lần trên B.
+
+---
+
+## 15. Kết quả 22/12/2026 – Dual-encoder và gộp điểm (Qwen)
+
+`scripts/train_context_ab.py`, Kaggle T4. Train trên 10.078 occurrence A (3.090 bài gốc, đã loại bài gốc trùng với query B), CV 5 fold theo bài gốc. Trọng số gộp chọn trên A, B chỉ dùng để chấm. Hit@20.
+
+| Phương pháp | A, trung bình đều [CI 95%] | A, theo lượt gán | B [CI 95%] | B: chênh với popularity [CI 95%] |
+|---|---|---|---|---|
+| popularity | 0,040 [0,035–0,046] | 0,351 | 0,425 [0,355–0,495] | – |
+| zero-shot | 0,024 [0,020–0,028] | 0,022 | 0,015 [0,000–0,035] | −0,410 [−0,480–−0,340] |
+| centroid | 0,037 [0,033–0,042] | 0,230 | 0,230 [0,175–0,290] | −0,195 [−0,255–−0,135] |
+| kNN | 0,025 [0,021–0,029] | 0,068 | 0,090 [0,050–0,130] | −0,335 [−0,405–−0,265] |
+| dual-encoder | 0,031 [0,026–0,037] | 0,046 | 0,045 [0,020–0,075] | −0,380 [−0,450–−0,310] |
+| fusion, chọn theo trung bình đều | **0,050** [0,045–0,056] | 0,349 | 0,415 [0,345–0,485] | −0,010 [−0,035–+0,015] |
+| fusion, chọn theo lượt gán | 0,049 [0,044–0,055] | **0,370** | **0,430** [0,360–0,500] | +0,005 [−0,010–+0,025] |
+
+Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, centroid 2, kNN 0; theo lượt gán → popularity 2, centroid 2, kNN 0. Dual-encoder tốt nhất ở epoch 4–6, bản cuối train 5 epoch.
+
+**Nhận xét**
+- Trên B, chưa có phương pháp nào hơn popularity một cách có ý nghĩa: chênh +0,005 là 1 query trong 200, CI chứa 0. Tiêu chí 3.8 trong ROADMAP (hơn popularity vượt CI) **chưa đạt trên B**.
+- Trên A, fusion cao hơn popularity về trị số (0,050 so với 0,040). CI từng phương pháp gần chạm nhau; cần paired bootstrap trên A để kết luận.
+- Học contrastive có tác dụng so với zero-shot: 0,024 → 0,031 trên A, 0,015 → 0,045 trên B. Khi đứng một mình, dual-encoder vẫn thua popularity.
+- kNN nhận trọng số 0 ở cả hai cách chọn, tức không bổ sung gì khi đã có centroid.
