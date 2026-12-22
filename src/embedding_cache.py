@@ -38,9 +38,20 @@ def encode_with_cache(encoder: Encoder, inputs: Sequence[EncoderInput], role: Ro
         cached = np.load(npy_path)
         if cached.shape == (len(inputs), encoder.dim):
             return cached
-    vectors = np.asarray(encoder.encode(inputs, role), dtype=np.float32)
-    if vectors.shape != (len(inputs), encoder.dim):
-        raise ValueError(f"encoder trả về shape {vectors.shape}, cần {(len(inputs), encoder.dim)}")
+    # Nhiều occurrence dùng chung một context: chỉ encode mỗi input khác nhau một lần rồi trải lại.
+    first_index: dict[tuple, int] = {}
+    unique: list[EncoderInput] = []
+    positions = []
+    for item in inputs:
+        identity = (item.text, item.image_keys)
+        if identity not in first_index:
+            first_index[identity] = len(unique)
+            unique.append(item)
+        positions.append(first_index[identity])
+    encoded = np.asarray(encoder.encode(unique, role), dtype=np.float32)
+    if encoded.shape != (len(unique), encoder.dim):
+        raise ValueError(f"encoder trả về shape {encoded.shape}, cần {(len(unique), encoder.dim)}")
+    vectors = encoded[positions] if positions else encoded
     cache_dir.mkdir(parents=True, exist_ok=True)
     np.save(npy_path, vectors)
     meta = {"encoder": encoder.fingerprint, "role": role, "n": len(inputs), "dim": encoder.dim,
