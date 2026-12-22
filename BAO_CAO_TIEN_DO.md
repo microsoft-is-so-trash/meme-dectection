@@ -286,3 +286,23 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 - Học contrastive có tác dụng so với zero-shot: 0,024 → 0,031 trên A, 0,015 → 0,045 trên B. Khi đứng một mình, dual-encoder vẫn thua popularity.
 - kNN nhận trọng số 0 ở cả hai cách chọn, tức không bổ sung gì khi đã có centroid.
 - Chạy lại trên CPU của máy local từ `emb_cache` cho kết quả trùng với Kaggle (chỉ kNN lệch 0,001 ở A), hết 2 phút 26 giây.
+
+---
+
+## 16. Cải tiến nhóm 1 (22/12/2026)
+
+**1.2 Dành chỗ trong top-20 cho dual-encoder** (`src/slots.py`, `scripts/exp_slots.py`). Giữ 20−s meme đầu của mô hình gộp, s chỗ cuối lấy từ dual-encoder. So từng cặp với mô hình chốt (A 0,0492 · B 0,430):
+
+| Số chỗ | A | Chênh trên A [CI 95%] | A theo lượt gán | B | Chênh trên B [CI 95%] |
+|---|---|---|---|---|---|
+| 1 | 0,0536 | +0,0044 [+0,0027–+0,0061] | 0,370 | 0,425 | −0,005 [−0,015–0,000] |
+| 2 | 0,0540 | +0,0048 [+0,0027–+0,0070] | 0,367 | 0,425 | −0,005 [−0,015–0,000] |
+| 4 | 0,0542 | +0,0050 [+0,0024–+0,0076] | 0,360 | 0,420 | −0,010 [−0,025–0,000] |
+| 6 | 0,0535 | +0,0043 [+0,0013–+0,0073] | 0,351 | 0,400 | −0,030 [−0,055–−0,010] |
+| 10 | 0,0520 | +0,0028 [−0,0011–+0,0069] | 0,329 | 0,385 | −0,045 [−0,075–−0,020] |
+
+- Chọn lồng nhau theo trung bình đều: +0,0043 [+0,0018–+0,0068], toàn A chọn 4 chỗ. Chọn theo lượt gán: giữ 0 chỗ, không cải thiện.
+- Chỉ cho meme gặp tối đa 2 lần vào chỗ riêng thì không hơn cho mọi meme.
+- 1–2 chỗ là điểm cân bằng: A tăng 9–10%, B mất 1 query.
+
+**1.1 OCR + mô tả meme** (`scripts/describe_memes.py`, `scripts/encode_meme_variants.py`, `scripts/exp_meme_text.py`, `notebooks/02_mo_ta_meme.ipynb`): code xong, chờ chạy trên Kaggle. Model: Qwen3-VL-4B-Instruct (Apache-2.0), đóng băng. Đo 3 biến thể: ảnh + chữ, ảnh + chữ + mô tả, chỉ chữ.

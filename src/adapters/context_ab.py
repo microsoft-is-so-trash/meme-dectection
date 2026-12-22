@@ -14,8 +14,11 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from src.adapters._common import AdapterError, check_images_exist, read_jsonl, require_keys
 from src.adapters.context_a import CONTEXT_KEYS, _group_rows, _to_occurrence
+from src.data_io import ImageHasher, thread_key
 from src.schema import Context, Dataset, Occurrence, library_from_occurrences
 
 A_DIR = "context_A"
@@ -129,3 +132,11 @@ def leak_free_occurrences(dataset: Dataset) -> tuple[Occurrence, ...]:
     """
     query_keys = {_context_key(q) for q in dataset.test_contexts}
     return tuple(o for o in dataset.occurrences if _context_key(o.context) not in query_keys)
+
+
+def leak_free_mask(dataset: Dataset, hasher: ImageHasher) -> np.ndarray:
+    """Mặt nạ occurrence A dùng được để train: bỏ mọi occurrence cùng bài gốc hoặc trùng context với query B."""
+    query_keys = {_context_key(q) for q in dataset.test_contexts}
+    query_threads = {thread_key(q, hasher) for q in dataset.test_contexts}
+    return np.array([_context_key(o.context) not in query_keys and thread_key(o.context, hasher) not in query_threads
+                     for o in dataset.occurrences])
