@@ -346,3 +346,19 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 - Dual-encoder dùng riêng dao động theo seed 0,0281–0,0313. Mức +0,0032 của "ảnh + chữ + mô tả" ở mục 16 bằng đúng độ dao động này, thêm lý do để không dùng.
 - **Đề xuất:** thay dual-encoder 1 seed bằng trung bình 3 seed, giữ nguyên tham số và trọng số gộp.
 
+## 18. Nhóm 3: reranker Qwen3-VL-Reranker-2B (chưa có kết quả)
+
+- Cách làm: mô hình 3 seed chọn 100 ứng viên, reranker đóng băng chấm lại từng cặp (`src/qwen_reranker.py`, `scripts/rerank_pairs.py`, `notebooks/03_reranker.ipynb`), rồi thử 9 cách ghép điểm, chọn lồng nhau trên A (`scripts/exp_rerank.py`).
+- Trần nếu xếp lại hoàn hảo top-100: A 0,098 (hiện 0,0495), B 0,520 (hiện 0,430).
+- Chỉ thay mô hình nếu hơn rõ trên A và không giảm B.
+
+## 19. Mốc để quay lại từng phương án
+
+| Tag git | Phương án | A | B |
+|---|---|---|---|
+| `phuong-an-goc` | gộp điểm, dual-encoder 1 seed | 0,0492 | 0,430 |
+| `nhom-1` | thử OCR/mô tả và dành chỗ; mô hình giữ như gốc | 0,0492 (0,0540 nếu bật 2 chỗ) | 0,430 (0,425) |
+| `nhom-2` | trung bình 3 seed (đề xuất) | 0,0495 | 0,430 |
+| `nhom-3-code` | code reranker, chưa có kết quả | – | – |
+
+Trọng số 3 seed lưu ở `outputs/context_ab/final/` (`scripts/save_final_model.py`), điểm trùng với lần báo cáo.
