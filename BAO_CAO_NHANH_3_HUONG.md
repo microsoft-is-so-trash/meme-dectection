@@ -41,14 +41,14 @@ So với popularity, mô hình đề xuất hơn rõ trên A (+0,9 câu [0,6; 1,
 
 | Hướng | Thay đổi trên A | Thay đổi trên B | Quyết định |
 |---|---|---|---|
-| **1.1** Thêm chữ và mô tả của meme | −0,03 [−0,22; +0,17] | +0,5 | Không dùng: chưa thấy cải thiện |
-| **1.2** Dành 2 trong 20 chỗ cho dual-encoder | **+0,48 [+0,27; +0,70]** | −0,5 | Không bật: tăng ở A, giảm ở B |
-| **2.1** Trung bình 3 seed | +0,03 [−0,09; +0,15] | 0 | **Dùng**, để bớt phụ thuộc may rủi |
-| **2.2** Dò tham số (máy tự chọn) | −0,01 | không chấm riêng | Giữ tham số gốc |
+| **1.1** Thêm chữ và mô tả của meme | −0,03 [−0,22; +0,17] | +0,5 [0; +1,5] | Không dùng: chưa thấy cải thiện |
+| **1.2** Dành 2 trong 20 chỗ cho dual-encoder | **+0,48 [+0,27; +0,70]** | −0,5 [−1,5; 0] | Không bật: tăng ở A, giảm ở B |
+| **2.1** Trung bình 3 seed | +0,03 [−0,09; +0,15] | 0 [−1,5; +1,5] | **Dùng**, để bớt phụ thuộc may rủi |
+| **2.2** Dò tham số (máy tự chọn) | −0,01 [−0,12; +0,10] | +0,5 [0; +1,5] | Giữ tham số gốc |
 | **3.1** Reranker trên 100 ứng viên | +0,12 [−0,03; +0,27] | +1,0 [0; +2,5] | Không dùng: chưa đạt điều kiện đặt trước |
 | **3.2** Fine-tune LoRA cho encoder | – | – | Chưa làm |
 
-Hướng 1 và 2 so với mô hình 1 seed; hướng 3 so với mô hình 3 seed. Với hướng 3, số ở A là ước lượng chọn lồng nhau, tức chọn cách xếp trên 4 fold rồi chấm fold còn lại.
+Hướng 1 và 2 so với mô hình 1 seed; hướng 3 so với mô hình 3 seed. Ở mục 2.2 và 3.1, số trên A là ước lượng chọn lồng nhau: chọn cấu hình trên 4 fold rồi chấm fold còn lại. Mục 1.2 đo theo cách này vẫn hơn rõ trên A (+0,43 [+0,18; +0,68]), nhưng khi đó máy chọn 4 chỗ trên toàn A và B giảm 1,0 câu.
 
 **Dự kiến khi thi:** chỉ riêng may rủi của việc bốc 100 câu đã làm kết quả dao động trong khoảng 33–53 câu nếu giống B, 1–10 câu nếu giống A. Khoảng này lớn hơn nhiều so với tác động của mọi hướng ở trên.
 
