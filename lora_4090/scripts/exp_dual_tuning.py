@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.ab_experiment import FROZEN_EPOCHS, FROZEN_WEIGHTS, TABLE_HEAD, compare_line, load_ab  # noqa: E402
 from src.baselines import centroid_scores, popularity_scores, top_k_indices  # noqa: E402
 from src.dual_encoder import train_dual_encoder  # noqa: E402
+from src.gpu import require_gpu  # noqa: E402
 from src.rank import fuse, nested_select  # noqa: E402
 from src.slots import top_k_with_slots  # noqa: E402
 
