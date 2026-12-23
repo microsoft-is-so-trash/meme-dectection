@@ -147,7 +147,8 @@ def main() -> None:
         print(text)
         return
     index, total = (int(p) for p in args.shard.split("/"))
-    todo = [(name, seed, fold) for name, seed in JOBS for fold in range(len(data.folds))]
+    jobs = [job for job in JOBS if job[0] == BASE] if args.base_only else JOBS
+    todo = [(name, seed, fold) for name, seed in jobs for fold in range(len(data.folds))]
     if args.hits:
         for i in range(len(data.folds))[index::total]:
             fold_hits(data, out, i)
