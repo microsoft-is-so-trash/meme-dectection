@@ -36,7 +36,7 @@ def last_epochs(folder: Path) -> dict[int, Path]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Chấm LoRA (Cổng 3)")
-    parser.add_argument("--config", default="configs/context_ab.yaml")
+    parser.add_argument("--config", default="configs/rtx4090.yaml")
     args = parser.parse_args()
     data = load_ab(args.config)
     out = Path(data.cfg["data"]["out_dir"])
