@@ -130,7 +130,7 @@ def report(data, out: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Nhiều seed và dò tham số dual-encoder")
-    parser.add_argument("--config", default="configs/context_ab.yaml")
+    parser.add_argument("--config", default="configs/rtx4090.yaml")
     parser.add_argument("--shard", default="0/1", help="i/n: chỉ train các việc thứ i trong n phần")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--hits", action="store_true", help="chỉ tính trúng/trượt từng fold, chạy sau khi train xong")
