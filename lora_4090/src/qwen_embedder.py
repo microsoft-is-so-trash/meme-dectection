@@ -108,7 +108,7 @@ def build_conversation(item: EncoderInput, instruction: str, min_pixels: int, ma
 
 
 def _load(settings: QwenSettings):
-    """Nạp processor + model (chỉ phần Qwen3VLModel, không có LM head), đặt lên GPU nếu có."""
+    """Nạp processor + model (chỉ phần Qwen3VLModel, không có LM head) lên GPU; không có GPU phù hợp thì dừng."""
     import torch
     from transformers.models.qwen3_vl.modeling_qwen3_vl import Qwen3VLModel, Qwen3VLPreTrainedModel
     from transformers.models.qwen3_vl.processing_qwen3_vl import Qwen3VLProcessor
