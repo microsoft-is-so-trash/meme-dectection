@@ -113,6 +113,8 @@ def _load(settings: QwenSettings):
     from transformers.models.qwen3_vl.modeling_qwen3_vl import Qwen3VLModel, Qwen3VLPreTrainedModel
     from transformers.models.qwen3_vl.processing_qwen3_vl import Qwen3VLProcessor
 
+    from src.gpu import require_gpu
+
     class Qwen3VLForEmbedding(Qwen3VLPreTrainedModel):
         def __init__(self, config) -> None:
             super().__init__(config)
