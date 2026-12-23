@@ -131,7 +131,7 @@ def report(data, out: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Cổng 2: loss theo cụm và logQ")
-    parser.add_argument("--config", default="configs/context_ab.yaml")
+    parser.add_argument("--config", default="configs/rtx4090.yaml")
     parser.add_argument("--shard", default="0/1")
     parser.add_argument("--threads", type=int, default=3)
     parser.add_argument("--report", action="store_true")
