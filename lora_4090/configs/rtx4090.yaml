@@ -1,0 +1,44 @@
+# Cấu hình train LoRA trên một RTX 4090 (24 GB). Chép từ configs/context_ab.yaml của dự án chính, chỉ đổi:
+# out_dir, dtype (float16 -> bfloat16) và batch size khi encode. File gốc thuộc mô hình đi thi nên không sửa.
+# Đường dẫn tính từ thư mục lora_4090/.
+
+seed: 42
+
+data:
+  adapter: context_ab      # src/adapters/context_ab.py: pool A + 200 query B
+  root: data               # chứa context_A/ và context_B/, do ssh/push.sh chép lên
+  out_dir: outputs/rtx4090
+
+split:
+  n_folds: 5
+  group_key: thread_id     # gói A/B không có thread_id → data_io dùng khoá dự phòng (băm root)
+
+encoder:
+  name: qwen3_vl_embedding
+  model_id: Qwen/Qwen3-VL-Embedding-2B   # https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B (Apache-2.0)
+  dtype: bfloat16          # 4090 có bf16: không tràn số như fp16 nên không cần GradScaler
+  attn_implementation: sdpa  # có sẵn trong torch; flash_attention_2 chạy được trên 4090 nhưng phải cài thêm gói
+  min_pixels: 4096
+  max_pixels: 401408       # ~392 token ảnh, đủ cho ảnh meme nhỏ
+  max_length: 4096         # tính cả token ảnh; 512 cắt mất ~118 context (có context dài ~2.300 token)
+  batch_size_meme: 64      # chỉ dùng khi encode không train; tràn bộ nhớ thì tự giảm nửa
+  batch_size_context: 32
+  dim: 2048
+  query_instruction: "Given a Vietnamese social media post, its parent comment and attached images, retrieve a meme image that would be a fitting reply."
+  doc_instruction: "Represent this meme image and its caption for reply retrieval."
+
+retrieval:
+  top_k: 20
+  knn_neighbors: 50
+
+dual_encoder:              # mô hình 3 seed dùng làm mốc so sánh, giữ nguyên tham số
+  proj_dim: 256            # hạng (rank) của adapter residual trong src/dual_encoder.py
+  n_random_negatives: 64
+  temperature: 0.05
+  learn_temperature: true
+  batch_size: 512
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  max_epochs: 50
+  patience: 5
+  seeds: [0, 1, 2]
