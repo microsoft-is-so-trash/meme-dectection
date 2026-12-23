@@ -3,7 +3,9 @@ scripts/__pycache__/
 .pytest_cache/
 
 # Dữ liệu và kết quả: không bao giờ đưa lên git (hook tự push mỗi lần Write/Edit)
-data/
+d
+
+ata/
 outputs/
 *.zip
 *.npy

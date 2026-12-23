@@ -1,0 +1,1 @@
+Context B gồm các nhãn hợp lệ đã được tài khoản này nộp trên web. targets.jsonl có đáp án cho query ghép được với Context A trong gói chung. Nhãn human được giữ lại; không xuất reason, evidence hoặc ghi chú giải thích.

@@ -1,0 +1,1 @@
+Tập Context A gồm toàn bộ nhãn A hợp lệ đã nộp trên web tại thời điểm snapshot. Giữ các dòng trùng occurrence; a_id cùng occurrence được xem là đáp án tương đương. Không có reason, evidence hoặc ghi chú giải thích.
