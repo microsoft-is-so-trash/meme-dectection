@@ -29,6 +29,10 @@ def cache_key(encoder: Encoder, inputs: Sequence[EncoderInput], role: Role) -> s
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
 
+def is_cached(encoder: Encoder, inputs: Sequence[EncoderInput], role: Role, cache_dir: Path) -> bool:
+    return (Path(cache_dir) / f"{role}_{cache_key(encoder, inputs, role)}.npy").is_file()
+
+
 def encode_with_cache(encoder: Encoder, inputs: Sequence[EncoderInput], role: Role, cache_dir: Path) -> np.ndarray:
     """Đọc từ cache nếu có và đúng kích thước; không thì encode rồi ghi .npy + .json."""
     cache_dir = Path(cache_dir)
