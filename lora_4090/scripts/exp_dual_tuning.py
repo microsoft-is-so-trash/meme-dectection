@@ -1,4 +1,4 @@
-"""Thí nghiệm nhóm 2: trung bình nhiều seed (2.1) và dò tham số dual-encoder (2.2), chạy trên CPU.
+"""Thí nghiệm nhóm 2: trung bình nhiều seed (2.1) và dò tham số dual-encoder (2.2), chạy trên RTX 4090.
 
 Input: config context_ab. Output: mỗi (cấu hình, seed, fold) một file điểm trong <out_dir>/exp_dual/, rồi bảng
 results.md. Chạy song song: `--shard 0/2` và `--shard 1/2`; sau đó `--hits` (cũng chia shard được), rồi `--report`.
