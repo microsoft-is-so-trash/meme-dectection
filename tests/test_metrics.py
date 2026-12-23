@@ -67,3 +67,37 @@ def test_paired_bootstrap_accepts_groups() -> None:
 def test_paired_bootstrap_requires_same_length() -> None:
     with pytest.raises(ValueError):
         paired_bootstrap(np.array([1, 0]), np.array([1]), n_boot=10, seed=0)
+
+
+# --- Nhiều đáp án đúng (query B) ---
+from src.metrics import answer_recall_at_k, reciprocal_ranks, summarize_multi  # noqa: E402
+
+
+def test_answer_recall_counts_fraction_of_answers_found() -> None:
+    truth = {"q1": {"A", "B"}, "q2": {"C"}}
+    preds = {"q1": ["A", "x"], "q2": ["x", "y"]}
+    assert answer_recall_at_k(preds, truth, k=2).tolist() == [0.5, 0.0]
+
+
+def test_answer_recall_caps_denominator_at_k() -> None:
+    truth = {"q1": {"A", "B", "C"}}
+    assert answer_recall_at_k({"q1": ["A", "B"]}, truth, k=2).tolist() == [1.0]
+
+
+def test_reciprocal_rank_uses_first_correct_within_k() -> None:
+    truth = {"q1": {"B", "C"}, "q2": {"Z"}}
+    preds = {"q1": ["x", "C", "B"], "q2": ["x", "y", "Z"]}
+    assert reciprocal_ranks(preds, truth, k=2).tolist() == [0.5, 0.0]
+
+
+def test_summarize_multi_reports_all_metrics_with_ci() -> None:
+    truth = {"q1": {"A"}, "q2": {"B"}}
+    out = summarize_multi({"q1": ["A"], "q2": ["x"]}, truth, k=20, n_boot=200)
+    assert set(out) == {"hit@20", "recall@20", "mrr@20"}
+    assert out["hit@20"].mean == pytest.approx(0.5)
+    assert out["hit@20"].ci_low <= 0.5 <= out["hit@20"].ci_high
+
+
+def test_empty_answer_set_raises() -> None:
+    with pytest.raises(ValueError, match="không có đáp án"):
+        answer_recall_at_k({}, {"q1": set()})

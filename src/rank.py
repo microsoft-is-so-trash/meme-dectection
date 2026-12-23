@@ -71,13 +71,16 @@ def grid_hits(components: Mapping[str, np.ndarray], grid: Sequence[FusionWeights
     return out
 
 
-def nested_select(hits: np.ndarray, fold_val_idx: Sequence[np.ndarray]) -> tuple[np.ndarray, list[int]]:
-    """Với mỗi fold, chọn bộ trọng số tốt nhất trên các fold còn lại rồi lấy hit của fold đó."""
+def nested_select(hits: np.ndarray, fold_val_idx: Sequence[np.ndarray],
+                  sample_weight: np.ndarray | None = None) -> tuple[np.ndarray, list[int]]:
+    """Với mỗi fold, chọn bộ trọng số tốt nhất trên các fold còn lại rồi lấy hit của fold đó.
+    sample_weight: trọng số từng context khi chọn (mặc định bằng nhau)."""
+    weight = np.ones(hits.shape[1]) if sample_weight is None else np.asarray(sample_weight, dtype=float)
     nested = np.zeros(hits.shape[1], dtype=np.int8)
     chosen = []
     for f, val_idx in enumerate(fold_val_idx):
         others = np.concatenate([idx for g, idx in enumerate(fold_val_idx) if g != f])
-        best = int(np.argmax(hits[:, others].mean(axis=1)))
+        best = int(np.argmax(hits[:, others] @ weight[others]))
         chosen.append(best)
         nested[val_idx] = hits[best, val_idx]
     return nested, chosen

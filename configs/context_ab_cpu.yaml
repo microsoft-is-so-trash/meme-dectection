@@ -1,0 +1,32 @@
+# Gói A/B chính thức, encoder hashing (không cần GPU/model) để chạy baseline B1/B3/B4 trên CPU.
+# B2 zero-shot với hashing KHÔNG phải baseline pretrained thật: số thật cần Qwen trên Kaggle (configs/context_ab.yaml).
+
+seed: 42
+
+data:
+  adapter: context_ab
+  root: data
+  out_dir: outputs/context_ab_cpu
+
+split:
+  n_folds: 5
+  group_key: thread_id
+
+encoder:
+  name: hashing
+  dim: 512
+
+retrieval:
+  top_k: 20
+  knn_neighbors: 50
+dual_encoder:
+  proj_dim: 256            # hạng (rank) của adapter residual trong src/dual_encoder.py
+  n_random_negatives: 64
+  temperature: 0.05
+  learn_temperature: true
+  batch_size: 512
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  max_epochs: 50
+  patience: 5
+  seeds: [0, 1, 2]

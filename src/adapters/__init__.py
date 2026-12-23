@@ -16,6 +16,7 @@ from src.schema import Dataset
 ADAPTERS: dict[str, str] = {
     "fake": "src.adapters.fake",
     "context_a": "src.adapters.context_a",
+    "context_ab": "src.adapters.context_ab",
     "official": "src.adapters.official",
 }
 

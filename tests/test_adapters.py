@@ -90,8 +90,8 @@ REAL_CONTEXT_A = ROOT / "data" / "context_A"
 
 
 @pytest.mark.skipif(not (REAL_CONTEXT_A / "contexts.jsonl").is_file(), reason="chưa giải nén context_A")
-def test_context_a_real_snapshot_has_9330_occurrences() -> None:
+def test_context_a_real_package_has_11077_occurrences() -> None:
     ds = load_dataset("context_a", REAL_CONTEXT_A)
 
-    assert len(ds.occurrences) == 9330
-    assert len(ds.library_images) == 5903
+    assert len(ds.occurrences) == 11077
+    assert len(ds.library_images) == 7034

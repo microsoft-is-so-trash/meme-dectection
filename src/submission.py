@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import sys
 import zipfile
 from collections.abc import Iterable, Mapping, Sequence
@@ -49,6 +50,23 @@ def write_submission(rankings: Mapping[str, Sequence[str]], out_dir: Path) -> Pa
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.write(csv_path, arcname=CSV_NAME)
     return zip_path
+
+
+def read_submission(zip_path: str | Path) -> dict[str, tuple[str, ...]]:
+    """Đọc lại submission.zip: {context_id: tên file theo rank tăng dần}."""
+    with zipfile.ZipFile(zip_path) as zf:
+        rows = list(csv.DictReader(io.StringIO(zf.read(CSV_NAME).decode("utf-8"))))
+    ranked: dict[str, list[tuple[int, str]]] = {}
+    for row in rows:
+        ranked.setdefault(row["context_id"], []).append((int(row["rank"]), row["meme_filename"]))
+    return {cid: tuple(name for _, name in sorted(items)) for cid, items in ranked.items()}
+
+
+def target_hits(rankings: Mapping[str, Sequence[str]], targets: Mapping[str, Iterable[str]],
+                sha_by_name: Mapping[str, str]) -> dict[str, bool]:
+    """Context nào có meme đúng trong danh sách nộp; so theo SHA vì đề chấm theo nội dung ảnh."""
+    return {cid: bool({sha_by_name[n] for n in names} & {sha_by_name[n] for n in rankings[cid]})
+            for cid, names in targets.items()}
 
 
 def popularity_rankings(table, context_ids: Iterable[str], k: int = DEFAULT_K) -> dict[str, tuple[str, ...]]:

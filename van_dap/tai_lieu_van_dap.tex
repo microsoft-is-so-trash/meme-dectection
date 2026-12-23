@@ -1,0 +1,887 @@
+% Gộp từ 01_ky_thuat.md, 02_cau_hoi_tra_loi.md, 03_to_ghi_nho.md. Dựng: tectonic tai_lieu_van_dap.tex
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[top=2cm,bottom=2.2cm,left=2.5cm,right=2cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,longtable,booktabs,array,calc,xcolor,titlesec,needspace,enumitem,fancyhdr}
+\usepackage{fontspec}
+\setmainfont{lmroman12-regular.otf}[BoldFont=lmroman12-bold.otf,ItalicFont=lmroman12-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setmonofont{lmmono10-regular.otf}[Scale=0.92]
+\usepackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{×}{\ensuremath{\times}}
+\renewcommand{\contentsname}{Mục lục}
+\usepackage[hidelinks]{hyperref}
+\definecolor{nhan}{HTML}{1F4E9E}
+\definecolor{sao}{HTML}{B45309}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\linespread{1.12}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\thechapter}{\arabic{chapter}}
+\usepackage{etoolbox}\pretocmd{\section}{\needspace{8\baselineskip}}{}{}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\setlist{topsep=2pt,partopsep=0pt}
+\titlespacing*{\section}{0pt}{14pt}{4pt}\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\renewcommand{\thesection}{\arabic{section}}
+\setcounter{secnumdepth}{1}\setcounter{tocdepth}{1}
+\titleformat{\chapter}{\Large\bfseries\color{nhan}}{Phần \thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{nhan}}{}{0pt}{}
+\newcommand{\cauhoi}[2]{\needspace{4\baselineskip}\par\vspace{6pt}{\bfseries\color{nhan}Câu #1. #2\par}\nopagebreak}
+\newcommand{\cauhoiS}[2]{\needspace{4\baselineskip}\par\vspace{6pt}{\bfseries\color{sao}$\bigstar$ Câu #1. #2\par}\nopagebreak}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\hypersetup{pdftitle={Tài liệu ôn vấn đáp ViMemeRec},pdfauthor={Phạm Gia Khánh}}
+\begin{document}
+\begin{titlepage}\centering\vspace*{5cm}
+{\Huge\bfseries TÀI LIỆU ÔN VẤN ĐÁP\par}\vspace{10mm}
+{\Large Đề xuất meme trả lời theo ngữ cảnh hội thoại tiếng Việt\par (ViMemeRec)\par}\vspace{14mm}
+{\large Môn Khoa học dữ liệu\par\vspace{4mm}Phạm Gia Khánh, lớp D25CTTN01-B\par}
+\vfill{\large Tháng 12/2026\par}\end{titlepage}
+{\linespread{1}\selectfont\setlength{\parskip}{0pt}\tableofcontents}
+\chapter{Tài liệu kỹ
+thuật}\label{tuxe0i-liux1ec7u-kux1ef9-thuux1eadt}
+
+\section{Bài toán}\label{buxe0i-touxe1n}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Đầu vào:} một context gồm bài gốc (root), bình
+  luận cha (parent, có thể trống) và ảnh của hai phần đó.
+  Không được thấy câu trả lời.
+\item
+  \textbf{Đầu ra:} 20 meme khác nhau, lấy từ thư viện 7.034
+  meme.
+\item
+  \textbf{Chấm:} Recall@20. Mỗi context có một đáp án, nên
+  đúng nếu đáp án nằm trong 20 gợi ý. Vì vậy Recall@20 bằng
+  Hit@20.
+\item
+  \textbf{Mốc ngẫu nhiên:} chọn bừa 20 meme thì trúng
+  20/7.034, khoảng 0,28\%.
+\end{itemize}
+
+Đây là hệ gợi ý, trong đó ``người dùng'' là context và ``món
+hàng'' là meme. Hệ thống lai hai kiểu:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Dựa trên nội dung:} so context với ảnh meme
+  (dual-encoder).
+\item
+  \textbf{Dựa trên lịch sử sử dụng:} popularity và centroid.
+\end{itemize}
+
+\section{Luồng xử lý}\label{luux1ed3ng-xux1eed-luxfd}
+
+\begin{center}\includegraphics[width=\linewidth]{../report/figures/hinh_2_pipeline.png}\end{center}
+
+Vector của 7.034 meme được tính sẵn. Ngày thi chỉ cần encode
+100 context mới.
+
+\needspace{15\baselineskip}
+
+\section{Dữ liệu}\label{dux1eef-liux1ec7u}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3762}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2871}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3366}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tập A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tập B
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Vai trò & Train và tra cứu & Đánh giá \\
+Số dòng nhãn & 27.146 & 200 \\
+Lượt dùng sau khi gộp & 11.077 & 200 \\
+Meme khác nhau & 7.034 & 127, đều có trong A \\
+\end{longtable}
+}
+
+Ba bước chuẩn bị:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Gộp dòng.} Nhiều người gán cùng một lượt dùng thì
+  gộp thành một. Code: \texttt{\_\allowbreak{}load\_\allowbreak{}a} trong
+  \texttt{context\_\allowbreak{}ab.py}.
+\item
+  \textbf{Nhận diện meme bằng SHA-256.} Đây là mã băm nội
+  dung file: hai file giống từng byte có cùng mã, dù khác
+  tên. Code: \texttt{build\_\allowbreak{}meme\_\allowbreak{}table} trong
+  \texttt{data\_\allowbreak{}io.py}. Hạn chế: ảnh bị nén lại hoặc đổi cỡ
+  sẽ có mã khác, nên thư viện vẫn còn các bản gần trùng.
+\item
+  \textbf{Lọc rò rỉ.} 140/200 context của B trùng y hệt một
+  context trong A. Bỏ mọi lượt của A có cùng bài gốc với B:
+  11.077 − 999 = 10.078 lượt, thuộc 3.090 bài gốc. Code:
+  \texttt{leak\_\allowbreak{}free\_\allowbreak{}mask}.
+\end{enumerate}
+
+Hai đặc điểm chi phối mọi kết quả:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Đuôi dài:} 5.147 meme (73,2\%) chỉ được dùng một
+  lần. 31 meme dùng từ 12 lần chiếm 0,4\% thư viện.
+\item
+  \textbf{A và B khác phân bố:} 44\% context B có đáp án là
+  meme dùng từ 12 lần, trong khi ở A chỉ 3,8\%. Vì thế
+  popularity đạt 0,425 trên B nhưng chỉ 0,040 trên A.
+\end{itemize}
+
+\section{Encoder}\label{encoder}
+
+Qwen3-VL-Embedding-2B đưa chữ và ảnh vào cùng một không gian
+vector 2.048 chiều, có hỗ trợ tiếng Việt, giấy phép
+Apache-2.0. Trọng số giữ nguyên.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Phía context} (\texttt{context\_\allowbreak{}input} trong
+  \texttt{inputs.py}): ``Bài đăng: \ldots{}'' và ``Bình
+  luận: \ldots{}'', kèm tối đa 2 ảnh, ảnh bài gốc trước. Bỏ
+  bình luận trùng bài gốc và ảnh trùng SHA.
+\item
+  \textbf{Phía meme:} chỉ có ảnh.
+\item
+  \textbf{Lấy vector:} dùng trạng thái ẩn của token cuối,
+  rồi chuẩn hoá L2 để độ dài bằng 1. Khi đó tích vô hướng
+  chính là cosine. Code: \texttt{qwen\_\allowbreak{}embedder.py}.
+\item
+  \textbf{Cache} (\texttt{embedding\_\allowbreak{}cache.py}): khoá gồm
+  cấu hình encoder, chữ và SHA ảnh. Đổi một trong ba thì tự
+  encode lại.
+\end{itemize}
+
+\section{Dual-encoder: phần tự
+train}\label{dual-encoder-phux1ea7n-tux1ef1-train}
+
+Code: \texttt{dual\_\allowbreak{}encoder.py}.
+
+\subsection{Kiến trúc}\label{kiux1ebfn-truxfac}
+
+Mỗi phía có một adapter riêng (\texttt{ResidualAdapter}):
+
+\[f(x)=\mathrm{normalize}(x+BAx),\qquad A:\ 2048\to 256,\quad B:\ 256\to 2048\]
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Residual:} adapter chỉ cộng thêm phần hiệu chỉnh
+  vào vector gốc.
+\item
+  \textbf{B khởi tạo bằng 0:} trước khi train, f(x) = x, nên
+  mô hình bắt đầu đúng bằng zero-shot.
+\item
+  \textbf{Số tham số:} 2 phía × 2 ma trận × 2.048 × 256 =
+  2.097.152. Thêm một tham số temperature.
+\end{itemize}
+
+\subsection{\texorpdfstring{Hàm mất mát InfoNCE
+(\texttt{info\_\allowbreak{}nce\_\allowbreak{}loss})}{Hàm mất mát InfoNCE (info\_nce\_loss)}}\label{huxe0m-mux1ea5t-muxe1t-infonce-info_nce_loss}
+
+Mỗi batch có 512 cặp (context, meme đúng), thêm 64 meme ngẫu
+nhiên. Với một context, meme của 511 cặp kia và 64 meme ngẫu
+nhiên là mẫu sai.
+
+\[\mathcal{L}=-\log\frac{\exp(s_{+}/\tau)}{\sum_j \exp(s_j/\tau)}\]
+
+Trong đó \(s_+\) là điểm của meme đúng, \(s_j\) là điểm của
+từng meme trong batch, kể cả meme đúng.
+
+Ví dụ: cosine với meme đúng là 0,6, với hai meme sai là 0,5
+và 0,1.
+
+\needspace{8\baselineskip}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2100}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\(\tau\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Xác suất của meme đúng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Loss
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0,05 & 0,881 & 0,127 \\
+1,0 & 0,398 & 0,921 \\
+\end{longtable}
+}
+
+\(\tau\) nhỏ làm chênh lệch nhỏ giữa các cosine trở nên rõ
+hơn. Mô hình bắt đầu ở 0,05 và tự học tiếp, giới hạn trong
+{[}0,01; 1{]}.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Hai chiều:} tính loss từ context sang meme và từ
+  meme sang context, rồi lấy trung bình.
+\item
+  \textbf{Che mẫu sai giả:} nếu một cột có cùng mã SHA với
+  đáp án thì gán \(-\infty\), để không bắt mô hình đẩy xa
+  chính đáp án.
+\end{itemize}
+
+\subsection{\texorpdfstring{Train
+(\texttt{train\_\allowbreak{}dual\_\allowbreak{}encoder})}{Train (train\_dual\_encoder)}}\label{train-train_dual_encoder}
+
+AdamW, learning rate 0,001, weight decay 0,0001.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Khi đánh giá trên A:} tách 15\% bài gốc của phần
+  train để dừng sớm, tối đa 50 epoch, chờ 5 epoch.
+\item
+  \textbf{Bản cuối:} train trên toàn bộ A đã lọc, cố định 5
+  epoch, với seed 0, 1, 2.
+\item
+  \textbf{Vì sao 5:} 14/15 lượt dừng sớm chọn epoch 4 đến 6.
+\end{itemize}
+
+\section{Hai nguồn điểm từ lịch
+sử}\label{hai-nguux1ed3n-ux111iux1ec3m-tux1eeb-lux1ecbch-sux1eed}
+
+Code: \texttt{baselines.py}.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Popularity} = log(1 + số lượt dùng). Log để meme
+  dùng 72 lần không lấn át hoàn toàn. Giống nhau với mọi
+  context.
+\item
+  \textbf{Centroid} = cosine(context mới, trung bình các
+  context từng dùng meme đó). Meme chưa từng gặp nhận −1.
+\end{itemize}
+
+\section{Gộp điểm và xếp
+hạng}\label{gux1ed9p-ux111iux1ec3m-vuxe0-xux1ebfp-hux1ea1ng}
+
+Code: \texttt{zscore\_\allowbreak{}rows}, \texttt{fuse} trong
+\texttt{rank.py}; \texttt{top\_\allowbreak{}k\_\allowbreak{}indices} trong
+baselines.py.
+
+Ba nguồn có thang khác nhau, nên mỗi nguồn được chuẩn hoá
+theo từng context: \(z=(s-\mu)/\sigma\), với \(\mu\) là
+trung bình và \(\sigma\) là độ lệch chuẩn. Điểm cuối là:
+
+\[\mathrm{score}=z(\mathrm{dual})+2\,z(\mathrm{popularity})+2\,z(\mathrm{centroid})\]
+
+Trung bình 3 seed được tính \textbf{trước} khi chuẩn hoá.
+
+Ví dụ với 3 meme (số minh hoạ, không phải dữ liệu thật):
+
+\needspace{10\baselineskip}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Meme
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+dual
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số lượt
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+centroid
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+z(dual)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+z(pop)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+z(cen)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Điểm cuối
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Sticker phổ biến & 0,30 & 44 & 0,40 & −1,34 & 1,16 & 0,60 &
+\textbf{2,18} \\
+Meme hiếm & 0,60 & 1 & −1 & 1,07 & −1,28 & −1,41 &
+\textbf{−4,31} \\
+Meme trung bình & 0,50 & 11 & 0,55 & 0,27 & 0,12 & 0,81 &
+\textbf{2,14} \\
+\end{longtable}
+}
+
+Meme hiếm có điểm dual cao nhất mà vẫn đứng cuối. Đây đúng
+là điểm yếu của hệ thống (trường hợp 4 trong báo cáo).
+
+\textbf{Hoà điểm:} sắp xếp ổn định, lấy chỉ số nhỏ hơn.
+Trước đó popularity từng ra 0,425 trên máy và 0,415 trên
+Kaggle vì các meme cùng số lượt tranh vị trí cuối.
+
+\textbf{Chọn trọng số:} thử lưới trọng số trên A bằng CV 5
+fold. Trọng số (2, 2) là bộ tốt nhất khi tính A theo số lượt
+gán nhãn. Tính trung bình đều thì ra (1, 2). kNN nhận trọng
+số 0 ở cả hai cách nên bị bỏ.
+
+\section{Đánh giá}\label{ux111uxe1nh-giuxe1}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CV 5 fold theo bài gốc} (\texttt{group\_\allowbreak{}kfold}):
+  các lượt cùng bài gốc nằm chung một fold. Code tự dừng nếu
+  một bài gốc xuất hiện ở cả hai phía.
+\item
+  \textbf{Chọn lồng nhau} (\texttt{nested\_\allowbreak{}select}): chọn
+  cấu hình trên 4 fold, chấm trên fold còn lại.
+\item
+  \textbf{Bootstrap} (\texttt{paired\_\allowbreak{}bootstrap} trong
+  \texttt{metrics.py}): lấy mẫu lại 10.000 lần, lấy phân vị
+  2,5\% và 97,5\%. Trên A lấy mẫu theo bài gốc. So hai mô
+  hình trên cùng context. Khoảng chứa 0 thì chưa kết luận
+  được là khác nhau.
+\end{itemize}
+
+\section{Luật cùng bài gốc (phần mở
+rộng)}\label{luux1eadt-cuxf9ng-buxe0i-gux1ed1c-phux1ea7n-mux1edf-rux1ed9ng}
+
+Code: \texttt{same\_\allowbreak{}root.py}, chạy riêng qua
+\texttt{predict\_\allowbreak{}same\_\allowbreak{}root.py}.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Tính khoá bài gốc từ chữ và SHA của ảnh.
+\item
+  Tìm bài gốc đó trong A, bỏ những lượt có bình luận cha
+  trùng với context mới.
+\item
+  Đưa tối đa 10 meme từng dùng dưới bài đó lên đầu, còn lại
+  lấy từ mô hình.
+\end{enumerate}
+
+Không cần train. Bài gốc không có trong A thì kết quả giữ
+nguyên. \textbf{Chỉ dùng lúc thi nếu giảng viên đồng ý.}
+
+\section{Ngày thi}\label{nguxe0y-thi}
+
+Code: \texttt{predict\_\allowbreak{}exam} trong \texttt{predict.py}, chạy
+bằng \texttt{notebook\ 04}.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Nạp gói thi và so SHA-256 từng file, để tránh dùng nhầm
+  bản hỏng (\texttt{exam\_\allowbreak{}bundle.py}).
+\item
+  Đọc đề (\texttt{exam\_\allowbreak{}input.py}).
+\item
+  \textbf{Ghi file dự phòng popularity trước}, để GPU hỏng
+  vẫn có bài nộp.
+\item
+  Kiểm tra encoder đúng cấu hình lúc train, kiểm tra ảnh
+  thiếu.
+\item
+  Encode context, chấm điểm, ghi \texttt{submission.zip}.
+\item
+  Kiểm tra file: đủ 20 dòng mỗi context, không trùng ảnh,
+  tên file có trong thư viện
+  (\texttt{validate\_\allowbreak{}submission.py}).
+\end{enumerate}
+
+\needspace{26\baselineskip}
+
+\section{\texorpdfstring{Thầy bảo ``mở code chỗ\ldots{}''
+thì mở
+đâu}{Thầy bảo ``mở code chỗ\ldots'' thì mở đâu}}\label{thux1ea7y-bux1ea3o-mux1edf-code-chux1ed7-thuxec-mux1edf-ux111uxe2u}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2376}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2673}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4950}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Hỏi về
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hàm
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Lọc rò rỉ & \texttt{src/\allowbreak{}adapters/\allowbreak{}context\_\allowbreak{}ab.py} &
+\texttt{leak\_\allowbreak{}free\_\allowbreak{}mask} \\
+Chia fold & \texttt{src/\allowbreak{}data\_\allowbreak{}io.py} &
+\texttt{group\_\allowbreak{}kfold}, \texttt{check\_\allowbreak{}no\_\allowbreak{}leakage} \\
+Ghép đầu vào encoder & \texttt{src/\allowbreak{}inputs.py} &
+\texttt{context\_\allowbreak{}input} \\
+Adapter & \texttt{src/\allowbreak{}dual\_\allowbreak{}encoder.py} &
+\texttt{ResidualAdapter} \\
+Loss & \texttt{src/\allowbreak{}dual\_\allowbreak{}encoder.py} &
+\texttt{info\_\allowbreak{}nce\_\allowbreak{}loss} \\
+Vòng train, dừng sớm & \texttt{src/\allowbreak{}dual\_\allowbreak{}encoder.py} &
+\texttt{\_\allowbreak{}run\_\allowbreak{}epoch}, \texttt{train\_\allowbreak{}dual\_\allowbreak{}encoder} \\
+Popularity, centroid, kNN & \texttt{src/\allowbreak{}baselines.py} &
+\texttt{popularity\_\allowbreak{}scores}, \texttt{centroid\_\allowbreak{}scores},
+\texttt{knn\_\allowbreak{}scores} \\
+Gộp điểm & \texttt{src/\allowbreak{}rank.py} & \texttt{zscore\_\allowbreak{}rows},
+\texttt{fuse} \\
+Khoảng tin cậy & \texttt{src/\allowbreak{}metrics.py} &
+\texttt{paired\_\allowbreak{}bootstrap} \\
+Dự đoán ngày thi & \texttt{src/\allowbreak{}predict.py} &
+\texttt{predict\_\allowbreak{}exam} \\
+Ba seed & \texttt{src/\allowbreak{}exam\_\allowbreak{}bundle.py} &
+\texttt{score\_\allowbreak{}bundle} \\
+\end{longtable}
+}
+
+\chapter{Câu hỏi và gợi ý trả
+lời}\label{cuxe2u-hux1ecfi-vuxe0-gux1ee3i-uxfd-trux1ea3-lux1eddi}
+
+Che phần trả lời, tự nói thành tiếng, rồi mới so. Câu có dấu
+$\bigstar$ là câu dễ bị hỏi xoáy. Trả lời theo thứ tự:
+\textbf{kết luận, lý do, con số}.
+
+\section{Bài toán và dữ
+liệu}\label{buxe0i-touxe1n-vuxe0-dux1eef-liux1ec7u}
+
+\cauhoi{1}{Bài toán của em là gì?}
+
+Cho bài gốc, bình luận cha và ảnh đi kèm, hệ thống gợi ý 20
+meme để trả lời. Chấm bằng Recall@20: đúng nếu meme người
+thật đã dùng nằm trong 20 gợi ý.
+
+\cauhoi{2}{Vì sao Recall@20 bằng Hit@20?}
+
+Recall là số đáp án tìm được chia cho tổng số đáp án. Mỗi
+context chỉ có một đáp án, nên kết quả chỉ có thể là 0 hoặc
+1, đúng bằng Hit.
+
+\cauhoi{3}{Hệ của em thuộc loại recommender nào?}
+
+Hệ lai. Dual-encoder so nội dung context với ảnh meme, thuộc
+loại dựa trên nội dung. Popularity và centroid dùng lịch sử
+sử dụng. Không có lịch sử theo từng người dùng, nên em không
+dùng matrix factorization kiểu người dùng × món hàng.
+
+\cauhoi{4}{Dữ liệu có gì khó?}
+
+Đuôi dài: 73,2\% trong 7.034 meme chỉ được dùng một lần.
+Ngoài ra một context có thể hợp nhiều meme, nhưng chỉ một
+meme được tính đúng.
+
+\cauhoi{5}{Rò rỉ dữ liệu ở đâu, em xử lý thế nào?}
+
+140/200 context của B trùng y hệt context trong A. Em bỏ mọi
+lượt của A có cùng bài gốc với B, tổng cộng 999 lượt. Khi
+chuyển từ lọc context trùng sang lọc cả bài gốc, kNN trên B
+giảm từ 0,135 xuống 0,090, chứng tỏ chỉ lọc context trùng là
+chưa đủ.
+
+\cauhoi{6}{Vì sao dùng SHA-256? Có nhược điểm gì?}
+
+Để hai file giống hệt nhau nhưng khác tên được tính là một
+meme, và 20 gợi ý không trùng ảnh. Nhược điểm: ảnh bị nén
+lại sẽ có mã khác, nên vẫn còn bản gần trùng. Em đã thử coi
+các bản này là mẫu đúng khi train, nhưng chỉ tăng 0,0002,
+khoảng tin cậy chứa 0.
+
+\cauhoiS{7}{Sao popularity được 0,425 trên B mà chỉ 0,040 trên A?}
+
+Vì đáp án của B nghiêng về meme phổ biến: 44\% là meme dùng
+từ 12 lần, còn ở A chỉ 3,8\%. Khi tính A theo số lượt gán
+nhãn, popularity lên 0,351, gần với B. Em chưa biết 100
+context ẩn giống bên nào, nên báo cáo cả hai.
+
+\section{Gán nhãn}\label{guxe1n-nhuxe3n}
+
+\cauhoi{8}{Em gán nhãn những gì?}
+
+200 cặp ViMemeShift. Mỗi cặp là một meme dùng trong hai
+context. Với mỗi context, nhãn gồm đối tượng, thái độ và
+chức năng. 104/200 cặp có ít nhất một thay đổi: đối tượng
+78, chức năng 44, thái độ 19.
+
+\cauhoi{9}{Việc gán nhãn cho em thấy điều gì?}
+
+Ảnh không đủ để biết nghĩa. Ví dụ cặp 9: cùng ảnh mèo cười,
+ở A là chế giễu người khoe ảnh đẹp trai, ở B là cười theo
+bài đăng con gà. Vì vậy mô hình phải đọc context.
+
+\cauhoiS{10}{Ở cặp 115, em thấy ngạc nhiên và tò mò, sao nhãn lại là chế giễu và ủng hộ?}
+
+Đây là câu của riêng em, hãy mở lại cặp đó và chuẩn bị ý của
+mình. Dữ kiện để dựa vào: hệ thống nhãn không có mục ``ngạc
+nhiên''; ở A lời đáp là ``Thk dị giáo''; ở B ảnh gốc có lời
+rủ ``hãy cùng tôi giết quỷ''. Nếu thấy nhãn đã nộp chưa
+đúng, cứ nói thẳng là em muốn sửa và vì sao.
+
+\cauhoiS{11}{Em có dùng AI khi làm không?}
+
+Trả lời đúng sự thật. Theo ghi chép của dự án: AI soạn nhãn
+nháp cho hầu hết các cặp, hỗ trợ viết code và viết báo cáo.
+Nói tiếp phần em tự làm: những cặp em đã kiểm tra và sửa,
+những quyết định em đã chọn, và chứng minh em giải thích
+được code.
+
+\section{Kiến trúc}\label{kiux1ebfn-truxfac-1}
+
+\cauhoi{12}{Vì sao chọn Qwen3-VL-Embedding-2B?}
+
+Nó đưa cả chữ và ảnh vào cùng một không gian vector, có hỗ
+trợ tiếng Việt, giấy phép Apache-2.0, và chạy vừa GPU T4 ở
+fp16. Nói rõ: em không so sánh với encoder khác.
+
+\cauhoi{13}{Vì sao đóng băng encoder?}
+
+Em chỉ có khoảng 10.000 lượt dùng, trong khi mô hình có
+khoảng 2 tỷ tham số. Train toàn bộ dễ học vẹt và tốn GPU.
+Đóng băng còn cho phép lưu sẵn vector, nên mỗi thí nghiệm
+chạy được trên CPU.
+
+\cauhoi{14}{Adapter hoạt động thế nào? Sao B khởi tạo bằng 0?}
+
+f(x) = normalize(x + B A x). A nén 2.048 xuống 256 chiều, B
+đưa trở lại. B bằng 0 thì ban đầu f(x) = x, tức bắt đầu đúng
+bằng encoder gốc và chỉ học phần sửa.
+
+\cauhoiS{15}{B bằng 0 thì gradient có bằng 0 không, làm sao học?}
+
+Không. Gradient của B phụ thuộc A x, mà A khởi tạo ngẫu
+nhiên nên khác 0. Bước đầu tiên B thay đổi, còn A chưa có
+gradient. Từ bước sau, B khác 0 nên cả hai cùng học.
+
+\cauhoi{16}{Adapter này có phải LoRA không?}
+
+Cùng ý tưởng hạng thấp, nhưng khác vị trí. LoRA chèn vào các
+lớp bên trong mô hình lớn. Adapter của em chỉ biến đổi
+vector đầu ra, nên không cần chạy lại encoder khi train.
+
+\cauhoi{17}{Vì sao cần hai adapter riêng?}
+
+Context và meme đóng hai vai khác nhau: một bên là câu hỏi,
+một bên là câu trả lời. Hai adapter cho phép hiệu chỉnh khác
+nhau. Em chưa đo bản dùng chung một adapter.
+
+\section{Train}\label{train}
+
+\cauhoi{18}{Giải thích InfoNCE bằng lời.}
+
+Với một context, mô hình phải chọn đúng meme của nó giữa
+nhiều meme khác. Loss nhỏ khi meme đúng có điểm cao hơn hẳn
+các meme sai.
+
+\cauhoi{19}{Mẫu sai lấy từ đâu?}
+
+Từ meme của 511 cặp khác trong batch và 64 meme ngẫu nhiên.
+Meme trong batch nghiêng về meme phổ biến, nên thêm meme
+ngẫu nhiên để mô hình gặp cả meme hiếm.
+
+\cauhoi{20}{Mẫu sai giả là gì?}
+
+Hai context trong batch có thể cùng dùng một meme. Nếu không
+xử lý, mô hình bị bắt đẩy xa chính đáp án. Em che các cột có
+cùng mã SHA bằng \(-\infty\).
+
+\cauhoi{21}{Temperature có tác dụng gì?}
+
+Chia điểm cho \(\tau\) trước softmax. \(\tau\) nhỏ làm chênh
+lệch rõ hơn. Em bắt đầu ở 0,05 và cho mô hình học tiếp. Khi
+thử 0,02, điểm gộp giảm 0,0059 trên A, vì dual-encoder không
+học được gì hơn encoder gốc.
+
+\cauhoi{22}{Vì sao chỉ 5 epoch?}
+
+Vì 14/15 lượt dừng sớm chọn epoch 4 đến 6. Train lâu hơn thì
+học vẹt: từ epoch 5 đến 15, Hit@20 trên dữ liệu train tăng
+từ 0,098 lên 0,721, còn trên dữ liệu mới giảm từ 0,031 xuống
+0,019.
+
+\cauhoiS{23}{4 epoch tốt hơn, sao em vẫn dùng 5?}
+
+Mức hơn là +0,0017 {[}+0,0002; +0,0032{]}, tương đương 0,17
+context trên 100. Đường điểm theo epoch lên xuống không đều,
+nên một phần có thể là may rủi. Bản cuối cũng train trên
+nhiều dữ liệu hơn mỗi fold, nên số epoch tốt nhất chưa chắc
+giữ nguyên.
+
+\cauhoi{24}{Vì sao dùng 3 seed nếu điểm không tăng rõ?}
+
+Trên A chỉ +0,0003, khoảng tin cậy chứa 0. Em dùng để kết
+quả bớt phụ thuộc vào một lần khởi tạo.
+
+\section{Xếp hạng}\label{xux1ebfp-hux1ea1ng}
+
+\cauhoi{25}{Vì sao phải chuẩn hoá z?}
+
+Cosine nằm trong khoảng −1 đến 1, còn log số lượt có thể
+trên 4. Cộng thẳng thì popularity lấn át. Chuẩn hoá theo
+từng context đưa các nguồn về cùng thang.
+
+\cauhoi{26}{Popularity giống nhau với mọi context, vậy nó giúp gì?}
+
+Nó là thông tin nền: meme nào có khả năng được dùng cao. Bỏ
+nó đi, B giảm từ 0,430 xuống 0,100.
+
+\cauhoiS{27}{Trọng số 2 và 2 lấy ở đâu? Có nhìn B khi chọn không?}
+
+Chọn bằng lưới trên A với CV 5 fold. Em chọn theo hai cách
+tính trung bình: đều thì ra (1, 2), theo số lượt gán nhãn
+thì ra (2, 2). Cả hai đều đã được chấm trên B, được 0,415 và
+0,430, và bản cuối dùng (2, 2). Vì vậy con số trên B có thể
+hơi lạc quan. Em coi B là tập tham khảo, không phải tập kiểm
+tra hoàn toàn mới.
+
+\cauhoi{28}{Vì sao bỏ kNN?}
+
+Khi dò trọng số trên A, kNN nhận trọng số 0 ở cả hai cách
+chọn, tức không thêm được gì khi đã có centroid.
+
+\cauhoi{29}{Centroid gần như không giúp, sao còn giữ?}
+
+Bỏ centroid làm A giảm 0,0008 {[}−0,0015; −0,0002{]}: nhỏ
+nhưng khoảng tin cậy không chứa 0. Nó không cần train và gần
+như không tốn thời gian.
+
+\section{Kết quả và đánh
+giá}\label{kux1ebft-quux1ea3-vuxe0-ux111uxe1nh-giuxe1}
+
+\cauhoiS{30}{Mô hình phức tạp mà trên B chỉ hơn popularity 1 câu. Vậy có ích gì?}
+
+Trên B, em chưa kết luận được là tốt hơn. Trên A thì hơn rõ:
++0,0091 {[}+0,0064; +0,0122{]}, khoảng 23\%, và gần hết phần
+tăng đến từ dual-encoder. B nghiêng về meme phổ biến nên
+popularity đã rất mạnh. Nghiên cứu của Kohita và Yoshioka
+(2026) cũng thấy popularity rất khó vượt.
+
+\cauhoiS{31}{Điểm trên A chỉ 0,05, có phải quá thấp?}
+
+Thấp, nhưng mốc ngẫu nhiên là 0,0028, tức mô hình cao hơn
+khoảng 17 lần. Phần lớn đáp án ở A là meme rất hiếm, nhiều
+meme chưa xuất hiện trong phần train.
+
+\cauhoi{32}{Khoảng tin cậy bootstrap tính thế nào?}
+
+Lấy mẫu có hoàn lại 10.000 lần, mỗi lần tính lại điểm, rồi
+lấy phân vị 2,5\% và 97,5\%. Trên A lấy mẫu theo bài gốc, vì
+các lượt cùng bài không độc lập.
+
+\cauhoi{33}{Vì sao so sánh từng cặp?}
+
+Hai mô hình chạy trên cùng context, nên độ khó của context
+ảnh hưởng cả hai như nhau. Lấy hiệu trên từng context loại
+bớt phần dao động đó.
+
+\cauhoi{34}{Chọn lồng nhau là gì?}
+
+Chọn cấu hình trên 4 fold, chấm trên fold thứ 5, lặp lại cho
+đủ. Nếu chọn và chấm trên cùng dữ liệu, con số sẽ đẹp giả vì
+đã thử nhiều lần.
+
+\cauhoiS{35}{Reranker hơn cả trên A lẫn B, sao không dùng?}
+
+Trên B thêm 2 câu. Trên A, tính đúng cách là +0,0012
+{[}−0,0003; +0,0027{]}, chứa 0. Trước khi chạy em đã đặt
+điều kiện là khoảng tin cậy trên A phải nằm trên 0, nên em
+giữ đúng điều kiện. Reranker cũng xếp đáp án ở hạng trung vị
+36, còn mô hình hiện tại là 20.
+
+\cauhoi{36}{Dự đoán điểm thi bao nhiêu?}
+
+Em không biết đề giống A hay B. Nếu giống B thì khoảng 43\%.
+Chỉ riêng việc đề có 100 context đã tạo dao động khoảng ±10
+điểm phần trăm. Nếu giống A thì thấp hơn nhiều, khoảng 5\%.
+
+\section{Phân tích lỗi}\label{phuxe2n-tuxedch-lux1ed7i}
+
+\cauhoi{37}{Mô hình sai ở đâu?}
+
+Ở meme hiếm. Đáp án dùng từ 12 lần thì trúng 95,5\% trên B,
+còn đáp án dùng 0 đến 5 lần thì trúng 0/98.
+
+\cauhoi{38}{Vì sao meme hiếm khó đến vậy?}
+
+Popularity và centroid đều kéo nó xuống. Trường hợp 4:
+dual-encoder xếp đáp án hạng 60, nhưng meme chỉ dùng một lần
+nên hạng cuối là 1.127.
+
+\cauhoiS{39}{Mô hình có thật sự đọc context không?}
+
+Có nhưng ít. Với 200 context của B, mô hình chỉ gợi ý 69
+meme khác nhau, trong đó 10 meme có mặt ở ít nhất 90\%
+context. Đây là hạn chế em đã ghi trong báo cáo.
+
+\cauhoi{40}{Sao không cho meme hiếm thêm chỗ?}
+
+Em đã thử dành 2 trong 20 vị trí cho dual-encoder: A tăng
+0,0048, nhưng B mất một context. Đây là đánh đổi giữa meme
+hiếm và meme phổ biến, nên bản cuối không dùng.
+
+\section{Luật cùng bài
+gốc}\label{luux1eadt-cuxf9ng-buxe0i-gux1ed1c}
+
+\cauhoiS{41}{Luật này có phải gian lận không?}
+
+Nó chỉ dùng tập A đã được phát. Em loại các lượt có context
+trùng y hệt, vì đó là tra lại đáp án. Tuy vậy luật chỉ có
+ích khi bài gốc của đề có trong A, nên em báo cáo tách riêng
+và hỏi thầy trước khi dùng.
+
+\cauhoi{42}{Vì sao luật đơn giản này hơn mọi cải tiến mô hình?}
+
+Người bình luận dưới cùng một bài hay dùng lại meme của
+nhau, kể cả meme hiếm. Trên A, điểm tăng từ 0,0495 lên
+0,0801. Chỉ 54\% lượt dùng của A có ứng viên như vậy.
+
+\section{Nếu có thêm thời
+gian}\label{nux1ebfu-cuxf3-thuxeam-thux1eddi-gian}
+
+\cauhoi{43}{Em sẽ làm gì tiếp?}
+
+Chạy xong LoRA để encoder hiểu kiểu dùng meme tiếng Việt.
+Tách sticker cảm xúc khỏi meme có nội dung riêng. Đo riêng
+đóng góp của ảnh và chữ trong context.
+
+\cauhoi{44}{Đưa vào thực tế cần thêm gì?}
+
+Lọc nội dung rác và nhạy cảm (thư viện có cả ảnh quảng cáo),
+cập nhật độ phổ biến theo thời gian, và đo bằng lượt người
+dùng chọn thật.
+
+\section{Tự luyện}\label{tux1ef1-luyux1ec7n}
+
+Lượt 1: trả lời hết các câu có dấu $\bigstar$. Lượt 2: mở
+code và chỉ vào từng dòng của \texttt{ResidualAdapter},
+\texttt{info\_\allowbreak{}nce\_\allowbreak{}loss}, \texttt{fuse}. Lượt 3: nhờ một
+người hỏi ngẫu nhiên 10 câu, mỗi câu trả lời dưới 1 phút.
+
+\chapter{Tờ ghi nhớ}\label{tux1edd-ghi-nhux1edb}
+
+\section{Nói trong 1 phút}\label{nuxf3i-trong-1-phuxfat}
+
+\begin{quote}
+Bài toán của em là gợi ý 20 meme để trả lời một hội thoại
+tiếng Việt. Em dùng Qwen3-VL-Embedding-2B đóng băng để đổi
+chữ và ảnh thành vector, rồi train thêm hai adapter nhỏ bằng
+InfoNCE. Điểm này được cộng với độ phổ biến của meme và độ
+giống với các context cũ. Trên tập A, mô hình hơn cách luôn
+chọn meme phổ biến khoảng 23\%, và khoảng tin cậy không chứa
+0. Trên tập B, mô hình trúng 86/200 so với 85/200, nên em
+chưa kết luận được là tốt hơn. Điểm yếu lớn nhất là meme
+hiếm.
+\end{quote}
+
+\section{Công thức}\label{cuxf4ng-thux1ee9c}
+
+\begin{itemize}
+\tightlist
+\item
+  \(\mathrm{score}=z(\mathrm{dual})+2\,z(\mathrm{popularity})+2\,z(\mathrm{centroid})\)
+\item
+  \(f(x)=\mathrm{normalize}(x+BAx)\), B khởi tạo bằng 0
+\item
+  \(\mathrm{popularity}=\log(1+n)\), với \(n\) là số lượt
+  dùng
+\end{itemize}
+
+\needspace{28\baselineskip}
+
+\section{Số phải thuộc}\label{sux1ed1-phux1ea3i-thuux1ed9c}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7400}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nội dung
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Thư viện & 7.034 meme, 73,2\% chỉ dùng một lần \\
+Tập A & 27.146 dòng \(\to\) 11.077 lượt \(\to\) 10.078 sau
+lọc, 3.090 bài gốc \\
+Tập B & 200 context, 140 trùng y hệt context trong A \\
+Mô hình cuối & A 0,0495 · B 86/200 (0,430) \\
+Popularity & A 0,0404 · B 85/200 (0,425) \\
+Chênh trên A & +0,0091 {[}+0,0064; +0,0122{]} \\
+Chênh trên B & +0,005 {[}−0,010; +0,025{]} \\
+Bỏ dual-encoder & A còn 0,0412 \\
+Bỏ popularity & A còn 0,0255 · B còn 0,100 \\
+Đáp án dùng từ 12 lần & trúng 96,3\% trên A, 95,5\% trên
+B \\
+Đáp án dùng 0--5 lần & B trúng 0/98 \\
+Luật cùng bài gốc & A 0,0801 · B 88/200 \\
+Tham số train được & khoảng 2,1 triệu \\
+Train & batch 512, lr 0,001, \(\tau\) 0,05, 5 epoch, 3
+seed \\
+Gán nhãn & 200/200 cặp, 104 cặp có thay đổi \\
+\end{longtable}
+}
+
+\section{Năm câu không được
+nói}\label{nux103m-cuxe2u-khuxf4ng-ux111ux1b0ux1ee3c-nuxf3i}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  ``Mô hình tốt hơn popularity trên B.'' \(\to\) Chưa kết
+  luận được.
+\item
+  ``Em fine-tune Qwen.'' \(\to\) Qwen đóng băng, chỉ train
+  adapter.
+\item
+  ``LoRA cải thiện kết quả.'' \(\to\) Chưa có kết quả.
+\item
+  ``Luật cùng bài gốc sẽ cho 0,08 lúc thi.'' \(\to\) Tùy bài
+  gốc của đề có trong A không.
+\item
+  ``Đáp án của tập B hoàn toàn chưa bị động tới.'' \(\to\) B
+  đã được chấm nhiều lần.
+\end{enumerate}
+
+\section{Khi không biết}\label{khi-khuxf4ng-biux1ebft}
+
+\begin{quote}
+``Phần này em chưa đo. Nếu làm, em sẽ thử \ldots{} trên tập
+A và so khoảng tin cậy.''
+\end{quote}
+
+\end{document}
