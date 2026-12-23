@@ -380,3 +380,83 @@ Trọng số (gốc dual-encoder = 1): trung bình đều → popularity 1, cent
 | `nhom-3-reranker` | kết quả reranker; mô hình giữ như `nhom-2` | 0,0495 (0,0507 nếu bật reranker, chọn lồng nhau) | 0,430 (0,440) |
 
 Trọng số 3 seed lưu ở `outputs/context_ab/final/` (`scripts/save_final_model.py`), điểm trùng với lần báo cáo.
+
+## 20. Hướng 4: meme đã dùng dưới cùng bài gốc (22/12/2026)
+
+- Cách làm: nếu bài gốc của context mới đã có trong A, đưa tối đa 10 meme từng dùng dưới bài đó lên đầu danh sách, phần còn lại lấy từ mô hình 3 seed. Lượt A có context trùng y hệt bị loại, vì dùng nó là tra lại đáp án. Không train thêm (`src/same_root.py`, `scripts/exp_same_root.py`).
+- Điều kiện đặt trước khi chạy: CI 95% trên A nằm trên 0 và B từ 86/200 trở lên. **Đạt cả hai.**
+
+| Số chỗ tối đa | A | Chênh trên A [CI 95%] | Mỗi bài gốc tính bằng nhau | Theo lượt gán | B (trên 200) |
+|---|---|---|---|---|---|
+| 0 (3 seed) | 0,0495 | mốc | 0,0779 | 0,3726 | 86 |
+| 1 | 0,0643 | +0,0148 [+0,0105; +0,0195] | 0,0862 | 0,3861 | không chấm |
+| 2 | 0,0700 | +0,0204 [+0,0152; +0,0262] | 0,0885 | 0,3895 | không chấm |
+| 5 | 0,0763 | +0,0268 [+0,0193; +0,0357] | 0,0901 | 0,3902 | không chấm |
+| **10 (chọn lồng nhau, cả 5 fold)** | **0,0801** | **+0,0306 [+0,0221; +0,0409]** | 0,0907 | 0,3925 | **88** |
+
+- **Chỉ có ích khi bài gốc nằm trong A.** 54% lượt của A có ứng viên cùng bài gốc: nhóm này tăng từ 0,0390 lên 0,0952, nhóm còn lại không đổi. Vì vậy 0,0801 không phải dự đoán điểm thi.
+- **Trên B chưa thể nói là tốt hơn:** chênh +0,010 [0,000; +0,025], tức thêm 2 query và không mất query nào. 78 query có ứng viên. 2 query trúng thêm không phải do cùng một lượt bị ghi hai lần.
+- **Trúng được meme hiếm:** đáp án gặp 1–2 lần tăng từ 0,0007 lên 0,0408. Đổi lại, đáp án gặp từ 12 lần giảm từ 0,9633 xuống 0,9501.
+- Các mức 1–10 chỗ được nêu sau khi đã xem một lượt đo thử trên A. Mức tăng ở mọi mức đều có CI trên 0, nên kết luận không phụ thuộc vào việc chọn 10.
+- Chưa nối vào `src/predict.py`. Cần hỏi giảng viên context ẩn có thể nằm dưới bài gốc của A không, và luật này có được phép không.
+- **Bản dự đoán riêng có luật này** (`src/predict_same_root.py`, `notebooks/05_ngay_thi_cung_bai_goc.ipynb`) đã chạy thật trên Kaggle T4 với 200 context B: tắt luật 86/200, bật luật 88/200, embedding encode lại có cosine thấp nhất 1,0000 so với lần nghiệm thu. Tạo file nộp mất 54 giây khi bật luật (gồm nạp model và encode) và thêm 6 giây cho bản tắt luật. Chưa thử định dạng đề thật.
+
+## 21. Hướng 4, Cổng 2: loss mới cho dual-encoder (22/12/2026)
+
+`scripts/exp_cluster_loss.py`, CPU, 3 loss × 3 seed × 5 fold = 45 lượt train. Trung bình 3 seed, giữ trọng số gộp (1, 2, 2), so với mô hình 3 seed hiện tại. B không chấm vì không có cấu hình nào được chọn.
+
+| Loss | A (gộp) | Chênh trên A [CI 95%] | Theo lượt gán | Đáp án gặp 3–11 lần | Dual-encoder dùng riêng |
+|---|---|---|---|---|---|
+| Loss gốc | 0,0495 | mốc | 0,3726 | 0,1071 | 0,0322 |
+| (a) bản gần trùng là positive | 0,0497 | +0,0002 [−0,0007; +0,0011] | 0,3719 | 0,1087 | 0,0321 |
+| (b) hiệu chỉnh logQ | 0,0501 | +0,0006 [−0,0010; +0,0023] | 0,3742 | 0,1112 | 0,0454 |
+| (a) + (b) | 0,0493 | −0,0002 [−0,0018; +0,0015] | 0,3738 | 0,1038 | 0,0466 |
+
+- **Không đạt điều kiện:** mọi CI đều chứa 0, nên giữ loss gốc. Phần (c) dùng reply cũng không làm, theo điều kiện đã đặt.
+- (b) làm dual-encoder dùng riêng tốt hơn (0,0322 lên 0,0454) nhưng gộp vào thì không hơn. Lý do hợp lý: (b) tự học độ phổ biến, phần mà mô hình gộp đã có. Kế hoạch ghi ngược điểm này: chính loss gốc mới tách riêng độ phổ biến.
+- Chọn lại trọng số gộp với loss gốc (chủ yếu popularity 1, centroid 0) tăng A +0,0035 [+0,0009; +0,0061] nhưng giảm theo lượt gán từ 0,3726 xuống 0,3594. Đây là đánh đổi giữa meme hiếm và phổ biến như ở mục 16, không phải lợi ích của loss mới. Không đổi trọng số.
+
+**Cổng 3 (LoRA):** code đã viết và thử trên máy, **chưa có kết quả**. Gradient đúng bằng khi đưa cả batch vào một lần; LoRA gắn đúng lớp trên một mô hình Qwen3-VL thu nhỏ. Chạy bằng `notebooks/06_lora.ipynb`, chấm bằng `scripts/exp_lora.py`.
+- Thử fold 0 và 1, 2 epoch, batch 128, lr 1e-4, loss gốc. Không dò tham số.
+- Chốt trước khi chạy: chỉ làm tiếp 3 fold còn lại nếu LoRA dùng riêng hơn adapter 3 seed dùng riêng, và bản gộp không thấp hơn.
+
+## 22. Chọn số epoch để hạn chế học vẹt (22/12/2026)
+
+`scripts/exp_epochs.py`, CPU, 3 seed × 5 fold, chỉ dùng A. Số epoch cố định train trên toàn bộ phần train của fold, giống bản đi thi. Mốc so sánh là cố định 5 epoch.
+
+| Cách chọn epoch | Dùng riêng | Gộp | Chênh của bản gộp [CI 95%] | Gộp, theo lượt gán |
+|---|---|---|---|---|
+| Dừng sớm cũ | 0,0322 | 0,0495 | −0,0007 [−0,0022; +0,0007] | 0,3726 |
+| Dừng sớm, tối thiểu 3 epoch | 0,0325 | 0,0496 | −0,0006 [−0,0021; +0,0008] | 0,3726 |
+| Cố định 3 epoch | 0,0280 | 0,0500 | −0,0002 [−0,0020; +0,0016] | 0,3762 |
+| **Cố định 4 epoch (chọn lồng nhau, cả 5 fold)** | 0,0331 | **0,0519** | **+0,0017 [+0,0002; +0,0032]** | 0,3787 |
+| Cố định 5 epoch (bản đi thi) | 0,0301 | 0,0502 | mốc | 0,3741 |
+| Cố định 6 epoch | 0,0304 | 0,0485 | −0,0017 [−0,0030; −0,0004] | 0,3684 |
+| Cố định 7 epoch | 0,0307 | 0,0491 | −0,0011 [−0,0025; +0,0003] | 0,3738 |
+
+- **Dừng sớm có mức tối thiểu:** sửa đúng 1/15 lượt bị dừng ở epoch 0 (nay dừng ở epoch 5), điểm gần như không đổi. Nên dùng cho thí nghiệm sau vì cách đo đúng hơn.
+- **4 epoch hơn 5 epoch** có ý nghĩa thống kê trên A nhưng rất nhỏ: thêm khoảng 0,17 câu trúng trên 100. Đường cong không trơn (3, 4, 5 epoch cho 0,0500, 0,0519, 0,0502), nên một phần có thể là may rủi.
+- **Chưa đổi bản đi thi, chưa chấm trên B.** Bản cuối train trên nhiều dữ liệu hơn mỗi fold 25% nên mỗi epoch có nhiều bước cập nhật hơn; số epoch tốt nhất có thể không chuyển nguyên sang được.
+- Dấu hiệu học vẹt (4 fold, 1 seed): từ epoch 5 lên 15, Recall@20 trên dữ liệu đã train tăng từ 0,098 lên 0,721, còn trên dữ liệu mới giảm từ 0,031 xuống 0,019.
+
+## 23. Trung bình trọng số, weight decay, dropout, giảm learning rate dần (22/12/2026)
+
+`scripts/exp_regularize.py`, 9 cấu hình × 3 seed × 5 fold = 135 lượt train trên RTX 2060 của máy, hết khoảng 2 phút (đỉnh 1,2 GB bộ nhớ GPU). Chỉ dùng A. Mốc là bản đi thi: gốc, 5 epoch. Bản gốc trên GPU cho đúng các số đã đo bằng CPU ở mục 22. Bảng dưới lấy mức epoch tốt nhất của từng cách; bảng đủ ở `outputs/context_ab/exp_regularize/results.md`.
+
+| Cách làm | Trên dữ liệu đã train | Dùng riêng | Gộp | Chênh của bản gộp [CI 95%] |
+|---|---|---|---|---|
+| Gốc, 5 epoch (bản đi thi) | 0,108 | 0,0301 | 0,0502 | mốc |
+| Gốc, 4 epoch | 0,066 | 0,0331 | 0,0519 | +0,0017 [+0,0002; +0,0032] |
+| Trung bình trọng số epoch 3–6 | 0,088 | 0,0342 | 0,0514 | +0,0012 [−0,0001; +0,0025] |
+| Weight decay 0,01 hoặc 0,1; 4 epoch | 0,066 | 0,0330–0,0332 | 0,0519 | +0,0017 [+0,0002; +0,0032] |
+| Weight decay 1; 4 epoch | 0,067 | 0,0327 | 0,0515 | +0,0013 [0,0000; +0,0026] |
+| Dropout 0,1; 4 epoch | 0,068 | 0,0337 | 0,0520 | +0,0018 [+0,0004; +0,0032] |
+| Dropout 0,3; 5 epoch | 0,097 | 0,0325 | 0,0520 | +0,0018 [+0,0006; +0,0030] |
+| Learning rate giảm dần, 6 epoch | 0,052 | 0,0346 | 0,0507 | +0,0005 [−0,0014; +0,0024] |
+| **Chọn lồng nhau trong mọi cấu hình** | – | – | 0,0511 | +0,0009 [−0,0004; +0,0022] |
+
+- **Không cách nào hơn việc chỉ giảm từ 5 xuống 4 epoch.** Chọn trong mọi cấu hình so với chỉ chọn số epoch: −0,0008 [−0,0018; +0,0002].
+- **Dropout 0,3 làm chậm học vẹt rõ nhất:** ở epoch 10, Recall@20 trên dữ liệu đã train còn 0,357 thay vì 0,528, và trên dữ liệu mới (dùng riêng) là 0,0289 thay vì 0,0235. Nhưng điểm cao nhất của bản gộp không tăng.
+- **Trung bình trọng số** cho kết quả gần bằng epoch 4 mà không phải chọn đúng một epoch.
+- **Weight decay** tới 0,1 gần như không có tác dụng vì mỗi lượt chỉ có khoảng 80 bước cập nhật.
+- Không đổi bản đi thi, không chấm trên B.

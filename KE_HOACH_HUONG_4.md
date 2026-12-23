@@ -78,7 +78,7 @@ Ký hiệu: `f(c,m)` là cosine chia temperature, `P(c)` là các meme cùng c�
 | Thay đổi | Công thức | Nguồn và điều áp dụng |
 |---|---|---|
 | (a) Nhiều positive theo cụm | `−1/|P(c)| · Σ_{p∈P(c)} log( exp f(c,p) / Σ_a exp f(c,a) )` | [Supervised Contrastive Learning](https://arxiv.org/abs/2004.11362): nên đặt tổng ngoài log. Trên ImageNet, cách này đạt 78,7%, đặt trong log chỉ 67,4% |
-| (b) Hiệu chỉnh logQ | `f(c,m) − log Q(m)` cho negative, `Q(m)` là tần suất meme trong train | [Correcting the LogQ Correction](https://arxiv.org/html/2507.09331v2): không đưa positive vào mẫu số và thêm trọng số `1 − P(p|c)`. Lợi ích không đều: Recall@20 trên Steam (chia theo thời gian) 0,1485 lên 0,1609, còn trên MovieLens thì giảm nhẹ |
+| (b) Hiệu chỉnh logQ (làm mô hình học **cả** độ phổ biến) | `f(c,m) − log Q(m)` cho negative, `Q(m)` là tần suất meme trong train | [Correcting the LogQ Correction](https://arxiv.org/html/2507.09331v2): không đưa positive vào mẫu số và thêm trọng số `1 − P(p|c)`. Lợi ích không đều: Recall@20 trên Steam (chia theo thời gian) 0,1485 lên 0,1609, còn trên MovieLens thì giảm nhẹ |
 | (c) Dùng reply khi train | Teacher thấy context và reply, student chỉ thấy context; thêm một loss kéo điểm của student về teacher | [Privileged Features Distillation](https://arxiv.org/abs/1907.05171): chỉ student được dùng lúc suy luận. Cần encode thêm reply trên Kaggle |
 
 **Tài liệu cùng bài toán:** [Memes-as-Replies](https://arxiv.org/abs/2602.15842) (mới đọc abstract) cho biết mô hình ngôn ngữ khó phân biệt các câu trả lời gần nghĩa nhau, và thêm hình ảnh không làm kết quả tốt hơn. Điều này phù hợp với việc reranker và mô tả meme của ta không giúp được.
@@ -97,6 +97,7 @@ Ký hiệu: `f(c,m)` là cosine chia temperature, `P(c)` là các meme cùng c�
 Kết quả ở mục 2. Script nằm trong thư mục tạm, nên Cổng 1 phải viết lại thành file trong repo.
 
 ### Cổng 1: luật cùng bài gốc (CPU, tối 22/12 đến trưa 23/12)
+- **Trạng thái: đã xong tối 22/12, đạt điều kiện.** A 0,0801 (+0,0306 [+0,0221; +0,0409]) với 10 chỗ, B 88/200. Chi tiết ở `BAO_CAO_TIEN_DO.md` mục 20.
 - **Giả thuyết:** luật ở mục 3.1 tăng Recall@20 trên A và không làm giảm B.
 - **File:** tạo `src/same_root.py`, `scripts/exp_same_root.py`, `tests/test_same_root.py`. Test phải có: context trùng y hệt không được dùng, root rỗng không kích hoạt, không trùng SHA trong top 20, không có ứng viên thì danh sách giữ nguyên.
 - **Lệnh:** `~/miniconda3/bin/python scripts/exp_same_root.py --config configs/context_ab.yaml`
@@ -111,6 +112,7 @@ Kết quả ở mục 2. Script nằm trong thư mục tạm, nên Cổng 1 ph�
 - **Đi tiếp khi:** tắt luật thì ra đúng 86/200, và toàn bộ test pass.
 
 ### Cổng 2: cách train mới trên adapter (CPU, chỉ khi Cổng 1b xong trước tối 24/12)
+- **Trạng thái: đã xong 22/12, không đạt.** Loss tốt nhất chỉ hơn +0,0006 [−0,0010; +0,0023]. Giữ loss gốc, không làm phần (c). Chi tiết ở `BAO_CAO_TIEN_DO.md` mục 21.
 - **Giả thuyết:** (a) hoặc (b) nâng nhóm meme gặp 3–11 lần, hiện trúng 0,107 trên A.
 - **File:** thêm lựa chọn loss vào `src/dual_encoder.py`, tạo `scripts/exp_loss.py`. Mặc định giữ loss cũ.
 - **Thời gian máy chạy:** 3 cấu hình (a, b, a+b) × 3 seed × 5 fold = 45 lượt train, khoảng 10 phút [Ước đoán]. Các lượt cũ mất khoảng 3–12 giây mỗi lượt, tính theo giờ ghi file.
@@ -118,6 +120,7 @@ Kết quả ở mục 2. Script nằm trong thư mục tạm, nên Cổng 1 ph�
 - **Dừng khi:** không cấu hình nào có CI trên 0, hoặc đến 20:00 ngày 24/12.
 
 ### Cổng 3: LoRA (Kaggle, sau kỳ thi)
+- **Trạng thái: code sẵn sàng, chờ chạy Kaggle** (`notebooks/06_lora.ipynb`). Dùng loss gốc vì (a) không đạt ở Cổng 2.
 - **Cấu hình khởi đầu:** hạng 32, alpha 32, các lớp `q_proj, k_proj, v_proj, up_proj, down_proj, gate_proj`, theo [repo Qwen3-VL-Embedding](https://github.com/QwenLM/Qwen3-VL-Embedding).
 - **Công cụ:** [ms-swift](https://swift.readthedocs.io/en/v4.4/BestPractices/Embedding.html) hỗ trợ model này nhưng mỗi context chỉ được 1 positive. Muốn dùng (a) phải tự viết vòng lặp train.
 - **Tham khảo:** [một bản LoRA cùng model gốc](https://huggingface.co/tomaarsen/ColQwen3-VL-Embedding-2B-vdr-lora) train 10.000 mẫu, 1 epoch hết 2,3 giờ, dùng bf16. T4 không có bf16, nên phải thử NaN với fp16 trước.
