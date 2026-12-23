@@ -10,7 +10,9 @@ PY="${PY:-python3}"
 "$PY" -c 'import sys; sys.version_info >= (3, 11) or sys.exit("cần Python từ 3.11, đang có " + sys.version)'
 [ -d .venv ] || "$PY" -m venv .venv
 .venv/bin/pip install -q --upgrade pip
-.venv/bin/pip install torch==2.16.0 torchvision==0.29.2 ${TORCH_INDEX:+--index-url "$TORCH_INDEX"}
+# Bản CUDA 12.6 chạy được với driver nhánh CUDA 12.x (máy hiện tại: 555.42, CUDA 12.5). Bản mặc định trên PyPI cần driver CUDA 13.
+.venv/bin/pip install "torch==${TORCH_VERSION:-2.14.1}" "torchvision==${VISION_VERSION:-0.29.1}" \
+  --index-url "${TORCH_INDEX:-https://download.pytorch.org/whl/cu126}"
 .venv/bin/pip install -r requirements-4090.txt
 
 .venv/bin/python -c 'from src.gpu import require_gpu; require_gpu()'
