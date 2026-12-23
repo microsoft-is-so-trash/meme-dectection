@@ -6,7 +6,8 @@ pooling token cuối theo attention mask và chuẩn hoá L2 viết lại theo
 https://github.com/QwenLM/Qwen3-VL-Embedding/blob/main/src/models/qwen3_vl_embedding.py (Apache-2.0).
 Vì sao nạp model lười (lazy): nếu embedding đã có trong cache thì không cần nạp model 2B.
 Khác bản gốc: không nuốt lỗi xử lý ảnh (bản gốc thay bằng "NULL"), lỗi phải hiện ra để sửa.
-Chạy trên Kaggle T4: float16 + sdpa (Turing không có bf16, không có FlashAttention-2).
+Chạy trên RTX 4090: bfloat16 + sdpa (configs/rtx4090.yaml). Đổi dtype thì fingerprint đổi, nên embedding fp16 encode
+trên Kaggle không bị dùng lẫn với embedding bf16.
 """
 
 from __future__ import annotations
