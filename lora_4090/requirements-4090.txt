@@ -1,0 +1,15 @@
+# Thư viện cho máy RTX 4090. torch và torchvision do ssh/setup.sh cài riêng, vì bản CUDA phải hợp với driver.
+# transformers và peft ghim đúng bản của notebooks/06_lora.ipynb.
+transformers==5.20.2
+peft==0.22.0
+qwen-vl-utils>=0.0.14
+accelerate
+huggingface_hub
+numpy>=2.0
+pandas>=2.2
+scipy
+scikit-learn>=1.5
+pyyaml>=6.0
+pillow>=10.0
+lightgbm>=4.0
+pytest>=8.0
