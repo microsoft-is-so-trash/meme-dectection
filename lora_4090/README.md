@@ -68,7 +68,7 @@ Batch contrastive (128), hạng LoRA (32), learning rate (1e-4), temperature và
 
 ## Lỗi thường gặp
 
-- **`Không thấy GPU CUDA` trên máy 4090:** driver cũ hơn bản CUDA của torch. Xem phiên bản bằng `nvidia-smi`, chọn địa chỉ phù hợp ở https://pytorch.org/get-started/locally/, xoá `.venv` rồi chạy `TORCH_INDEX=<địa chỉ> bash ssh/setup.sh`.
+- **`Không thấy GPU CUDA` trên máy 4090:** driver không hợp với bản CUDA của torch. `setup.sh` mặc định cài torch 2.14.1 cho CUDA 12.6, dùng được với driver nhánh CUDA 12.x. Driver khác thì chọn bản ở https://pytorch.org/get-started/locally/, xoá `.venv` rồi chạy `TORCH_VERSION=<bản> VISION_VERSION=<bản> TORCH_INDEX=<địa chỉ> bash ssh/setup.sh`.
 - **Tràn bộ nhớ dù `mảnh` đã về 1:** có thể có chương trình khác đang dùng GPU, kiểm tra bằng `nvidia-smi`.
 - **CPU xử lý ảnh chiếm phần lớn thời gian mỗi bước** (xem dòng `THỬ XONG`): GPU đang phải chờ CPU, nên tăng `CHUNK` không giúp nhanh hơn.
 
