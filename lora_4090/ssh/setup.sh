@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chạy MỘT LẦN trên máy 4090: tạo .venv, cài thư viện, kiểm tra GPU, tải Qwen3-VL-Embedding-2B.
 # Tuỳ chọn: PY=python3.12 bash ssh/setup.sh
-#           TORCH_INDEX=https://download.pytorch.org/whl/<bản CUDA> bash ssh/setup.sh   (khi driver cũ)
+#           TORCH_VERSION=... VISION_VERSION=... TORCH_INDEX=https://download.pytorch.org/whl/<bản CUDA> bash ssh/setup.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
