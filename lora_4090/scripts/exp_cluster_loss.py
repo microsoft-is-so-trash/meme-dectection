@@ -24,6 +24,7 @@ from src.baselines import centroid_scores, popularity_scores  # noqa: E402
 from src.cluster_dual import train_cluster_dual  # noqa: E402
 from src.cluster_loss import LossOptions  # noqa: E402
 from src.data_io import sha256_file  # noqa: E402
+from src.gpu import require_gpu  # noqa: E402
 from src.meme_clusters import cluster_images  # noqa: E402
 from src.metrics import paired_bootstrap  # noqa: E402
 from src.rank import nested_select, zscore_rows  # noqa: E402
