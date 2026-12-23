@@ -53,3 +53,17 @@ def test_conversation_without_text_or_images() -> None:
     assert [c["type"] for c in image_only[1]["content"]] == ["image"]
     empty = build_conversation(EncoderInput("", (), ()), "I.", 4096, 401408)
     assert empty[1]["content"] == [{"type": "text", "text": "NULL"}]
+
+
+def test_drop_degenerate_images_keeps_normal_ones(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from src.qwen_embedder import drop_degenerate_images
+
+    thin, normal = tmp_path / "thin.png", tmp_path / "ok.png"
+    Image.new("RGB", (1, 225)).save(thin)
+    Image.new("RGB", (60, 40)).save(normal)
+
+    out = drop_degenerate_images(EncoderInput("chào", (thin, normal), ("k1", "k2")))
+
+    assert out == EncoderInput("chào", (normal,), ("k2",))

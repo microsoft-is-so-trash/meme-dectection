@@ -19,7 +19,7 @@ encoder:
   attn_implementation: sdpa  # FlashAttention-2 không chạy trên Turing (T4, RTX 2060)
   min_pixels: 4096
   max_pixels: 401408       # ~392 token ảnh, đủ cho ảnh meme nhỏ
-  max_length: 512
+  max_length: 4096         # tính cả token ảnh; 512 cắt mất ~118 context (có context dài ~2.300 token)
   batch_size_meme: 16
   batch_size_context: 8
   dim: 2048

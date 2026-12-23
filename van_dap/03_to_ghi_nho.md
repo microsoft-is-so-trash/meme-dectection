@@ -1,0 +1,39 @@
+# Tờ ghi nhớ (đọc 5 phút trước khi vào)
+
+## Nói trong 1 phút
+> Bài toán của em là gợi ý 20 meme để trả lời một hội thoại tiếng Việt. Em dùng Qwen3-VL-Embedding-2B đóng băng để đổi chữ và ảnh thành vector, rồi train thêm hai adapter nhỏ bằng InfoNCE. Điểm này được cộng với độ phổ biến của meme và độ giống với các context cũ. Trên tập A, mô hình hơn cách luôn chọn meme phổ biến khoảng 23%, và khoảng tin cậy không chứa 0. Trên tập B, mô hình trúng 86/200 so với 85/200, nên em chưa kết luận được là tốt hơn. Điểm yếu lớn nhất là meme hiếm.
+
+## Công thức
+- score = z(dual) + 2 × z(popularity) + 2 × z(centroid)
+- f(x) = normalize(x + B A x), B khởi tạo bằng 0
+- popularity = log(1 + số lượt dùng)
+
+## Số phải thuộc
+
+| Nội dung | Số |
+|---|---|
+| Thư viện | 7.034 meme, 73,2% chỉ dùng một lần |
+| Tập A | 27.146 dòng → 11.077 lượt → 10.078 sau lọc, 3.090 bài gốc |
+| Tập B | 200 context, 140 trùng y hệt context trong A |
+| Mô hình cuối | A 0,0495 · B 86/200 (0,430) |
+| Popularity | A 0,0404 · B 85/200 (0,425) |
+| Chênh trên A | +0,0091 [+0,0064; +0,0122] |
+| Chênh trên B | +0,005 [−0,010; +0,025] |
+| Bỏ dual-encoder | A còn 0,0412 |
+| Bỏ popularity | A còn 0,0255 · B còn 0,100 |
+| Đáp án dùng từ 12 lần | trúng 96,3% trên A, 95,5% trên B |
+| Đáp án dùng 0–5 lần | B trúng 0/98 |
+| Luật cùng bài gốc | A 0,0801 · B 88/200 |
+| Tham số train được | khoảng 2,1 triệu |
+| Train | batch 512, lr 0,001, τ 0,05, 5 epoch, 3 seed |
+| Gán nhãn | 200/200 cặp, 104 cặp có thay đổi |
+
+## Năm câu không được nói
+1. "Mô hình tốt hơn popularity trên B." → Chưa kết luận được.
+2. "Em fine-tune Qwen." → Qwen đóng băng, chỉ train adapter.
+3. "LoRA cải thiện kết quả." → Chưa có kết quả.
+4. "Luật cùng bài gốc sẽ cho 0,08 lúc thi." → Tùy bài gốc của đề có trong A không.
+5. "Đáp án của tập B hoàn toàn chưa bị động tới." → B đã được chấm nhiều lần.
+
+## Khi không biết
+> "Phần này em chưa đo. Nếu làm, em sẽ thử ... trên tập A và so khoảng tin cậy."

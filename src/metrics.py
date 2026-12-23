@@ -4,7 +4,8 @@ Input: dự đoán {context_id: [sha theo thứ hạng]}, đáp án {context_id:
 Output: mảng hit 0/1 theo context, điểm trung bình, khoảng tin cậy 95%.
 Vì sao so theo SHA: Đề chấm ảnh tương đương theo SHA-256. Vì sao bootstrap: với 100 context,
 chênh vài % có thể chỉ là ngẫu nhiên; CI và paired bootstrap cho biết chênh lệch có thật không.
-Context validation có thể có nhiều đáp án (nhiều meme cùng trả lời một context): trúng một là đủ.
+Context validation có thể có nhiều đáp án (nhiều meme cùng trả lời một context): trúng một là đủ (Hit@K).
+Query B có nhiều đáp án đúng nên thêm Recall@K theo tỷ lệ đáp án tìm được và MRR (thứ hạng đáp án đúng đầu tiên).
 """
 
 from __future__ import annotations
@@ -36,6 +37,69 @@ def recall_at_k(
     predictions: Mapping[str, Sequence[str]], truth: Mapping[str, Collection[str]], k: int = DEFAULT_K
 ) -> float:
     return float(hits_at_k(predictions, truth, k).mean())
+
+
+def _check_known(predictions: Mapping[str, Sequence[str]], truth: Mapping[str, Collection[str]]) -> None:
+    unknown = set(predictions) - set(truth)
+    if unknown:
+        raise ValueError(f"có dự đoán cho context không có đáp án: {sorted(unknown)[:5]}")
+
+
+def answer_recall_at_k(
+    predictions: Mapping[str, Sequence[str]], truth: Mapping[str, Collection[str]], k: int = DEFAULT_K
+) -> np.ndarray:
+    """Theo từng context: tỷ lệ đáp án đúng nằm trong top-k, chia cho min(k, số đáp án)
+    để context có hơn k đáp án vẫn đạt được 1,0."""
+    _check_known(predictions, truth)
+    values = []
+    for cid, answers in truth.items():
+        answers = set(answers)
+        if not answers:
+            raise ValueError(f"context {cid} không có đáp án")
+        found = len(set(predictions.get(cid, ())[:k]) & answers)
+        values.append(found / min(k, len(answers)))
+    return np.array(values, dtype=float)
+
+
+def reciprocal_ranks(
+    predictions: Mapping[str, Sequence[str]], truth: Mapping[str, Collection[str]], k: int = DEFAULT_K
+) -> np.ndarray:
+    """Theo từng context: 1/rank của đáp án đúng đầu tiên trong top-k, 0 nếu không có (MRR@k)."""
+    _check_known(predictions, truth)
+    values = []
+    for cid, answers in truth.items():
+        answers = set(answers)
+        rank = next((r for r, item in enumerate(predictions.get(cid, ())[:k], start=1) if item in answers), None)
+        values.append(1.0 / rank if rank else 0.0)
+    return np.array(values, dtype=float)
+
+
+@dataclass(frozen=True)
+class MetricSummary:
+    """Điểm trung bình và CI 95% bootstrap của một metric."""
+
+    mean: float
+    ci_low: float
+    ci_high: float
+
+
+def summarize_multi(
+    predictions: Mapping[str, Sequence[str]],
+    truth: Mapping[str, Collection[str]],
+    k: int = DEFAULT_K,
+    n_boot: int = DEFAULT_N_BOOT,
+    seed: int = 0,
+) -> dict[str, MetricSummary]:
+    """Hit@k, Recall@k (tỷ lệ đáp án) và MRR@k kèm CI, dùng cho tập có nhiều đáp án đúng."""
+    per_context = {
+        f"hit@{k}": hits_at_k(predictions, truth, k).astype(float),
+        f"recall@{k}": answer_recall_at_k(predictions, truth, k),
+        f"mrr@{k}": reciprocal_ranks(predictions, truth, k),
+    }
+    return {
+        name: MetricSummary(float(v.mean()), *bootstrap_ci(v, n_boot=n_boot, seed=seed))
+        for name, v in per_context.items()
+    }
 
 
 def _bootstrap_means(values: np.ndarray, n_boot: int, seed: int, groups: np.ndarray | None = None) -> np.ndarray:

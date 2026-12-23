@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
 from src.inputs import EncoderInput
 
@@ -26,6 +27,8 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_INSTRUCTION = "Represent the user's input."
 IMAGE_PATCH_SIZE = 16
+MAX_ASPECT_RATIO = 200  # smart_resize của Qwen báo lỗi khi cạnh dài/cạnh ngắn vượt mức này
+LOG_EVERY_BATCHES = 50
 
 
 @dataclass(frozen=True)
@@ -73,6 +76,21 @@ def normalize_instruction(instruction: str) -> str:
     if not unicodedata.category(instruction[-1]).startswith("P"):
         instruction += "."
     return instruction
+
+
+def drop_degenerate_images(item: EncoderInput) -> EncoderInput:
+    """Bỏ ảnh quá hẹp (gói A có ảnh 1×225 px, không có nội dung) vì Qwen không nhận; có ghi log."""
+    kept = []
+    for path, key in zip(item.image_paths, item.image_keys):
+        with Image.open(path) as image:
+            width, height = image.size
+        if max(width, height) / min(width, height) >= MAX_ASPECT_RATIO:
+            logger.warning("Bỏ ảnh quá hẹp %s (%d×%d)", path, width, height)
+            continue
+        kept.append((path, key))
+    if len(kept) == len(item.image_paths):
+        return item
+    return EncoderInput(item.text, tuple(p for p, _ in kept), tuple(k for _, k in kept))
 
 
 def build_conversation(item: EncoderInput, instruction: str, min_pixels: int, max_pixels: int) -> list[dict]:
@@ -135,7 +153,7 @@ class QwenVLEmbedder:
         from qwen_vl_utils.vision_process import process_vision_info
 
         s = self.settings
-        conversations = [build_conversation(i, instruction, s.min_pixels, s.max_pixels) for i in items]
+        conversations = [build_conversation(drop_degenerate_images(i), instruction, s.min_pixels, s.max_pixels) for i in items]
         text = self._processor.apply_chat_template(conversations, add_generation_prompt=True, tokenize=False)
         images, _, _ = process_vision_info(
             conversations, image_patch_size=IMAGE_PATCH_SIZE, return_video_metadata=True, return_video_kwargs=True
@@ -173,6 +191,8 @@ class QwenVLEmbedder:
                 logger.warning("Tràn bộ nhớ GPU, giảm batch còn %d", batch_size)
                 continue
             start += len(chunk)
+            if len(out) % LOG_EVERY_BATCHES == 0:
+                logger.info("%s: đã encode %d/%d", role, start, len(inputs))
         vectors = np.concatenate(out) if out else np.zeros((0, self.dim), dtype=np.float32)
         if vectors.shape[1] != self.dim:
             raise ValueError(f"model trả về {vectors.shape[1]} chiều, config ghi dim={self.dim}")

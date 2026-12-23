@@ -52,3 +52,13 @@ def test_nested_select_picks_weights_without_looking_at_the_fold() -> None:
     nested, chosen = nested_select(hits, folds)
     assert chosen == [1, 0]
     assert nested.tolist() == [0, 0, 0, 0]
+
+
+def test_nested_select_uses_sample_weight_when_choosing() -> None:
+    from src.rank import nested_select
+
+    hits = np.array([[1, 1, 0, 1, 1, 0], [0, 0, 1, 0, 0, 1]], dtype=np.int8)
+    folds = [np.array([0, 1, 2]), np.array([3, 4, 5])]
+
+    assert nested_select(hits, folds)[1] == [0, 0]
+    assert nested_select(hits, folds, np.array([1, 1, 9, 1, 1, 9]))[1] == [1, 1]

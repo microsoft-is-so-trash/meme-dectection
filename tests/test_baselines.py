@@ -59,3 +59,10 @@ def test_registry_has_four_baselines() -> None:
     assert set(BASELINES) == {"popularity", "zero_shot", "centroid", "knn"}
     for scorer in BASELINES.values():
         assert scorer(FOLD).shape == (2, 3)
+
+
+def test_top_k_breaks_ties_by_lowest_index() -> None:
+    from src.baselines import top_k_indices
+
+    scores = np.array([[1.0, 3.0, 2.0, 2.0, 2.0, 2.0]])
+    assert top_k_indices(scores, 3).tolist() == [[1, 2, 3]]
