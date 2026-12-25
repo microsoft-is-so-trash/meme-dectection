@@ -17,7 +17,13 @@
 \setlength{\emergencystretch}{3em}
 \renewcommand{\arraystretch}{1.25}
 \renewcommand{\thechapter}{\arabic{chapter}}
+% Bản needspace gốc chèn penalty âm nên hay ngắt trang quá sớm; bản này chỉ ngắt khi thật sự thiếu chỗ
+\makeatletter
+\renewcommand{\needspace}[1]{\par\penalty0\begingroup\setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\break\fi\fi\endgroup}
+\makeatother
 \usepackage{etoolbox}\pretocmd{\section}{\needspace{8\baselineskip}}{}{}
+\newcommand{\giuchung}[1]{\needspace{#1\baselineskip}} % giữ tiêu đề hoặc câu dẫn đi cùng bảng, hình ngay sau nó
 \setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
 \setlist{topsep=2pt,partopsep=0pt}
 \titlespacing*{\section}{0pt}{14pt}{4pt}\titlespacing*{\subsection}{0pt}{8pt}{2pt}
@@ -142,6 +148,62 @@ Hai đặc điểm chi phối mọi kết quả:
   popularity đạt 0,425 trên B nhưng chỉ 0,040 trên A.
 \end{itemize}
 
+\giuchung{14}
+\subsection{Một dòng dữ liệu gồm gì}
+
+Mỗi dòng của \texttt{contexts.jsonl} ghi lại một lần người thật dùng meme để trả lời.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2222}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3611}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4167}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Trường
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nội dung
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mô hình có thấy không
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{root}, \texttt{root\_\allowbreak{}images} & Chữ và ảnh của bài gốc & Có \\
+\texttt{parent}, \texttt{parent\_\allowbreak{}images} & Chữ và ảnh của bình luận cha & Có \\
+\texttt{reply} & Chữ đi kèm meme trả lời & Không, vì đề thi không có \\
+\texttt{labels} & function, stance, target & Không. Chỉ dùng để phân tích và thử loss theo nhãn \\
+\texttt{meme} & File ảnh đã dùng & Là đáp án khi train \\
+\end{longtable}
+}
+
+Trong 11.077 lượt dùng của A, 56\% có chữ ở bài gốc, 58\% có chữ ở bình luận cha, 99,7\% có ảnh. Ở 45\% số lượt, chữ của bình luận cha trùng y hệt bài gốc, nên code phải bỏ phần lặp trước khi encode.
+
+\giuchung{6}
+\subsection{Từ file đến tensor}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Đọc và gộp:} 27.146 dòng thành 11.077 lượt dùng. Nhãn của các dòng bị gộp được lấy theo đa số.
+\item
+  \textbf{Đánh số meme:} 7.034 mã SHA khác nhau được sắp theo số lần dùng giảm dần, rồi đánh số từ 0 đến 7.033.
+\item
+  \textbf{Tạo khoá bài gốc:} băm chữ và SHA ảnh của bài gốc. Các lượt cùng khoá luôn nằm cùng một phía khi chia dữ liệu.
+\item
+  \textbf{Lọc rò rỉ:} còn 10.078 lượt. Sau bước này, 388 meme trong thư viện không còn lượt dùng nào.
+\item
+  \textbf{Encode:} được ma trận context X cỡ 10.078 × 2.048, ma trận meme M cỡ 7.034 × 2.048, và dãy y gồm 10.078 số nguyên. Số thứ i của y là chỉ số meme đúng của context i.
+\item
+  \textbf{Chia 5 fold theo bài gốc:} các fold có 1.928, 2.038, 1.832, 2.311 và 1.969 lượt.
+\item
+  \textbf{Tạo batch:} xáo trộn chỉ số rồi cắt mỗi lần 512 cặp. Code không dùng \texttt{DataLoader}, vì cả X và M đã nằm sẵn trên GPU.
+\end{enumerate}
+
+Dữ liệu \textbf{chỉ có cặp đúng}. Không có dòng nào ghi ``meme này không hợp''. Mẫu sai được tạo ra trong lúc train, từ meme của các cặp khác trong batch.
+
 \section{Encoder}\label{encoder}
 
 Qwen3-VL-Embedding-2B đưa chữ và ảnh vào cùng một không gian
@@ -167,11 +229,66 @@ Apache-2.0. Trọng số giữ nguyên.
   encode lại.
 \end{itemize}
 
+\giuchung{20}
+\subsection{Kiến trúc Qwen3-VL-Embedding-2B}
+
+\begin{center}\includegraphics[width=0.92\linewidth]{../report/figures/hinh_kien_truc_qwen.png}\\[2pt]{\small\itshape Kiến trúc Qwen3-VL-Embedding-2B}\end{center}
+
+Mô hình có 2,13 tỉ tham số, chia thành ba khối:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Vision encoder} (dựa trên SigLIP-2) cắt ảnh thành các ô 16 × 16 pixel, rồi đưa qua 24 lớp transformer.
+\item
+  \textbf{Merger} ghép mỗi nhóm 2 × 2 ô thành một token và đổi từ 1.024 sang 2.048 chiều. Nhờ vậy token ảnh có cùng cỡ với token chữ.
+\item
+  \textbf{Qwen3} gồm 28 lớp transformer, đọc token ảnh và token chữ trong cùng một chuỗi. Đây là chỗ chữ và ảnh được liên hệ với nhau.
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2727}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3939}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Thành phần
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Vision encoder
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qwen3 (phần ngôn ngữ)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Số lớp & 24 & 28 \\
+Số chiều ẩn & 1.024 & 2.048 \\
+Số đầu attention & 16 & 16 (8 đầu key/value) \\
+Số chiều tầng feed-forward & 4.096 & 6.144 \\
+Hướng attention & Mọi ô nhìn nhau & Token chỉ nhìn các token đứng trước \\
+Mã hoá vị trí & Bảng vị trí 48 × 48 (nội suy theo cỡ ảnh) và RoPE 2 chiều & MRoPE: thời gian, chiều cao, chiều rộng \\
+\end{longtable}
+}
+
+Từ vựng có 151.936 token. Các số trên lấy từ \texttt{config.json} của mô hình trên Hugging Face.
+
+\textbf{DeepStack.} Ngoài đường chính, đặc trưng từ ba lớp giữa của vision encoder (chỉ số 5, 11, 17 trong config) được cộng thẳng vào ba lớp đầu của Qwen3. Cách này giữ lại chi tiết mà lớp cuối có thể đã làm mờ.
+
+\textbf{Vì sao lấy token cuối.} Trong Qwen3, mỗi token chỉ nhìn được các token đứng trước nó. Chỉ token cuối đã đọc hết câu hướng dẫn, ảnh và chữ, nên trạng thái ẩn của nó đại diện cho cả đầu vào.
+
+\textbf{Một ảnh thành bao nhiêu token.} Mỗi token ảnh ứng với vùng 32 × 32 pixel. Dự án giới hạn ảnh ở 401.408 pixel, tức tối đa 392 token.
+
+\textbf{Bản Embedding khác bản chat.} Bản này trả về vector, không sinh chữ. Nhà phát hành train tiếp từ Qwen3-VL-Instruct bằng LoRA, dùng InfoNCE trên dữ liệu tìm kiếm (Li và cộng sự, 2026). Dự án không train thêm phần nào của Qwen.
+
 \section{Dual-encoder: phần tự
 train}\label{dual-encoder-phux1ea7n-tux1ef1-train}
 
 Code: \texttt{dual\_\allowbreak{}encoder.py}.
 
+\giuchung{6}
 \subsection{Kiến trúc}\label{kiux1ebfn-truxfac}
 
 Mỗi phía có một adapter riêng (\texttt{ResidualAdapter}):
@@ -191,6 +308,24 @@ Mỗi phía có một adapter riêng (\texttt{ResidualAdapter}):
   2.097.152. Thêm một tham số temperature.
 \end{itemize}
 
+\giuchung{6}
+\subsection{Mục tiêu của hàm loss}
+
+Loss dạy hai adapter sắp xếp lại không gian vector, sao cho \textbf{context nằm gần meme mà người thật đã dùng, và xa các meme khác}. Khi có context mới, meme nằm càng gần thì điểm dual càng cao.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Vì sao cần:} Qwen gốc giỏi tìm nội dung giống nhau, nhưng meme trả lời hay thường không giống bài đăng. Loss dạy mô hình chuyển từ ``giống nhau'' sang ``hợp để trả lời''.
+\item
+  \textbf{Loss chỉ train dual-encoder.} Popularity và centroid tính từ lịch sử sử dụng. Trọng số gộp 1 : 2 : 2 được chọn bằng cách thử lưới, không học qua loss.
+\item
+  \textbf{Loss là mục tiêu thay thế cho Recall@20.} Recall chỉ có trúng hoặc trượt nên không cho gradient để train. InfoNCE đẩy điểm của meme đúng lên cao hơn các meme khác, nhờ đó meme đúng dễ vào 20 gợi ý hơn.
+\item
+  \textbf{Loss thấp chưa chắc là tốt.} Train quá lâu thì mô hình học vẹt, nên vẫn phải chấm bằng Recall@20 trên dữ liệu chưa train.
+\end{itemize}
+
+\giuchung{6}
 \subsection{\texorpdfstring{Hàm mất mát InfoNCE
 (\texttt{info\_\allowbreak{}nce\_\allowbreak{}loss})}{Hàm mất mát InfoNCE (info\_nce\_loss)}}\label{huxe0m-mux1ea5t-muxe1t-infonce-info_nce_loss}
 
@@ -245,6 +380,135 @@ hơn. Mô hình bắt đầu ở 0,05 và tự học tiếp, giới hạn trong
   chính đáp án.
 \end{itemize}
 
+\giuchung{20}
+\subsection{InfoNCE chạy từng bước trong code}
+
+\begin{center}\includegraphics[width=0.92\linewidth]{figures/hinh_bang_logits.png}\\[2pt]{\small\itshape Bảng điểm của một batch: mỗi dòng là một context, mỗi cột là một meme}\end{center}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Tính điểm.} Nhân 512 vector context với 576 vector meme, chia cho \(\tau\). Kết quả là bảng 512 × 576.
+\item
+  \textbf{Xác định cặp đúng.} Meme đúng của dòng i nằm ở cột i, tức là trên đường chéo.
+\item
+  \textbf{Che mẫu sai giả.} Ô nào ngoài đường chéo mà trùng meme với đáp án thì gán \(-\infty\), nên xác suất của nó bằng 0.
+\item
+  \textbf{Context tìm meme.} Softmax theo từng dòng, chọn 1 trong 576 cột.
+\item
+  \textbf{Meme tìm context.} Lấy 512 cột đầu, chuyển vị, rồi softmax lại: mỗi meme phải tìm đúng context của nó. 64 meme ngẫu nhiên không tham gia chiều này vì chúng không có context đi kèm.
+\item
+  \textbf{Lấy trung bình} hai loss, rồi cập nhật hai adapter và \(\tau\).
+\end{enumerate}
+
+Nếu mô hình đoán ngẫu nhiên, loss vào khoảng (ln 576 + ln 512) / 2 = 6,30. Đây là mốc để biết loss đang giảm hay không.
+
+Sau khi train, \(\tau\) của cả ba seed đều khoảng 0,0506, gần như không đổi so với 0,05 ban đầu.
+
+\giuchung{20}
+\subsection{Hình ``kéo lại gần, đẩy ra xa''}
+
+\begin{center}\includegraphics[width=0.62\linewidth]{figures/hinh_khong_gian_embedding.png}\\[2pt]{\small\itshape Không gian embedding khi train}\end{center}
+
+\giuchung{10}
+Hình này mô tả đúng việc InfoNCE làm trong một bước train:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.3143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6857}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Trong hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Trong hệ thống
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Chấm xanh dương & Vector context sau adapter \\
+Chấm xanh lá & Vector meme đúng, là meme người thật đã dùng \\
+Chấm đỏ & Vector các meme khác trong batch và 64 meme ngẫu nhiên \\
+Mũi tên xanh & Tăng cosine giữa context và meme đúng \\
+Mũi tên đỏ & Giảm cosine giữa context và meme sai \\
+Vùng elip & Vùng lân cận của context. Code không có vùng hay ngưỡng nào như vậy \\
+\end{longtable}
+}
+
+\textbf{Lực kéo và đẩy đến từ đâu.} Gọi \(p_j\) là xác suất softmax của meme j. Đạo hàm của loss theo từng điểm là:
+
+\[\frac{\partial \mathcal{L}}{\partial s_{+}}=\frac{p_{+}-1}{\tau},\qquad \frac{\partial \mathcal{L}}{\partial s_{j}}=\frac{p_{j}}{\tau}\]
+
+\giuchung{10}
+Đạo hàm của meme đúng luôn âm, nên điểm của nó được tăng lên. Đạo hàm của meme sai luôn dương, nên điểm bị giảm xuống. Lấy lại ví dụ 0,6; 0,5; 0,1 với \(\tau\) = 0,05:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1389}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1389}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3611}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Meme
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Điểm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Xác suất
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đạo hàm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tác động
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Đúng & 0,6 & 0,8808 & −2,385 & Kéo lại gần \\
+Sai, dễ nhầm & 0,5 & 0,1192 & +2,384 & Đẩy mạnh \\
+Sai, đã ở xa & 0,1 & 0,00004 & +0,001 & Gần như không đẩy \\
+\end{longtable}
+}
+
+Lực kéo bằng tổng các lực đẩy. Meme sai càng giống context thì bị đẩy càng mạnh, còn meme sai đã ở xa gần như được bỏ qua.
+
+\textbf{Quy trình của một bước train:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Lấy vector context và vector meme đã lưu từ Qwen.
+\item
+  Đưa qua adapter của từng phía. Đây là vị trí các chấm trong hình.
+\item
+  Tính cosine giữa context và mọi meme trong batch.
+\item
+  InfoNCE cho biết cần kéo và đẩy bao nhiêu.
+\item
+  AdamW sửa trọng số hai adapter, nên các chấm dịch chuyển ở bước sau.
+\end{enumerate}
+
+\textbf{Kết quả trên một ca thật.} Ở trường hợp 1 của báo cáo, meme đúng đứng hạng 4.371 khi chưa train và hạng 4 sau khi train (trung bình 3 seed). Đây là ca được chọn để minh hoạ. Trên toàn tập A, dual-encoder hơn encoder gốc 0,0085 {[}+0,0047; +0,0127{]} Hit@20.
+
+\textbf{Bốn điểm hình này đơn giản hoá, dễ bị hỏi:}
+
+\begin{itemize}
+\tightlist
+\item
+  Hình có 2 chiều. Thật ra các vector nằm trên mặt cầu 2.048 chiều, và khoảng cách được đo bằng cosine.
+\item
+  Hình chỉ có 4 mẫu sai. Mỗi context thật có tối đa 575 mẫu sai.
+\item
+  Vector từ Qwen đứng yên. Chỉ vector sau adapter dịch chuyển.
+\item
+  Một mũi tên đỏ trong hình xuất phát cạnh meme đúng. InfoNCE không so trực tiếp hai meme với nhau, mà chỉ đẩy giữa context và meme.
+\end{itemize}
+
+\giuchung{6}
 \subsection{\texorpdfstring{Train
 (\texttt{train\_\allowbreak{}dual\_\allowbreak{}encoder})}{Train (train\_dual\_encoder)}}\label{train-train_dual_encoder}
 
@@ -271,7 +535,8 @@ Code: \texttt{baselines.py}.
 \tightlist
 \item
   \textbf{Popularity} = log(1 + số lượt dùng). Log để meme
-  dùng 72 lần không lấn át hoàn toàn. Giống nhau với mọi
+  dùng nhiều nhất (72 lần, còn 49 lần sau khi lọc rò rỉ)
+  không lấn át hoàn toàn. Giống nhau với mọi
   context.
 \item
   \textbf{Centroid} = cosine(context mới, trung bình các
@@ -292,6 +557,66 @@ trung bình và \(\sigma\) là độ lệch chuẩn. Điểm cuối là:
 \[\mathrm{score}=z(\mathrm{dual})+2\,z(\mathrm{popularity})+2\,z(\mathrm{centroid})\]
 
 Trung bình 3 seed được tính \textbf{trước} khi chuẩn hoá.
+
+\giuchung{14}
+\subsection{Vì sao phải gộp ba nguồn}
+
+Mỗi nguồn trả lời một câu hỏi khác nhau, và không nguồn nào đủ tốt khi dùng một mình:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1569}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3529}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2353}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2549}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nguồn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Câu hỏi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Thang điểm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hit@20 khi dùng riêng (A / B)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+dual & Nội dung meme có hợp context không? & Cosine, −1 đến 1 & 0,031 / 0,045 (1 seed) \\
+popularity & Meme này có hay được dùng không? & 0 đến 3,91 & 0,040 / 0,425 \\
+centroid & Context này có giống các context từng dùng meme không? & Cosine, −1 đến 1 & 0,037 / 0,230 \\
+\end{longtable}
+}
+
+\giuchung{14}
+\subsection{Hàm gộp chạy từng bước}
+
+{\small\begin{verbatim}
+dual  = trung bình điểm của 3 seed          # 100 x 7.034
+total = zscore_rows(dual)                   # trọng số 1
+total = total + 2 * zscore_rows(popularity)
+total = total + 2 * zscore_rows(centroid)
+top20 = top_k_indices(total, 20)            # 100 x 20
+\end{verbatim}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Lấy trung bình 3 seed} trước, để cả ba seed gộp thành một nguồn dual.
+\item
+  \textbf{Chuẩn hoá z theo từng dòng.} Mỗi dòng là một context với 7.034 điểm. Lấy điểm trừ trung bình của dòng rồi chia cho độ lệch chuẩn của dòng. Nếu độ lệch chuẩn bằng 0 thì cả dòng nhận 0.
+\item
+  \textbf{Nhân trọng số rồi cộng.} z = +2 nghĩa là meme cao hơn mức trung bình của thư viện 2 độ lệch chuẩn, ở bất kỳ nguồn nào. Nhờ vậy ba nguồn cộng được với nhau.
+\item
+  \textbf{Sắp xếp giảm dần,} lấy 20 meme đầu.
+\end{enumerate}
+
+\textbf{Phần nào của z thật sự quan trọng?} Phép chia cho độ lệch chuẩn. Phép trừ trung bình cộng cùng một số vào mọi meme của một context, nên không đổi thứ hạng.
+
+\giuchung{6}
+\subsection{Ví dụ tính tay}
 
 Ví dụ với 3 meme (số minh hoạ, không phải dữ liệu thật):
 
@@ -338,6 +663,10 @@ Meme trung bình & 0,50 & 11 & 0,55 & 0,27 & 0,12 & 0,81 &
 \end{longtable}
 }
 
+\textbf{Tính tay dòng đầu.} Ba điểm dual là 0,30; 0,60; 0,50, có trung bình 0,467 và độ lệch chuẩn 0,125. Vậy z(dual) = (0,30 − 0,467) / 0,125 = −1,34. Làm tương tự với hai nguồn kia rồi cộng:
+
+\[-1{,}34+2\times 1{,}16+2\times 0{,}60=2{,}18\]
+
 Meme hiếm có điểm dual cao nhất mà vẫn đứng cuối. Đây đúng
 là điểm yếu của hệ thống (trường hợp 4 trong báo cáo).
 
@@ -349,6 +678,309 @@ Kaggle vì các meme cùng số lượt tranh vị trí cuối.
 fold. Trọng số (2, 2) là bộ tốt nhất khi tính A theo số lượt
 gán nhãn. Tính trung bình đều thì ra (1, 2). kNN nhận trọng
 số 0 ở cả hai cách nên bị bỏ.
+
+Lưới có 112 bộ: kNN 4 mức, popularity 7 mức (0 đến 8), centroid 4 mức (0 đến 2). Trọng số của dual luôn là 1, vì nhân cả ba trọng số với cùng một số dương không làm đổi thứ hạng. Chỉ tỉ lệ 1 : 2 : 2 là có ý nghĩa.
+
+\giuchung{14}
+\subsection{Trọng số bằng nhau không có nghĩa là đóng góp bằng nhau}
+
+Popularity và centroid cùng có trọng số 2, nhưng bỏ từng nguồn thì kết quả rất khác:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bỏ nguồn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Chênh trên A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Chênh trên B
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+dual & −0,0083 {[}−0,0111; −0,0058{]} & −0,015 {[}−0,035; 0,000{]} \\
+popularity & −0,0240 {[}−0,0294; −0,0188{]} & −0,330 {[}−0,400; −0,260{]} \\
+centroid & −0,0008 {[}−0,0015; −0,0002{]} & 0,000 {[}−0,015; +0,015{]} \\
+\end{longtable}
+}
+
+\giuchung{10}
+Lý do popularity mạnh nằm ở phân bố lệch của nó. Phần lớn meme chỉ dùng một lần, nên độ lệch chuẩn của log số lượt chỉ là 0,366, và meme phổ biến nhận z rất cao:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.3143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1143}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Số lượt dùng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+12
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+44
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+49
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+z(popularity) & −2,19 & −0,30 & +0,81 & +4,82 & +8,21 & +8,50 \\
+\end{longtable}
+}
+
+z(popularity) của một meme giống nhau ở mọi context. Vì thế nó tạo ra một nhóm sticker gần như luôn có mặt, còn dual và centroid thay đổi thứ tự theo từng context.
+
+\giuchung{6}
+\subsection{Điểm mạnh và giới hạn}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Dễ giải thích:} tách được mỗi nguồn đóng góp bao nhiêu điểm cho một meme.
+\item
+  \textbf{Chỉ có hai trọng số phải chọn,} nên khó học vẹt hơn một mô hình xếp hạng phức tạp.
+\item
+  \textbf{Trọng số dùng chung cho mọi context.} Context lạ và context quen được xử lý như nhau. Hướng 2 ở mục 15 nhằm sửa điểm này.
+\item
+  \textbf{Bất lợi cho meme hiếm,} như ví dụ ở trên.
+\item
+  \textbf{Chưa so với cách gộp khác,} ví dụ cộng nghịch đảo thứ hạng (RRF). RRF chỉ dùng thứ hạng nên bỏ mất khoảng cách giữa các điểm.
+\end{itemize}
+
+\section{Kích thước tensor qua từng bước}
+
+Ký hiệu: L là số token của chuỗi dài nhất trong batch, P là tổng số ô 16 × 16 của mọi ảnh trong batch.
+
+\giuchung{14}
+\subsection{Encode bằng Qwen}
+
+Batch 8 context hoặc 16 meme, số thực 16 bit (fp16).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3409}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2955}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3636}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bước
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tensor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kích thước (batch 8 context)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Chữ thành số & \texttt{input\_\allowbreak{}ids}, \texttt{attention\_\allowbreak{}mask} & 8 × L, L tối đa 4.096 \\
+Ảnh thành ô & \texttt{pixel\_\allowbreak{}values} & P × 1.536 \\
+Lưới ô của từng ảnh & \texttt{image\_\allowbreak{}grid\_\allowbreak{}thw} & số ảnh × 3 \\
+Qua vision encoder & đặc trưng ô & P × 1.024 \\
+Qua merger & token ảnh & P/4 × 2.048 \\
+Qua 28 lớp Qwen3 & \texttt{last\_\allowbreak{}hidden\_\allowbreak{}state} & 8 × L × 2.048 \\
+Lấy token cuối, chuẩn hoá L2 & vector đại diện, 32 bit & 8 × 2.048 \\
+\end{longtable}
+}
+
+Số 1.536 bằng 3 kênh màu × 2 khung hình × 16 × 16 pixel. Mô hình dùng chung cho video nên luôn xử lý theo cặp khung hình, và ảnh tĩnh được nhân đôi. L tính cả token ảnh. Nếu đặt giới hạn 512 thì khoảng 118 context bị cắt mất nội dung, nên dự án dùng 4.096.
+
+\giuchung{14}
+\subsection{Train dual-encoder}
+
+Từ đây mọi tensor đều là số thực 32 bit.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3409}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2955}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3636}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bước
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tensor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kích thước
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Toàn bộ context & \texttt{x} & 10.078 × 2.048 \\
+Toàn bộ thư viện & \texttt{memes\_\allowbreak{}t} & 7.034 × 2.048 \\
+Chỉ số cột của batch & \texttt{col\_\allowbreak{}ids} & 576 (512 + 64) \\
+Giảm chiều (ma trận A) & trọng số \texttt{down} & 256 × 2.048 \\
+Tăng chiều (ma trận B) & trọng số \texttt{up} & 2.048 × 256 \\
+Context sau adapter & \texttt{ctx} & 512 × 2.048 \\
+Meme sau adapter & \texttt{cols} & 576 × 2.048 \\
+Bảng điểm, bảng che & \texttt{logits}, \texttt{same} & 512 × 576 \\
+Chiều ngược lại & \texttt{logits{[}:,\ :512{]}.T} & 512 × 512 \\
+Loss & \texttt{loss} & 1 số \\
+\end{longtable}
+}
+
+PyTorch lưu trọng số theo thứ tự (chiều ra, chiều vào), nên A có cỡ 256 × 2.048 dù nó biến 2.048 chiều thành 256.
+
+Mỗi epoch có 20 bước: 19 batch đủ 512 cặp và một batch cuối 350 cặp. Bản cuối chạy 5 epoch, tức 100 bước cập nhật cho mỗi seed.
+
+\giuchung{14}
+\subsection{Dự đoán 100 context ngày thi}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5789}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4211}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bước
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kích thước
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Vector context mới & 100 × 2.048 \\
+Điểm dual của 3 seed, rồi lấy trung bình & 3 × (100 × 7.034), thành 100 × 7.034 \\
+Điểm popularity & 100 × 7.034, mọi dòng giống nhau \\
+Điểm centroid & 100 × 7.034 \\
+Chuẩn hoá z theo dòng rồi gộp & 100 × 7.034 \\
+Lấy 20 điểm cao nhất & 100 × 20 \\
+File nộp & 2.000 dòng \\
+\end{longtable}
+}
+
+\section{Một meme đi qua hệ thống}
+
+Ví dụ dùng trường hợp 1 của báo cáo (context của tập B). Hệ thống \textbf{không sinh chữ và không trò chuyện} với Qwen. ``Prompt'' ở đây chỉ là câu hướng dẫn cố định, cho Qwen biết cần tạo vector để làm gì.
+
+\giuchung{6}
+\subsection{Bước 1. Prompt}
+
+Có hai câu, đặt trong \texttt{configs/\allowbreak{}context\_\allowbreak{}ab.yaml}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Cho context:} ``Given a Vietnamese social media post, its parent comment and attached images, retrieve a meme image that would be a fitting reply.''
+\item
+  \textbf{Cho meme:} ``Represent this meme image and its caption for reply retrieval.''
+\end{itemize}
+
+Câu thứ hai có nhắc tới caption, nhưng dữ liệu không có chữ OCR nên bản cuối chỉ đưa ảnh. Đã thử thêm chữ OCR nhưng không dùng.
+
+\giuchung{14}
+\subsection{Bước 2. Nội dung bài và bình luận}
+
+Bài gốc chỉ có ảnh, không có chữ. Bình luận cha có chữ, không có ảnh. Code ghép lại thành chuỗi sau (tên người được che):
+
+{\small\begin{verbatim}
+<|im_start|>system
+Given a Vietnamese social media post, ... a fitting reply.<|im_end|>
+<|im_start|>user
+<|vision_start|>[320 token ảnh]<|vision_end|>Bình luận: [tên] hai
+coon bo duc ngu<|im_end|>
+<|im_start|>assistant
+\end{verbatim}}
+
+Ảnh gốc 509 × 640 pixel được chỉnh về 512 × 640, chia thành 40 × 32 = 1.280 ô, rồi gộp còn 320 token. Vector của token cuối cùng là vector context. Phần trả lời (\texttt{reply}) của người thật không được đưa vào.
+
+\giuchung{6}
+\subsection{Bước 3. Meme}
+
+Meme đúng là bảng sticker cười chảy nước mắt, cỡ 240 × 240 pixel, được chỉnh thành 256 × 256 và thành 64 token. Nó đi qua cùng mô hình Qwen với câu hướng dẫn cho meme. Vector này được tính một lần rồi lưu lại, cùng với 7.033 meme khác.
+
+\giuchung{14}
+\subsection{Bước 4. Chấm điểm}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5789}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4211}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nguồn điểm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hạng của meme đúng trong 7.034 meme
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Encoder gốc, chưa có adapter & 4.371 \\
+Dual-encoder, trung bình 3 seed & 4 \\
+Popularity (dùng 44 lần) & 2 \\
+Centroid & 2 \\
+\textbf{Điểm gộp} & \textbf{1} \\
+\end{longtable}
+}
+
+\giuchung{14}
+\subsection{Bước 5. Đầu ra}
+
+20 meme điểm cao nhất được ghi thành 20 dòng. Dòng đầu tiên của context này:
+
+{\small\begin{verbatim}
+context_id,rank,meme_filename
+q_c7f412370eac47efb0188f6ee63c3191,1,m_b722d795f2ac44fcb1a55ab397d41cd6.png
+\end{verbatim}}
+
+Context này trúng vì đáp án nằm trong 20 dòng.
+
+\giuchung{14}
+\subsection{Cùng quy trình, nhưng trượt}
+
+Ở trường hợp 4, dual-encoder xếp meme đúng hạng 60, nhưng hạng cuối là 1.127. Lý do nằm ở popularity:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2368}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2105}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2105}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3421}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Meme
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số lần dùng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+z(popularity)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đóng góp sau khi nhân 2
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Trường hợp 1 & 44 & +8,21 & +16,4 \\
+Trường hợp 4 & 1 & −0,30 & −0,6 \\
+\end{longtable}
+}
+
+Hai meme chênh nhau 17 điểm trước khi xét nội dung. Đây là một lý do lớn khiến meme hiếm gần như không vào được 20 gợi ý. Centroid cũng kéo nó xuống: ở trường hợp 4, hạng theo centroid là 2.267.
+
+\giuchung{6}
+\subsection{Nếu thêm một meme mới vào thư viện}
+
+Encode ảnh một lần rồi thêm vector vào M, không cần train lại. Tuy vậy, meme mới chưa có lượt dùng nên popularity bằng 0 và centroid bằng −1. Nó chỉ có thể lên hạng nhờ dual-encoder, và rất khó vào 20 gợi ý.
 
 \section{Đánh giá}\label{ux111uxe1nh-giuxe1}
 
@@ -418,8 +1050,361 @@ bằng \texttt{notebook\ 04}.
   (\texttt{validate\_\allowbreak{}submission.py}).
 \end{enumerate}
 
+\section{Cải tiến loss: InfoNCE + Function + Stance + Target}
+
+\textbf{Trạng thái:} đã chạy thử với 3 seed, 5 fold của A. Kết quả chưa tốt hơn rõ, nên \textbf{mô hình cuối không dùng}.
+
+\giuchung{16}
+\subsection{Ý tưởng}
+
+InfoNCE chỉ biết ``meme này đi với context này'', không biết lý do. Nhãn function, stance và target cho biết người trả lời muốn làm gì. Vì vậy, thử bắt vector sau adapter phải đoán được cả ba nhãn:
+
+\giuchung{10}
+\[\mathcal{L}=\mathcal{L}_{\mathrm{InfoNCE}}+\lambda_f\mathcal{L}_{\mathrm{function}}+\lambda_s\mathcal{L}_{\mathrm{stance}}+\lambda_t\mathcal{L}_{\mathrm{target}}\]
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1839}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4138}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2759}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1264}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Loss
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Câu hỏi mô hình phải trả lời
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dạng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số lớp
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+InfoNCE & Meme nào đi với context này? & Softmax trên meme trong batch & 576 cột \\
+Function & Meme dùng để làm gì? (đùa, chế giễu, phản ứng\ldots) & Cross-entropy có trọng số lớp & 8 \\
+Stance & Thái độ nào? (trung lập, chế giễu, phản đối, ủng hộ) & Cross-entropy có trọng số lớp & 4 \\
+Target & Nhắm vào ai? (người trong context, người đăng\ldots) & Cross-entropy có trọng số lớp & 4 \\
+\end{longtable}
+}
+
+Zhang và cộng sự (2022) đã dùng dạng loss này để chọn sticker cho hội thoại tiếng Trung.
+
+\giuchung{20}
+\subsection{Kiến trúc đầu vào và đầu ra}
+
+\begin{center}\includegraphics[width=0.95\linewidth]{figures/hinh_da_muc_tieu.png}\\[2pt]{\small\itshape Đầu vào và đầu ra khi học đa mục tiêu}\end{center}
+
+\giuchung{15}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2927}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3171}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3902}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mô hình hiện tại
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Khi thêm loss theo nhãn
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Đầu vào khi train & Context, meme đúng & Context, meme đúng, 3 nhãn \\
+Đầu vào khi dự đoán & Context & Context, \textbf{không có nhãn} \\
+Phần được train & 2 adapter và \(\tau\): 2.097.153 tham số & Thêm 3 lớp tuyến tính: 32.784 tham số \\
+Đầu ra khi train & Bảng điểm 512 × 576 & Thêm bảng 512 × 8, 512 × 4 và 512 × 4 \\
+Đầu ra khi dự đoán & 20 meme & 20 meme. Ba lớp phân loại được bỏ đi \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  Mỗi bộ phân loại là một lớp tuyến tính đặt trên vector đã nhân 10. Vector có độ dài 1 nên nếu không phóng to thì softmax quá phẳng.
+\item
+  \textbf{Cách (i):} chỉ đặt bộ phân loại ở phía context. \textbf{Cách (ii):} dùng chung cho cả context và meme.
+\item
+  Nhãn \texttt{unclear} bị bỏ khỏi loss phụ, nhưng lượt đó vẫn dùng cho InfoNCE.
+\item
+  Trọng số lớp tỉ lệ với \(1/\sqrt{n}\), với n là số mẫu của lớp, vì nhãn rất lệch.
+\end{itemize}
+
+\textbf{Vì sao \(\lambda\) phải nhỏ.} Khi đoán ngẫu nhiên, InfoNCE khoảng 6,30, còn ba loss phụ cộng lại là ln 8 + ln 4 + ln 4 = 4,85. Với \(\lambda\) = 1, ba loss phụ gần bằng loss chính. Đã thử 0,03; 0,1; 0,3 và 1.
+
+\giuchung{14}
+\subsection{Kết quả trên A}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4390}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1707}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3902}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cấu hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hit@20 gộp
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Chênh với mốc
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Chỉ InfoNCE (mốc) & 0,0497 & \\
+Cách (i), \(\lambda\) = 1 & 0,0501 & +0,0004 {[}−0,0009; +0,0017{]} \\
+Cách (ii), \(\lambda\) = 0,3 & 0,0503 & +0,0006 {[}−0,0005; +0,0017{]} \\
+Cách (ii), \(\lambda\) = 1 & 0,0504 & +0,0007 {[}−0,0006; +0,0021{]} \\
+Cổng cosine, cách (ii), \(\lambda\) = 0,3 & \textbf{0,0505} & +0,0008 {[}−0,0004; +0,0019{]} \\
+Nhãn xáo trộn, cách (ii), \(\lambda\) = 0,3 & 0,0499 & +0,0002 {[}−0,0006; +0,0010{]} \\
+\end{longtable}
+}
+
+Mốc ở đây là 0,0497, khác 0,0495 của mô hình cuối, vì đây là một lần chạy khác với đúng 5 epoch. Chỉ so các dòng trong cùng bảng này.
+
+Mọi khoảng tin cậy trong bảng đều chứa 0. Dòng nhãn xáo trộn là phép thử đối chứng: nhãn thật chỉ hơn nhãn giả 0,0004.
+
+\giuchung{14}
+\subsection{Vì sao chưa có tác dụng}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1842}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2632}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2632}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2895}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nhãn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+F1 khi đoán lớp lớn nhất
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+F1 khi đoán từ context
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hit@20 tăng nếu biết nhãn thật
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Function & 0,092 & 0,165 & +0,0106 \\
+Stance & 0,193 & 0,318 & +0,0097 \\
+Target & 0,228 & 0,319 & +0,0031 \\
+\end{longtable}
+}
+
+Cột cuối so với popularity. Bảng cho thấy hai điều:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Nhãn có giá trị,} nhất là function và stance. Nếu biết trước nhãn thật thì gợi ý tốt hơn.
+\item
+  \textbf{Vector context chứa ít thông tin về nhãn.} Encoder đóng băng nên loss phụ không thể thêm thông tin này vào.
+\end{itemize}
+
+Ngoài ra, nhãn function nhiễu: hai người gán cùng một lượt chỉ giống nhau 58,3\% (kappa khoảng 0,34). Nhãn target thì lệch: 83,4\% lượt cùng một lớp.
+
+\section{Đa mục tiêu và tối ưu Pareto}
+
+\giuchung{6}
+\subsection{Hai khái niệm cần phân biệt}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Tối ưu đa mục tiêu} (multi-objective) là tối ưu nhiều đại lượng cùng lúc, khi chúng có thể kéo ngược nhau.
+\item
+  \textbf{Tối ưu Pareto} là cách xử lý khi không có phương án nào tốt nhất ở mọi mục tiêu.
+\end{itemize}
+
+Phương án X \textbf{trội hơn} Y nếu X không kém Y ở mọi mục tiêu và tốt hơn ở ít nhất một mục tiêu. Các phương án không bị phương án nào trội hơn tạo thành \textbf{đường Pareto}. Trên đường này, muốn cải thiện một mục tiêu thì phải hy sinh mục tiêu khác.
+
+\giuchung{20}
+\subsection{Pareto khi chọn mô hình}
+
+\begin{center}\includegraphics[width=0.78\linewidth]{../report/figures/hinh_pareto.png}\\[2pt]{\small\itshape Đường Pareto giữa hai cách tính Hit@20 trên A, 1 seed}\end{center}
+
+\giuchung{10}
+Hai mục tiêu là hai cách tính Hit@20 trên A: tính đều (nhạy với meme hiếm) và theo lượt gán (nghiêng về meme phổ biến). ``Dành chỗ'' nghĩa là giữ một số vị trí trong 20 gợi ý cho riêng dual-encoder.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3421}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1842}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2632}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2105}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cấu hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A, đều
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A, theo lượt gán
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+B (tham khảo)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Không dành chỗ (đang dùng) & 0,0492 & \textbf{0,371} & 0,430 \\
+1 chỗ & 0,0536 & 0,370 & 0,425 \\
+2 chỗ & 0,0540 & 0,367 & 0,425 \\
+4 chỗ & \textbf{0,0542} & 0,360 & 0,420 \\
+\end{longtable}
+}
+
+Cả bốn đều nằm trên đường Pareto. Mô hình cuối chọn đầu nghiêng về meme phổ biến. Đó là một lựa chọn ưu tiên, không phải phương án tốt nhất tuyệt đối.
+
+\textbf{Cách chọn một điểm:} đặt mức giảm cho phép \(\varepsilon\) \textbf{trước khi} xem kết quả. Sau đó chọn cấu hình có A đều cao nhất, với điều kiện A theo lượt gán không giảm quá \(\varepsilon\).
+
+\giuchung{6}
+\subsection{Pareto khi train: MGDA}
+
+Mỗi loss có một gradient, tức một hướng muốn sửa trọng số. MGDA (Sener và Koltun, 2018) tìm bộ trọng số sao cho tổng gradient ngắn nhất:
+
+\[\min_{\alpha}\Big\|\sum_k \alpha_k\nabla\mathcal{L}_k\Big\|^2,\qquad \alpha_k\ge 0,\quad \sum_k\alpha_k=1\]
+
+Nếu nghiệm khác 0, đi ngược hướng đó một bước đủ nhỏ sẽ giảm mọi loss. Nếu bằng 0, mô hình đang ở điểm dừng Pareto.
+
+\giuchung{10}
+\textbf{Điểm yếu với dự án này:} loss có gradient lớn bị cho trọng số nhỏ. Ví dụ hai gradient vuông góc, dài 3 và 1, thì trọng số là 0,1 và 0,9. Trong lần chạy thật, InfoNCE chỉ còn nhận khoảng 5\% tổng trọng số ở epoch 5, dù nó là mục tiêu chính.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2955}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3409}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3636}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cách kết hợp loss
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+InfoNCE có được coi là chính không
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Chênh Hit@20
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Cộng với \(\lambda\) cố định, bản tốt nhất & Có & +0,0007 {[}−0,0006; +0,0021{]} \\
+Cổng cosine & Có & +0,0008 {[}−0,0004; +0,0019{]} \\
+MGDA, không chuẩn hoá & Không & \textbf{−0,0023 {[}−0,0044; −0,0003{]}} \\
+MGDA, có chuẩn hoá loss & Không & +0,0002 {[}−0,0011; +0,0014{]} \\
+\end{longtable}
+}
+
+\textbf{Cổng cosine} (Du và cộng sự, 2018) chỉ cộng một loss phụ khi gradient của nó cùng hướng với InfoNCE. Đây là cách hợp nhất với dự án, vì InfoNCE vẫn là mục tiêu chính.
+
+\textbf{Các loss có xung đột không?} Gần như không. Cosine giữa gradient của InfoNCE và ba loss phụ chỉ từ 0,01 đến 0,10, tức gần vuông góc. Vì vậy thuật toán xử lý xung đột có rất ít việc để làm.
+
+\section{Hướng nghiên cứu mở rộng}
+
+\giuchung{10}
+Xung đột thật của dự án nằm ở kết quả gợi ý: \textbf{meme phổ biến và meme hiếm}.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3571}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4286}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2143}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mục tiêu nên cân bằng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cách đo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hiện tại
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Đúng với meme phổ biến & Hit@20 trên A, đáp án gặp từ 12 lần & 0,9633 \\
+Đúng với meme hiếm & Hit@20 trên A, đáp án gặp 1--2 lần & 0,0007 \\
+Đa dạng & Số meme khác nhau gợi ý cho 200 context của B & 69 \\
+Hợp ý định giao tiếp & Tỉ lệ gợi ý cùng function hoặc stance với đáp án & Chưa đo \\
+\end{longtable}
+}
+
+\giuchung{10}
+Năm hướng, xếp theo thứ tự ưu tiên. \textbf{Chưa hướng nào được chạy.}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2692}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2885}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2885}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1538}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Hướng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đầu vào thay đổi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đầu ra thay đổi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cần train lại
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1. Chọn cấu hình bằng Pareto & Không đổi & Một đường Pareto và quy tắc chọn & Không \\
+2. Trọng số gộp theo context & Thêm đặc điểm context, ví dụ bài gốc đã gặp chưa & Mỗi context có bộ trọng số riêng & Chỉ phần gộp \\
+3. Câu trả lời làm mục tiêu phụ & Thêm \texttt{reply} khi train (44\% lượt có) & Không đổi & Adapter \\
+4. Loss function, stance cùng LoRA & Thêm nhãn khi train & Không đổi & Encoder, bằng LoRA \\
+5. Một mô hình, nhiều điểm Pareto & Thêm mức ưu tiên r khi dự đoán & 20 meme thay đổi theo r & Mỗi mục tiêu một adapter \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Hướng 1} làm trước vì dùng lại được điểm số đã lưu.
+\item
+  \textbf{Hướng 4} nối tiếp thí nghiệm ở mục 13. Khi encoder được train, vector context có thể chứa nhiều thông tin về nhãn hơn. Cần có kết quả LoRA với riêng InfoNCE trước, để biết phần tăng đến từ đâu. Nên bỏ target vì ít giá trị nhất.
+\item
+  \textbf{Hướng 5} dựa trên PaLoRA (Dimitriadis và cộng sự, 2025). Áp dụng vào dự án, công thức có thể là:
+\end{itemize}
+
+\[f_r(x)=\mathrm{normalize}\Big(x+\sum_k r_k B_kA_kx\Big),\qquad r_k\ge 0,\quad \sum_k r_k=1\]
+
+Người dùng chỉnh r để nhận gợi ý an toàn hoặc mới lạ, không cần train lại.
+
+\textbf{Bài học chung:} chỉnh trọng số chỉ di chuyển dọc theo đường Pareto. Luật cùng bài gốc cho thấy thêm thông tin mới có thể đẩy cả đường lên: ở nhóm meme gặp 1--2 lần, Hit@20 tăng từ 0,0007 lên 0,0408, còn nhóm từ 12 lần chỉ giảm từ 0,9633 xuống 0,9501.
+
+\giuchung{6}
+\subsection{Nguồn đã dùng}
+
+Với Zhang và cộng sự cùng Sener và Koltun, phần phương pháp đã được đọc và đối chiếu. Với Du và cộng sự cùng Dimitriadis và cộng sự, mới đối chiếu phần tóm tắt. \textbf{Hãy tự đọc lại trước khi nhắc tới các bài này trong buổi vấn đáp.}
+
+\begin{itemize}
+\tightlist
+\item
+  Li và cộng sự (2026), Qwen3-VL-Embedding: arxiv.org/abs/2601.04720
+\item
+  Bai và cộng sự (2025), Qwen3-VL: arxiv.org/abs/2511.21631
+\item
+  van den Oord và cộng sự (2018), InfoNCE: arxiv.org/abs/1807.03748
+\item
+  Zhang và cộng sự (2022), chọn sticker bằng học đa nhiệm: arxiv.org/abs/2209.07697
+\item
+  Sener và Koltun (2018), MGDA: arxiv.org/abs/1810.04650
+\item
+  Du và cộng sự (2018), cổng cosine: arxiv.org/abs/1812.02224
+\item
+  Dimitriadis và cộng sự (2025), PaLoRA: arxiv.org/abs/2407.08056
+\end{itemize}
+
 \needspace{26\baselineskip}
 
+\giuchung{10}
 \section{\texorpdfstring{Thầy bảo ``mở code chỗ\ldots{}''
 thì mở
 đâu}{Thầy bảo ``mở code chỗ\ldots'' thì mở đâu}}\label{thux1ea7y-bux1ea3o-mux1edf-code-chux1ed7-thuxec-mux1edf-ux111uxe2u}
@@ -464,6 +1449,12 @@ Dự đoán ngày thi & \texttt{src/\allowbreak{}predict.py} &
 \texttt{predict\_\allowbreak{}exam} \\
 Ba seed & \texttt{src/\allowbreak{}exam\_\allowbreak{}bundle.py} &
 \texttt{score\_\allowbreak{}bundle} \\
+Câu hướng dẫn cho Qwen & \texttt{configs/\allowbreak{}context\_\allowbreak{}ab.yaml} &
+\texttt{query\_\allowbreak{}instruction}, \texttt{doc\_\allowbreak{}instruction} \\
+Lấy token cuối, chuẩn hoá & \texttt{src/\allowbreak{}qwen\_\allowbreak{}embedder.py} &
+\texttt{\_\allowbreak{}encode\_\allowbreak{}batch} \\
+Loss theo nhãn, MGDA, cổng cosine & \texttt{outputs/\allowbreak{}context\_\allowbreak{}ab/\allowbreak{}exp\_\allowbreak{}multitask/\allowbreak{}diag\_\allowbreak{}gpu.py} &
+\texttt{train}, \texttt{minnorm} \\
 \end{longtable}
 }
 
@@ -646,8 +1637,8 @@ quả bớt phụ thuộc vào một lần khởi tạo.
 
 \cauhoi{25}{Vì sao phải chuẩn hoá z?}
 
-Cosine nằm trong khoảng −1 đến 1, còn log số lượt có thể
-trên 4. Cộng thẳng thì popularity lấn át. Chuẩn hoá theo
+Cosine nằm trong khoảng −1 đến 1, còn log số lượt lên
+tới 3,91. Cộng thẳng thì popularity lấn át. Chuẩn hoá theo
 từng context đưa các nguồn về cùng thang.
 
 \cauhoi{26}{Popularity giống nhau với mọi context, vậy nó giúp gì?}
@@ -780,6 +1771,72 @@ Lọc nội dung rác và nhạy cảm (thư viện có cả ảnh quảng cáo)
 cập nhật độ phổ biến theo thời gian, và đo bằng lượt người
 dùng chọn thật.
 
+\section{Kiến trúc Qwen, loss, gộp điểm và đa mục tiêu}
+
+\cauhoiS{45}{Ảnh đi vào Qwen như thế nào?}
+
+Ảnh được cắt thành ô 16 × 16 pixel, qua 24 lớp vision encoder. Merger gộp mỗi 2 × 2 ô thành một token 2.048 chiều. Token ảnh nằm chung chuỗi với token chữ và đi qua 28 lớp Qwen3. Một ảnh tối đa 392 token.
+
+\cauhoi{46}{Vì sao lấy token cuối làm vector đại diện?}
+
+Trong Qwen3, mỗi token chỉ nhìn được các token đứng trước. Chỉ token cuối đã đọc hết câu hướng dẫn, ảnh và chữ.
+
+\cauhoiS{47}{Em có prompt cho Qwen như chatbot không?}
+
+Không. Prompt của em là một câu hướng dẫn cố định, và Qwen trả về vector chứ không sinh chữ. Có hai câu: một cho context, một cho meme.
+
+\cauhoiS{48}{Trong hình không gian embedding, cái gì kéo và cái gì đẩy?}
+
+Gradient của InfoNCE. Đạo hàm theo điểm của meme đúng là (p − 1)/$\tau$, luôn âm, nên điểm tăng, tức là kéo lại. Với meme sai là p/$\tau$, luôn dương, nên điểm giảm, tức là đẩy ra. Meme sai càng dễ nhầm thì bị đẩy càng mạnh.
+
+\cauhoiS{49}{Qwen đóng băng thì các chấm trong hình di chuyển kiểu gì?}
+
+Vector gốc từ Qwen đứng yên. Chấm trong hình là vector sau adapter, và train làm thay đổi adapter. Ví dụ ở trường hợp 1, meme đúng từ hạng 4.371 lên hạng 4 sau khi train.
+
+\cauhoi{50}{Các mẫu sai có thật sự là sai không?}
+
+Chưa chắc. Dữ liệu chỉ ghi meme đã được dùng, không ghi meme nào không hợp. Em che được meme trùng SHA, nhưng một meme khác cũng hợp với context vẫn bị coi là sai.
+
+\cauhoiS{51}{Loss cải tiến của em là gì? Có tốt hơn không?}
+
+Em cộng thêm ba cross-entropy để đoán function, stance và target. Bản tốt nhất tăng 0,0008 [−0,0004; +0,0019], khoảng tin cậy chứa 0, nên em không dùng trong mô hình cuối.
+
+\cauhoiS{52}{Vì sao thêm nhãn mà không giúp?}
+
+Nhãn có giá trị: biết trước function thật thì Hit@20 của popularity tăng 0,0106. Nhưng vector context chỉ đoán được function với F1 là 0,165. Encoder đóng băng nên loss phụ không thêm được thông tin này.
+
+\cauhoi{53}{Lúc dự đoán không có nhãn thì các loss kia làm gì?}
+
+Không làm gì. Chúng chỉ tác động tới adapter khi train. Ba bộ phân loại được bỏ đi, đầu ra vẫn là 20 meme.
+
+\cauhoiS{54}{Tối ưu Pareto là gì? Em dùng ở đâu?}
+
+Một phương án nằm trên đường Pareto nếu không phương án nào khác trội hơn nó. Em dùng ở hai chỗ. Khi chọn mô hình, để thấy sự đánh đổi giữa meme phổ biến và meme hiếm. Khi train, em thử MGDA nhưng kết quả kém hơn.
+
+\cauhoiS{55}{Vì sao MGDA kém hơn?}
+
+MGDA coi mọi loss ngang nhau và cho loss có gradient lớn trọng số nhỏ. InfoNCE chỉ còn khoảng 5\% tổng trọng số ở epoch 5, nên Hit@20 giảm 0,0023 [−0,0044; −0,0003]. Khi chuẩn hoá loss thì kết quả ngang mốc.
+
+\cauhoi{56}{Nếu phát triển tiếp phần đa mục tiêu, em làm gì trước?}
+
+Quét trọng số gộp và số chỗ dành riêng để vẽ đường Pareto trên A, vì không cần train lại. Sau đó mới thử loss function và stance cùng LoRA, khi encoder được train.
+
+\cauhoiS{57}{Giải thích hàm gộp điểm của em.}
+
+Mỗi context có ba điểm cho từng meme: dual, popularity và centroid. Em chuẩn hoá z từng nguồn theo context để đưa về cùng thang, rồi cộng với trọng số 1, 2, 2 và lấy 20 meme cao nhất. Trọng số được chọn bằng lưới 112 bộ trên A.
+
+\cauhoiS{58}{Popularity và centroid cùng trọng số 2, vậy chúng quan trọng như nhau à?}
+
+Không. Bỏ popularity thì A giảm 0,0240, còn bỏ centroid chỉ giảm 0,0008. Phần lớn meme chỉ dùng một lần, nên meme phổ biến có z rất cao: dùng 44 lần thì z là 8,21, dùng một lần thì z là −0,30.
+
+\cauhoiS{59}{Mục tiêu của hàm loss trong dự án là gì?}
+
+Làm cho context gần với meme đúng hơn các meme khác trong không gian vector. Nhờ vậy, khi có context mới, meme hợp có điểm dual cao hơn. Loss chỉ sửa hai adapter và $\tau$, không sửa Qwen và không chọn trọng số gộp.
+
+\cauhoiS{60}{Sao không train trực tiếp bằng Recall@20?}
+
+Recall@20 chỉ có trúng hoặc trượt. Thay đổi nhỏ trong điểm số thường không làm nó đổi, nên không có gradient để train. Em dùng InfoNCE làm mục tiêu thay thế, rồi vẫn đánh giá bằng Recall@20 trên dữ liệu chưa train.
+
 \section{Tự luyện}\label{tux1ef1-luyux1ec7n}
 
 Lượt 1: trả lời hết các câu có dấu $\bigstar$. Lượt 2: mở
@@ -803,6 +1860,12 @@ chưa kết luận được là tốt hơn. Điểm yếu lớn nhất là meme
 hiếm.
 \end{quote}
 
+\section{Nếu được hỏi về loss mới và Pareto}
+
+\begin{quote}
+Ngoài InfoNCE, em đã thử cộng thêm ba loss đoán function, stance và target. Bản tốt nhất chỉ tăng 0,0008 và khoảng tin cậy chứa 0, nên em không dùng. Lý do có khả năng nhất là encoder đóng băng, vector context chứa ít thông tin về nhãn. Em cũng thử MGDA, một cách tối ưu Pareto khi train, và kết quả kém hơn. Pareto có ích hơn ở bước chọn mô hình: nó cho thấy em đang đánh đổi giữa meme phổ biến và meme hiếm.
+\end{quote}
+
 \section{Công thức}\label{cuxf4ng-thux1ee9c}
 
 \begin{itemize}
@@ -814,9 +1877,13 @@ hiếm.
 \item
   \(\mathrm{popularity}=\log(1+n)\), với \(n\) là số lượt
   dùng
+\item
+  InfoNCE: đạo hàm theo điểm meme đúng là \((p-1)/\tau\) (kéo), theo điểm meme sai là \(p/\tau\) (đẩy)
+\item
+  Loss đã thử: \(\mathcal{L}_{\mathrm{InfoNCE}}+\lambda_f\mathcal{L}_{\mathrm{function}}+\lambda_s\mathcal{L}_{\mathrm{stance}}+\lambda_t\mathcal{L}_{\mathrm{target}}\)
 \end{itemize}
 
-\needspace{28\baselineskip}
+\needspace{36\baselineskip}
 
 \section{Số phải thuộc}\label{sux1ed1-phux1ea3i-thuux1ed9c}
 
@@ -852,10 +1919,18 @@ Tham số train được & khoảng 2,1 triệu \\
 Train & batch 512, lr 0,001, \(\tau\) 0,05, 5 epoch, 3
 seed \\
 Gán nhãn & 200/200 cặp, 104 cặp có thay đổi \\
+Qwen & 2,13 tỉ tham số; vision 24 lớp, 1.024 chiều; Qwen3 28 lớp, 2.048 chiều \\
+Ảnh & ô 16 × 16, gộp 2 × 2, tối đa 392 token \\
+Bảng điểm InfoNCE & 512 × 576; loss khi đoán ngẫu nhiên 6,30 \\
+Số bước train & 20 bước mỗi epoch, 100 bước mỗi seed \\
+Loss theo nhãn tốt nhất & +0,0008 {[}−0,0004; +0,0019{]}, không dùng \\
+MGDA không chuẩn hoá & −0,0023 {[}−0,0044; −0,0003{]} \\
+Trường hợp 1 & hạng 4.371 trước khi train, hạng 4 sau khi train \\
 \end{longtable}
 }
 
-\section{Năm câu không được
+\needspace{17\baselineskip}
+\section{Bảy câu không được
 nói}\label{nux103m-cuxe2u-khuxf4ng-ux111ux1b0ux1ee3c-nuxf3i}
 
 \begin{enumerate}
@@ -875,6 +1950,10 @@ nói}\label{nux103m-cuxe2u-khuxf4ng-ux111ux1b0ux1ee3c-nuxf3i}
 \item
   ``Đáp án của tập B hoàn toàn chưa bị động tới.'' \(\to\) B
   đã được chấm nhiều lần.
+\item
+  ``Thêm loss function, stance, target giúp mô hình tốt hơn.'' \(\to\) Chưa kết luận được, khoảng tin cậy chứa 0.
+\item
+  ``Mô hình của em là tối ưu Pareto.'' \(\to\) Mô hình cuối chỉ train bằng InfoNCE. Pareto dùng để so các cấu hình.
 \end{enumerate}
 
 \section{Khi không biết}\label{khi-khuxf4ng-biux1ebft}

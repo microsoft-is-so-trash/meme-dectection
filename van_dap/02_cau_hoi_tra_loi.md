@@ -85,7 +85,7 @@ Trên A chỉ +0,0003, khoảng tin cậy chứa 0. Em dùng để kết quả b
 ## E. Xếp hạng
 
 **25. Vì sao phải chuẩn hoá z?**
-Cosine nằm trong khoảng −1 đến 1, còn log số lượt có thể trên 4. Cộng thẳng thì popularity lấn át. Chuẩn hoá theo từng context đưa các nguồn về cùng thang.
+Cosine nằm trong khoảng −1 đến 1, còn log số lượt lên tới 3,91. Cộng thẳng thì popularity lấn át. Chuẩn hoá theo từng context đưa các nguồn về cùng thang.
 
 **26. Popularity giống nhau với mọi context, vậy nó giúp gì?**
 Nó là thông tin nền: meme nào có khả năng được dùng cao. Bỏ nó đi, B giảm từ 0,430 xuống 0,100.
@@ -151,6 +151,56 @@ Chạy xong LoRA để encoder hiểu kiểu dùng meme tiếng Việt. Tách st
 
 **44. Đưa vào thực tế cần thêm gì?**
 Lọc nội dung rác và nhạy cảm (thư viện có cả ảnh quảng cáo), cập nhật độ phổ biến theo thời gian, và đo bằng lượt người dùng chọn thật.
+
+## J. Kiến trúc Qwen, loss, gộp điểm và đa mục tiêu
+
+**45. ★ Ảnh đi vào Qwen như thế nào?**
+Ảnh được cắt thành ô 16 × 16 pixel, qua 24 lớp vision encoder. Merger gộp mỗi 2 × 2 ô thành một token 2.048 chiều. Token ảnh nằm chung chuỗi với token chữ và đi qua 28 lớp Qwen3. Một ảnh tối đa 392 token.
+
+**46. Vì sao lấy token cuối làm vector đại diện?**
+Trong Qwen3, mỗi token chỉ nhìn được các token đứng trước. Chỉ token cuối đã đọc hết câu hướng dẫn, ảnh và chữ.
+
+**47. ★ Em có prompt cho Qwen như chatbot không?**
+Không. Prompt của em là một câu hướng dẫn cố định, và Qwen trả về vector chứ không sinh chữ. Có hai câu: một cho context, một cho meme.
+
+**48. ★ Trong hình không gian embedding, cái gì kéo và cái gì đẩy?**
+Gradient của InfoNCE. Đạo hàm theo điểm của meme đúng là (p − 1)/τ, luôn âm, nên điểm tăng, tức là kéo lại. Với meme sai là p/τ, luôn dương, nên điểm giảm, tức là đẩy ra. Meme sai càng dễ nhầm thì bị đẩy càng mạnh.
+
+**49. ★ Qwen đóng băng thì các chấm trong hình di chuyển kiểu gì?**
+Vector gốc từ Qwen đứng yên. Chấm trong hình là vector sau adapter, và train làm thay đổi adapter. Ví dụ ở trường hợp 1, meme đúng từ hạng 4.371 lên hạng 4 sau khi train.
+
+**50. Các mẫu sai có thật sự là sai không?**
+Chưa chắc. Dữ liệu chỉ ghi meme đã được dùng, không ghi meme nào không hợp. Em che được meme trùng SHA, nhưng một meme khác cũng hợp với context vẫn bị coi là sai.
+
+**51. ★ Loss cải tiến của em là gì? Có tốt hơn không?**
+Em cộng thêm ba cross-entropy để đoán function, stance và target. Bản tốt nhất tăng 0,0008 [−0,0004; +0,0019], khoảng tin cậy chứa 0, nên em không dùng trong mô hình cuối.
+
+**52. ★ Vì sao thêm nhãn mà không giúp?**
+Nhãn có giá trị: biết trước function thật thì Hit@20 của popularity tăng 0,0106. Nhưng vector context chỉ đoán được function với F1 là 0,165. Encoder đóng băng nên loss phụ không thêm được thông tin này.
+
+**53. Lúc dự đoán không có nhãn thì các loss kia làm gì?**
+Không làm gì. Chúng chỉ tác động tới adapter khi train. Ba bộ phân loại được bỏ đi, đầu ra vẫn là 20 meme.
+
+**54. ★ Tối ưu Pareto là gì? Em dùng ở đâu?**
+Một phương án nằm trên đường Pareto nếu không phương án nào khác trội hơn nó. Em dùng ở hai chỗ. Khi chọn mô hình, để thấy sự đánh đổi giữa meme phổ biến và meme hiếm. Khi train, em thử MGDA nhưng kết quả kém hơn.
+
+**55. ★ Vì sao MGDA kém hơn?**
+MGDA coi mọi loss ngang nhau và cho loss có gradient lớn trọng số nhỏ. InfoNCE chỉ còn khoảng 5% tổng trọng số ở epoch 5, nên Hit@20 giảm 0,0023 [−0,0044; −0,0003]. Khi chuẩn hoá loss thì kết quả ngang mốc.
+
+**56. Nếu phát triển tiếp phần đa mục tiêu, em làm gì trước?**
+Quét trọng số gộp và số chỗ dành riêng để vẽ đường Pareto trên A, vì không cần train lại. Sau đó mới thử loss function và stance cùng LoRA, khi encoder được train.
+
+**57. ★ Giải thích hàm gộp điểm của em.**
+Mỗi context có ba điểm cho từng meme: dual, popularity và centroid. Em chuẩn hoá z từng nguồn theo context để đưa về cùng thang, rồi cộng với trọng số 1, 2, 2 và lấy 20 meme cao nhất. Trọng số được chọn bằng lưới 112 bộ trên A.
+
+**58. ★ Popularity và centroid cùng trọng số 2, vậy chúng quan trọng như nhau à?**
+Không. Bỏ popularity thì A giảm 0,0240, còn bỏ centroid chỉ giảm 0,0008. Phần lớn meme chỉ dùng một lần, nên meme phổ biến có z rất cao: dùng 44 lần thì z là 8,21, dùng một lần thì z là −0,30.
+
+**59. ★ Mục tiêu của hàm loss trong dự án là gì?**
+Làm cho context gần với meme đúng hơn các meme khác trong không gian vector. Nhờ vậy, khi có context mới, meme hợp có điểm dual cao hơn. Loss chỉ sửa hai adapter và τ, không sửa Qwen và không chọn trọng số gộp.
+
+**60. ★ Sao không train trực tiếp bằng Recall@20?**
+Recall@20 chỉ có trúng hoặc trượt. Thay đổi nhỏ trong điểm số thường không làm nó đổi, nên không có gradient để train. Em dùng InfoNCE làm mục tiêu thay thế, rồi vẫn đánh giá bằng Recall@20 trên dữ liệu chưa train.
 
 ## Tự luyện
 
