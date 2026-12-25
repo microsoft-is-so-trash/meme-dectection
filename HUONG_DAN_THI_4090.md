@@ -32,13 +32,26 @@
 
 ### 1.1 Kết nối SSH
 
-Trên laptop, thêm vào `~/.ssh/config` (thay ba giá trị viết hoa):
+**Server:** `llm@100.114.115.50` (người dùng `llm`, cổng SSH mặc định 22).
+
+Địa chỉ này thuộc dải 100.64.0.0/10, thường là địa chỉ **Tailscale**, không phải IP công khai. Nếu đúng vậy, laptop phải bật Tailscale và đăng nhập đúng mạng thì mới SSH được, kể cả khi dùng wifi trường hay 4G. Kiểm tra trên laptop:
+
+```bash
+tailscale status | grep 100.114.115.50
+```
+
+Kết nối lần đầu:
+
+```bash
+ssh llm@100.114.115.50
+```
+
+Để các lệnh sau dùng được tên ngắn `may4090`, thêm vào `~/.ssh/config` trên laptop:
 
 ```text
 Host may4090
-    HostName DIA_CHI_MAY
-    Port CONG_SSH
-    User TEN_DANG_NHAP
+    HostName 100.114.115.50
+    User llm
     ServerAliveInterval 30
     ServerAliveCountMax 4
 ```
@@ -57,7 +70,9 @@ ssh may4090 'nvidia-smi; df -h ~; python3 --version; which tmux'
 
 Cần thấy: RTX 4090, **không có tiến trình nào khác chiếm GPU**, đĩa trống khoảng 40 GB (ước lượng), Python từ 3.10, có `tmux`.
 
-**Thử kết nối bằng 4G của điện thoại ngay hôm nay.** Wifi trường có thể chặn cổng SSH khác 22.
+**Thử kết nối bằng 4G của điện thoại ngay hôm nay.** Bật Tailscale trước rồi mới thử; wifi trường có thể chặn hoặc làm chậm kết nối.
+
+Nếu tài khoản `llm` có người khác dùng chung: báo họ giờ thi để giữ GPU trống, và chỉ tắt tiến trình do chính bạn chạy.
 
 ### 1.2 Cài môi trường và chép gói thi
 
@@ -259,7 +274,7 @@ python scripts/exp_lora.py --config configs/thu_4090.yaml
 - [ ] `DIỄN TẬP ĐẠT` trên 4090, và cả trên Kaggle
 - [ ] Đã thi thử trọn vẹn một lần, dưới 40 phút
 - [ ] `~/thi/doi_de.py` có trên 4090 và trên laptop
-- [ ] SSH được bằng 4G
+- [ ] Laptop đã bật Tailscale, SSH được tới `llm@100.114.115.50` bằng 4G
 - [ ] Máy 4090 không hết hạn thuê, không hết tiền trước giờ thi xong
 - [ ] Kết quả train đã tải về laptop:
 
@@ -283,7 +298,7 @@ Laptop và sạc · điện thoại có 4G và dây cáp · **bản cứng báo 
 | T − 90 | Dừng train LoRA nếu còn chạy (`tmux attach`, `Ctrl-c`). `nvidia-smi` phải thấy GPU trống | ☐ |
 | T − 75 | Trên 4090, chạy lại lệnh mục 1.3 với `--cache-dir ~/ra/emb_sang_nay`. Phải thấy `DIỄN TẬP ĐẠT` | ☐ |
 | T − 60 | Mở phiên Kaggle dự phòng, chạy ô 1 và ô 2 của notebook 05, giữ phiên mở | ☐ |
-| T − 30 | Đăng nhập AI Challenge, tìm nút nộp. Mở `tmux attach -t thi` | ☐ |
+| T − 30 | Bật Tailscale, `ssh may4090` (= `llm@100.114.115.50`), mở `tmux attach -t thi`. Đăng nhập AI Challenge, tìm nút nộp | ☐ |
 
 ### Trong giờ thi
 
@@ -414,7 +429,7 @@ Chạy lệnh ② ở mục 2. Script in ra **cột nào của đề được d�
 
 | Thông báo hoặc hiện tượng | Cách xử lý |
 |---|---|
-| SSH treo hoặc bị từ chối | Đổi sang 4G. Sau 3 phút không được thì chuyển Kaggle |
+| SSH treo hoặc bị từ chối | Xem Tailscale trên laptop còn bật không (`tailscale status`), rồi đổi sang 4G. Sau 3 phút không được thì chuyển Kaggle |
 | Đứt mạng giữa chừng | `ssh may4090`, rồi `tmux attach -t thi`. Lệnh vẫn đang chạy |
 | `torch.cuda.is_available()` là `False`, báo driver quá cũ | Cài torch cho CUDA cũ hơn: `pip install --force-reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu126`, rồi chạy lại mục 1.3 |
 | `No module named 'torchvision'` | `pip install torchvision` |
