@@ -6,6 +6,8 @@
 
 **Mục lục:** [0. Quyết định chính](#0-quyết-định-chính) · [1. Thi thử và train trên 4090](#1-thi-thử-và-train-trên-4090) · [2. Tóm tắt ngày thi](#2-tóm-tắt-ngày-thi-in-trang-này) · [3. Khi nhận tài liệu](#3-khi-nhận-tài-liệu-trong-giờ-thi) · [4. Xử lý lỗi](#4-xử-lý-lỗi) · [Phụ lục: `doi_de.py`](#phụ-lục-doi_depy)
 
+> **Trên `khanh-desktop` có gói làm sẵn `ban_05_rtx4090/`.** Hãy dùng gói đó và `HUONG_DAN_CHAY_4090.md` bên trong làm quy trình chính. File này dùng để tham khảo, cho phần train và cho `doi_de.py`. Đừng trộn lệnh của hai bản.
+
 ---
 
 ## 0. Quyết định chính
@@ -98,9 +100,11 @@ tmux new -A -s thi
 python3 -m venv ~/venv && source ~/venv/bin/activate
 python -m zipfile -e ~/vimemerec-cung-bai-goc.zip ~/thi
 cd ~/thi
-pip install torch torchvision openpyxl -r requirements-kaggle.txt "transformers==5.20.2" "peft==0.22.0"
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+pip install openpyxl -r requirements-kaggle.txt "transformers==5.20.2" "peft==0.22.0"
 ```
 
+- Server có driver 555.42.06 (CUDA 12.5), nên phải cài torch bản `cu126`. Bản mặc định của PyPI dùng CUDA 13, driver này quá cũ để chạy.
 - `torch` và `torchvision` phải ghi riêng: `requirements-kaggle.txt` không có vì Kaggle cài sẵn. Thiếu `torchvision` thì lỗi ngay khi đọc ảnh.
 - Giữ đúng `transformers==5.20.2`, là bản đã dùng để encode gói A/B.
 
